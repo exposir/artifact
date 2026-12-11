@@ -12,7 +12,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4174",
     "pack:en": "node scripts/pack-single.mjs",
-    "pack:zh": "node scripts/pack-single.mjs --zh"
+    "pack:zh": "node scripts/pack-single.mjs --zh",
+    "test:visual": "node tests/visual-diff.mjs"
   },
   "dependencies": {
     "three": "0.128.0"

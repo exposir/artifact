@@ -11,5 +11,5 @@ members:
   public/: 静态缩略图资产（thumb.jpg）
   scripts/: 门禁脚本（check-gates.mjs）与中英双语单文件打包脚本（pack-single.mjs）
   src/: 全量 TypeScript 应用源码（core、world、audio、film）
-  tests/: 视觉回归验证脚本目录
+  tests/: 15 项 1:1 确定性像素回归与 14 幕中文巡检脚本（visual-diff.mjs）
 [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
