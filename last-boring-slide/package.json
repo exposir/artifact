@@ -11,7 +11,9 @@
     "check": "tsc --noEmit && node scripts/check-gates.mjs && vite build",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "test:visual": "node tests/visual-diff.mjs"
+    "test:visual": "node tests/visual-diff.mjs",
+    "pack:en": "node scripts/pack-single.mjs",
+    "pack:zh": "node scripts/pack-single.mjs --zh"
   },
   "dependencies": {
     "three": "0.187.0"

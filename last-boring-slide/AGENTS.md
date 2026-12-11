@@ -9,7 +9,7 @@ members:
   vite.config.js: Vite 双入口构建、静态资源基址与 ES2022 配置
   README.md: 项目结构、快捷键与视觉回归测试说明
   public/: 解包静态资源（fonts/ 9 个字体与 assets/ 14 张贴图）
-  scripts/: 机械化门禁脚本（check-gates.mjs）
+  scripts/: 门禁脚本（check-gates.mjs）与单文件自包含打包脚本（pack-single.mjs）
   src/: 全量 TypeScript 应用源码（engine、audio、shared、scenes、transitions）
   tests/: 17 项 1:1 自动化像素回归测试（visual-diff.mjs）
 [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
