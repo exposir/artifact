@@ -1,17 +1,23 @@
-import * as THREE from "three";
-import { Ct, K, Te, bt } from "../engine/math.js";
-import { Fe } from "../engine/gfx.js";
-import { Qn, Wf, X3, Y3 } from "../shared/officeKit.js";
-import { $f, a0 } from "../shared/chart.js";
+/**
+ * [INPUT]: 依赖 three；依赖 engine/math 的插值、缓动与颜色函数；依赖 engine/gfx 的 ShaderPass；依赖 shared/officeKit 的场景组件；依赖 shared/chart 的图表与自动播放。
+ * [OUTPUT]: 提供 $3 场景定义与 sceneOffice 语义别名。
+ * [POS]: 01-office 的唯一场景入口，组合开场、议程、图表与转场遮罩。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
 
+import * as THREE from "three";
+import { Ct, K, Te, bt } from "../engine/math";
+import { Fe } from "../engine/gfx";
+import { Qn, Wf, X3, Y3 } from "../shared/officeKit";
+import { $f, a0 } from "../shared/chart";
 var To = [1.9, 1.35, 1.25, 1.1, 1.05, 1.05, 1.05, 1.25, 1.5, 2.6],
   js = 9.1,
   co = [js];
 To.forEach((i) => co.push(co[co.length - 1] + i));
 var Ms = co[co.length - 1],
   bA = Ms + 2.6,
-  wA = ["Introduction", "Benefits and challenges", "Best practices", "Next steps", "Questions"],
-  $3 = {
+  wA = ["Introduction", "Benefits and challenges", "Best practices", "Next steps", "Questions"];
+export var $3 = {
     id: "office",
     title: "The Future of AI",
     enterWith: "fade",
@@ -337,4 +343,4 @@ var Ms = co[co.length - 1],
     },
   };
 
-export { $3 };
+export { $3 as sceneOffice };
