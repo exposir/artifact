@@ -22,8 +22,8 @@ const jsCode = fs.readFileSync(path.join(assetsDir, jsFile), "utf8").replace(/<\
 const cssCode = fs.readFileSync(path.join(assetsDir, cssFile), "utf8");
 
 const packed = srcHtml
-  .replace("</head>", `<style>${cssCode}</style></head>`)
-  .replace(/<script type="module" src="\/src\/main\.ts"><\/script>/, `<script type="module">${jsCode}</script>`);
+  .replace("</head>", () => `<style>${cssCode}</style></head>`)
+  .replace(/<script type="module" src="\/src\/main\.ts"><\/script>/, () => `<script type="module">${jsCode}</script>`);
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, packed, "utf8");
