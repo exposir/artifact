@@ -192,7 +192,7 @@ export const ENV_PRESETS: Record<string, EnvPreset> = {
     waterScatter: v3(0.06, 0.16, 0.18),
     swell: 1.95,
     chop: 1.45,
-    foam: 0.92,
+    foam: 0.62,
     cloud: 0.92,
     stars: 0,
     lightning: 0.85,

@@ -367,6 +367,21 @@ function buildSternCastle(
   }
 
   if (detailed) {
+    // Admiral Zheng He in Ming crimson court robe & quarterdeck officers/sailors for heroic human scale
+    const deckY = hullDeckY(spec, 0.36);
+    const crewSpecs: Array<[number, number, number, number]> = [
+      [0, deckY + 1.1, -spec.length * 0.14, 0xb82e1c],
+      [-1.8, deckY + 1.05, -spec.length * 0.16, 0x26384d],
+      [1.9, deckY + 1.05, -spec.length * 0.16, 0x26384d],
+      [-3.2, hullDeckY(spec, 0.56) + 0.9, spec.length * 0.08, 0x2a333f],
+      [3.1, hullDeckY(spec, 0.62) + 0.9, spec.length * 0.16, 0x2a333f],
+      [-2.1, hullDeckY(spec, 0.72) + 0.9, spec.length * 0.28, 0x2a333f],
+      [1.6, hullDeckY(spec, 0.78) + 0.9, spec.length * 0.34, 0x2a333f],
+    ];
+    for (const [cx, cy, cz, robeCol] of crewSpecs) {
+      addBox(hull, cx, cy, cz, 0.65, 1.65, 0.52, robeCol);
+      addBox(hull, cx, cy + 1.05, cz, 0.44, 0.44, 0.44, 0xd8b896);
+    }
     const sternZ = -spec.length * 0.495;
     const sternY = hullDeckY(spec, 0.08);
     for (const sign of [-1, 1]) {

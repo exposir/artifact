@@ -245,8 +245,10 @@ function createPort(
 export function createHarborGroup(seaGroup: Group): Group {
   const group = new Group();
   group.name = "afro-asian-harbors";
-  const malacca = createPort(102.25, 2.2, 0.82, 1405, false);
-  const calicut = createPort(75.78, 11.25, 0.68, 1433, true);
+  const malacca = createPort(102.25, 2.2, 0.88, 1405, false);
+  malacca.group.position.set(-46, 0.16, 38);
+  const calicut = createPort(75.78, 11.25, 0.82, 1433, true);
+  calicut.group.position.set(-82, 0.16, -24);
   group.add(malacca.group, calicut.group);
   group.userData.malaccaGlow = malacca.glowMaterial;
   group.userData.calicutGlow = calicut.glowMaterial;
@@ -404,6 +406,10 @@ export function createAstrolabeGroup(scene: Scene): AstrolabeSystem {
   );
   pointer.position.y = 2.35;
   pointerPivot.position.z = 0.32;
+  const rayGeo = new BufferGeometry();
+  rayGeo.setAttribute("position", new BufferAttribute(new Float32Array([0, 4.7, 0, 0, 26, -12]), 3));
+  const rayMat = new LineBasicMaterial({ color: 0xffe296, transparent: true, opacity: 0.42, blending: AdditiveBlending });
+  pointerPivot.add(new Line(rayGeo, rayMat));
   pointerPivot.add(pointer);
   group.add(pointerPivot);
 

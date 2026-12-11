@@ -197,30 +197,32 @@ function buildSkyMaterial(uniforms: OceanSkyUniforms): THREE.MeshBasicNodeMateri
     const bandLow = mix(uniforms.uSkyHorizon, skyMid, smoothstep(0.0, 0.24, up));
     const atmosphere = mix(bandLow, uniforms.uSkyZenith, smoothstep(0.18, 0.85, up));
 
-    // Sun halo, warm horizon glow & crisp sun disk
-    const horizonSun = pow(max(cosTheta, 0), 6.0).mul(exp(up.mul(-4.5)));
-    const mieHalo = pow(max(cosTheta, 0), 28.0).mul(0.55).add(pow(max(cosTheta, 0), 260.0).mul(1.8));
-    const sunDisc = smoothstep(0.9991, 0.99975, cosTheta).mul(5.8);
+    // Smooth radial atmospheric Rayleigh/Mie sun scatter + crisp solar disk
+    const horizonSun = pow(max(cosTheta, 0), 4.0).mul(exp(up.mul(-3.8))).mul(0.62);
+    const mieHalo = pow(max(cosTheta, 0), 22.0).mul(0.42).add(pow(max(cosTheta, 0), 180.0).mul(1.35));
+    const sunDisc = smoothstep(0.99925, 0.99982, cosTheta).mul(4.8);
     const sunContrib = uniforms.uSunCol
-      .mul(horizonSun.mul(0.85).add(mieHalo).add(sunDisc))
+      .mul(horizonSun.add(mieHalo).add(sunDisc))
       .mul(uniforms.uSunGlow);
 
-    // Dual-layer sculpted cumulus clouds with sunlit golden rims & deep slate bellies
-    const cloudPlane = direction.xz.div(max(direction.y.add(0.045), 0.08));
-    const drift1 = vec2(uniforms.uTime.mul(0.004), uniforms.uTime.mul(-0.002));
-    const drift2 = vec2(uniforms.uTime.mul(-0.0025), uniforms.uTime.mul(0.0032));
-    const c1 = fbm(cloudPlane.mul(0.68).add(drift1));
-    const c2 = fbm(cloudPlane.mul(1.55).add(drift2).add(vec2(c1.mul(0.6), c1.mul(-0.4))));
-    const cloudDensity = c1.mul(0.62).add(c2.mul(0.38));
-    const cloudThresh = float(0.66).sub(uniforms.uCloud.mul(0.32));
-    const cloudMask = smoothstep(cloudThresh, cloudThresh.add(0.24), cloudDensity)
-      .mul(smoothstep(0.015, 0.22, direction.y))
+    // Smooth spherical-projected painterly cumulus clouds (ZERO horizon cone seam!)
+    const elev = max(direction.y, 0.0);
+    const domeFactor = float(1.0).div(elev.mul(1.45).add(0.28));
+    const cloudPlane = direction.xz.mul(domeFactor);
+    const drift1 = vec2(uniforms.uTime.mul(0.0035), uniforms.uTime.mul(-0.0018));
+    const drift2 = vec2(uniforms.uTime.mul(-0.0022), uniforms.uTime.mul(0.0028));
+    const c1 = fbm(cloudPlane.mul(0.55).add(drift1));
+    const c2 = fbm(cloudPlane.mul(1.35).add(drift2).add(vec2(c1.mul(0.75), c1.mul(-0.55))));
+    const cloudDensity = c1.mul(0.58).add(c2.mul(0.42));
+    const cloudThresh = float(0.64).sub(uniforms.uCloud.mul(0.30));
+    const cloudMask = smoothstep(cloudThresh, cloudThresh.add(0.26), cloudDensity)
+      .mul(smoothstep(0.02, 0.28, elev))
       .mul(float(1).sub(uniforms.uChartMode));
 
-    const sunEdge = pow(max(cosTheta, 0), 3.5).mul(0.65).add(0.35);
-    const cloudDark = mix(uniforms.uSkyZenith.mul(0.65), uniforms.uAmbCol.mul(0.42), 0.55);
-    const cloudRim = mix(uniforms.uSkyHorizon, uniforms.uSunCol.mul(1.25), sunEdge);
-    const cloudLit = mix(cloudDark, cloudRim, smoothstep(cloudThresh, cloudThresh.add(0.32), c2.mul(0.7).add(c1.mul(0.3))));
+    const sunEdge = pow(max(cosTheta, 0), 4.0).mul(0.7).add(0.3);
+    const cloudDark = mix(uniforms.uSkyZenith.mul(0.58), uniforms.uAmbCol.mul(0.38), 0.5);
+    const cloudRim = mix(uniforms.uSkyHorizon.mul(0.95), uniforms.uSunCol.mul(1.22), sunEdge);
+    const cloudLit = mix(cloudDark, cloudRim, smoothstep(cloudThresh, cloudThresh.add(0.34), c2.mul(0.72).add(c1.mul(0.28))));
 
     const lightningFlicker = uniforms.uLightning.mul(
       pow(saturate(sin(uniforms.uTime.mul(14.3)).mul(sin(uniforms.uTime.mul(5.7)))), 5),
@@ -232,21 +234,22 @@ function buildSkyMaterial(uniforms: OceanSkyUniforms): THREE.MeshBasicNodeMateri
       atan(direction.z, direction.x).div(TAU).add(0.5),
       asin(clamp(direction.y, -1, 1)).div(PI).add(0.5),
     );
-    const starGrid1 = skyUv.mul(vec2(380, 190));
+    const starGrid1 = skyUv.mul(vec2(520, 260));
     const cell1 = floor(starGrid1);
     const frac1 = fract(starGrid1).sub(0.5);
     const r1 = hash21(cell1.add(3.17));
-    const s1 = float(1).sub(smoothstep(0.02, 0.14, length(frac1))).mul(step(0.982, r1));
-    const tw1 = float(0.62).add(sin(uniforms.uTime.mul(r1.mul(3.5).add(0.8)).add(r1.mul(40))).mul(0.38));
+    const s1 = float(1).sub(smoothstep(0.015, 0.16, length(frac1))).mul(step(0.962, r1));
+    const tw1 = float(0.55).add(sin(uniforms.uTime.mul(r1.mul(3.8).add(0.7)).add(r1.mul(52))).mul(0.45));
 
-    const starGrid2 = skyUv.mul(vec2(170, 88));
+    const starGrid2 = skyUv.mul(vec2(220, 110));
     const cell2 = floor(starGrid2);
     const frac2 = fract(starGrid2).sub(0.5);
     const r2 = hash21(cell2.add(19.4));
-    const s2 = float(1).sub(smoothstep(0.015, 0.13, length(frac2))).mul(step(0.992, r2));
+    const s2 = float(1).sub(smoothstep(0.012, 0.14, length(frac2))).mul(step(0.985, r2));
 
-    const mwCoord = direction.y.sub(0.28).add(direction.x.mul(0.45));
-    const milkyBand = exp(mwCoord.mul(mwCoord).mul(-24)).mul(fbm(skyUv.mul(vec2(18, 9))).mul(0.75).add(0.25));
+    const mwCoord = direction.y.sub(0.34).add(direction.x.mul(0.52));
+    const mwNoise = fbm(skyUv.mul(vec2(24, 12)).add(vec2(1.4, -0.7)));
+    const milkyBand = exp(mwCoord.mul(mwCoord).mul(-18)).mul(smoothstep(0.28, 0.85, mwNoise));
 
     // Polaris & Big Dipper navigational stars
     let navStars: NodeAny = pow(max(dot(direction, polaris), 0), 1600).mul(5.5)
@@ -257,9 +260,9 @@ function buildSkyMaterial(uniforms: OceanSkyUniforms): THREE.MeshBasicNodeMateri
     }
 
     const starVis = uniforms.uStars.mul(smoothstep(0.0, 0.12, direction.y)).mul(float(1).sub(uniforms.uChartMode));
-    const starsColor = vec3(0.85, 0.91, 1.0)
-      .mul(s1.mul(tw1).mul(2.4).add(s2.mul(3.6)))
-      .add(vec3(0.22, 0.34, 0.56).mul(milkyBand).mul(0.42))
+    const starsColor = vec3(0.86, 0.92, 1.0)
+      .mul(s1.mul(tw1).mul(2.8).add(s2.mul(4.2)))
+      .add(vec3(0.28, 0.42, 0.68).mul(milkyBand).mul(0.68))
       .add(vec3(1.0, 0.92, 0.72).mul(navStars))
       .mul(starVis);
 
@@ -374,10 +377,10 @@ function buildOceanMaterial(uniforms: OceanSkyUniforms): THREE.MeshBasicNodeMate
     // Crisp wind-driven whitecap foam on steep wave ridges
     const foamNoise = fbm(positionWorld.xz.mul(0.28).add(vec2(uniforms.uTime.mul(0.14), uniforms.uTime.mul(-0.09))));
     const steepness = length(vec2(dHx, dHz));
-    const foamMask = smoothstep(0.58, 0.92, troughToCrest.mul(0.42).add(steepness.mul(0.52)).add(foamNoise.mul(0.35)))
+    const foamMask = smoothstep(0.72, 0.98, troughToCrest.mul(0.38).add(steepness.mul(0.48)).add(foamNoise.mul(0.34)))
       .mul(uniforms.uFoam)
       .mul(detailFade);
-    const foamCol = mix(uniforms.uAmbCol.mul(1.1), vec3(0.94, 0.93, 0.88), 0.72).mul(foamMask.mul(0.78));
+    const foamCol = mix(uniforms.uAmbCol.mul(1.05), vec3(0.94, 0.94, 0.9), 0.74).mul(foamMask.mul(0.62));
 
     // Combine deep body + SSS + Fresnel reflection + glitter + foam
     let oceanColor = mix(waterBody.add(sss), reflSky, fresnel.mul(0.68))

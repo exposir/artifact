@@ -42,7 +42,7 @@ const ESCORT_COUNTS: Record<EscortClass, number> = {
   warship: 25,
 };
 
-const FOAM_PER_SHIP = 8;
+const FOAM_PER_SHIP = 16;
 const scratchEuler = new Euler(0, 0, 0, "YXZ");
 const scratchQuaternion = new Quaternion();
 const scratchPosition = new Vector3();
@@ -207,11 +207,11 @@ export function createWorldSystem(scene: Scene, seaGroup: Group): WorldSystem {
   foamGeometry.setAttribute("position", foamPositionAttribute);
   foamGeometry.setAttribute("color", new BufferAttribute(foamColors, 3));
   const foamMaterial = new PointsMaterial({
-    size: 2.05,
+    size: 4.8,
     map: createFoamTexture(),
     vertexColors: true,
     transparent: true,
-    opacity: 0.62,
+    opacity: 0.48,
     alphaTest: 0.01,
     depthWrite: false,
     blending: AdditiveBlending,
@@ -288,14 +288,16 @@ export function createWorldSystem(scene: Scene, seaGroup: Group): WorldSystem {
       const dimensions = shipDimensions(ship.cls);
       for (let i = 0; i < FOAM_PER_SHIP; i++) {
         let point: Vector3;
-        if (i < 3) {
-          const side = i - 1;
-          point = shipPoint(ship, side * dimensions.beam * 0.13, 0.35, dimensions.length * 0.49);
+        if (i < 4) {
+          const side = (i - 1.5) * 0.65;
+          point = shipPoint(ship, side * dimensions.beam * 0.22, 0.25, dimensions.length * (0.48 - Math.abs(side) * 0.05));
         } else {
-          const wake = i - 3;
-          const back = dimensions.length * (0.53 + wake * 0.12);
-          const spread = Math.sin(ship.seed * 17 + wake * 2.1) * dimensions.beam * (0.12 + wake * 0.035);
-          point = shipPoint(ship, spread, 0.06, -back);
+          const wake = i - 4;
+          const side = wake % 2 === 0 ? -1 : 1;
+          const step = Math.floor(wake / 2);
+          const back = dimensions.length * (0.45 + step * 0.18);
+          const vSpread = side * dimensions.beam * (0.35 + step * 0.24);
+          point = shipPoint(ship, vSpread, 0.08, -back);
         }
         const base = waveHeight(point.x, point.z, time, swell, chop);
         writeFoam(point, base);

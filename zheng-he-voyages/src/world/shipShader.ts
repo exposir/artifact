@@ -114,24 +114,28 @@ export function createShipMaterials(): ShipMaterialSet {
   const weaveA = noise2(vec2(sUv.x.mul(38), sUv.y.mul(24)));
   const weaveB = noise2(vec2(sUv.x.mul(110), sUv.y.mul(85)));
   const battenRib = smoothstep(0.43, 0.495, abs(fract(sUv.y.mul(7.0)).sub(0.5)));
-  const clothMod = float(0.72).add(weaveA.mul(0.24)).add(weaveB.mul(0.08)).mul(float(1).sub(battenRib.mul(0.42)));
-  const sailAlbedo = vColSail.rgb.mul(vec3(0.88, 0.48, 0.32)).mul(clothMod);
+  // Rich vertical sail camber shading + horizontal bamboo batten ribs + woven hemp grain
+  const ribShadow = smoothstep(0.38, 0.495, abs(fract(sUv.y.mul(7.0)).sub(0.5)));
+  const verticalGrad = smoothstep(0.0, 0.35, fract(sUv.y.mul(1.0))).mul(0.28).add(0.72);
+  const clothMod = float(0.68).add(weaveA.mul(0.26)).add(weaveB.mul(0.1)).mul(float(1).sub(ribShadow.mul(0.48))).mul(verticalGrad);
+  const sailAlbedo = vColSail.rgb.mul(vec3(0.82, 0.36, 0.22)).mul(clothMod);
 
-  // Authentic backlit golden-cinnabar subsurface glow when sun is behind the sails (like Turner/Trafalgar!)
+  // True directional backlit golden-cinnabar subsurface glow (dramatic contrast between lit & shadowed sails!)
   const viewDir = normalizeSafe(cameraPosition.sub(positionWorld));
-  const backDot = pow(max(dot(viewDir.negate(), uSunDir), 0), 3.4);
-  const wrapDiff = saturate(dot(normalWorld, uSunDir).mul(0.45).add(0.35));
-  const transMask = float(1).sub(battenRib.mul(0.82));
+  const backDot = pow(max(dot(viewDir.negate(), uSunDir), 0), 3.8);
+  const frontDiff = max(dot(normalWorld, uSunDir), 0);
+  const transMask = float(1).sub(ribShadow.mul(0.85));
   const backlit = sailAlbedo
-    .mul(vec3(1.45, 0.62, 0.2))
+    .mul(vec3(1.55, 0.58, 0.16))
     .mul(uSunCol)
-    .mul(backDot.mul(1.45).add(wrapDiff.mul(0.14)))
-    .mul(uSunGlow.mul(0.7).add(0.18))
+    .mul(backDot.mul(1.55).add(frontDiff.mul(0.12)))
+    .mul(uSunGlow.mul(0.78).add(0.08))
     .mul(transMask);
-  // Warm amber lantern glow illuminating the lower canvas at night
-  const deckBounce = vec3(0.82, 0.34, 0.08)
-    .mul(float(1).sub(smoothstep(6.0, 22.0, positionLocal.y)))
-    .mul(uLantern.mul(0.28));
+  // UV-normalized warm amber lantern glow bathing ONLY the lower hem of every sail
+  const deckBounce = vec3(0.82, 0.3, 0.07)
+    .mul(float(1).sub(smoothstep(0.0, 0.48, fract(sUv.y.mul(0.33)))))
+    .mul(uLantern.mul(0.18))
+    .mul(transMask);
 
   sail.colorNode = sailAlbedo;
   sail.emissiveNode = backlit.add(deckBounce);
