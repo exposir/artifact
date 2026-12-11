@@ -284,7 +284,7 @@ export var SrA: Record<string, SfxDef> = {
         for (let [n, o] of [
           [t, 1],
           [e, 1.004],
-        ]) {
+        ] as Array<[Float32Array, number]>) {
           for (let s = 0; s < 5; s++, yield)
             ii(
               n,
@@ -323,7 +323,7 @@ export var SrA: Record<string, SfxDef> = {
         for (let [n, o] of [
           [t, 1],
           [e, 1.003],
-        ])
+        ] as Array<[Float32Array, number]>)
           (ii(
             n,
             0,
@@ -461,13 +461,13 @@ export var SrA: Record<string, SfxDef> = {
           for (let d = 0; d < 40; d++) o[h + d] += f * (i() * 2 - 1) * 0.4 + (d < 14 ? f : 0);
           s += (1 / u) * (0.85 + 0.3 * i());
         }
-        let l = [
+        let l: Array<[Pi, number]> = [
           [310 + i() * 60, 14, 1],
           [540 + i() * 90, 18, 0.9],
           [890 + i() * 120, 16, 0.6],
           [1380 + i() * 150, 14, 0.35],
           [2300, 8, 0.16],
-        ].map(([c, u, f]) => [new Pi(c, u), f]);
+        ].map(([c, u, f]) => [new Pi(c, u), f] as [Pi, number]);
         for (let c = 0; c < n.length; c++) {
           let u = 0;
           for (let [f, h] of l) (f.run(o[c]), (u += f.bp * h));
@@ -486,7 +486,7 @@ export var SrA: Record<string, SfxDef> = {
         for (let [o, s] of [
           [t, 0],
           [e, 0.04],
-        ])
+        ] as Array<[Float32Array, number]>)
           (en(
             o,
             i,

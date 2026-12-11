@@ -8,7 +8,48 @@
 import { Gt, Vn, jn } from "./dsp";
 import { portalIn, portalOut } from "./portal";
 
-export function V3(i, { name: t, dur: e = 2, reverse: n = !1, from: o, to: s }) {
+type Curve = number[][];
+
+interface TransitionAudioRequest {
+  name: string;
+  dur?: number;
+  reverse?: boolean;
+  from?: any;
+  to?: any;
+}
+
+interface NoiseLayerOptions {
+  q?: number;
+  pan?: number | Curve;
+  rate?: number;
+  rateC?: Curve;
+  bus?: string;
+  a?: number;
+  b?: number;
+  tail?: number;
+}
+
+interface PadLayerOptions {
+  lp?: Curve;
+  pan?: number;
+  gl?: Curve;
+  bus?: string;
+  detune?: number;
+}
+
+interface RawEventOptions {
+  bus?: string;
+  g?: number;
+  rate?: number;
+  pan?: number;
+  v?: number;
+  [key: string]: any;
+}
+
+export function V3(
+  i,
+  { name: t, dur: e = 2, reverse: n = !1, from: o, to: s }: TransitionAudioRequest,
+) {
   let a = i.now + 0.015,
     r = Math.max(0.2, e),
     l = i.group(i.trBus, { mid: 0.2, wet: 0.6 }),
@@ -20,7 +61,16 @@ export function V3(i, { name: t, dur: e = 2, reverse: n = !1, from: o, to: s }) 
       g,
       b,
       y,
-      { q: S = 0.8, pan: M, rate: w = 1, rateC: E, bus: T = "dry", a: _ = 0, b: R = 1, tail: L = 0 } = {},
+      {
+        q: S = 0.8,
+        pan: M,
+        rate: w = 1,
+        rateC: E,
+        bus: T = "dry",
+        a: _ = 0,
+        b: R = 1,
+        tail: L = 0,
+      }: NoiseLayerOptions = {},
     ) => {
       let k = u("pad." + m);
       if (!k) {
@@ -51,7 +101,7 @@ export function V3(i, { name: t, dur: e = 2, reverse: n = !1, from: o, to: s }) 
         C.start(a, c() * k.duration * 0.8),
         C.stop(a + r * b[b.length - 1][0] + 0.1 + L));
     },
-    d = (m, g, b, { lp: y, pan: S = 0, gl: M, bus: w = "wet", detune: E } = {}) => {
+    d = (m, g, b, { lp: y, pan: S = 0, gl: M, bus: w = "wet", detune: E }: PadLayerOptions = {}) => {
       let T = u("pad." + m),
         _ = {
           strings: Gt(6),
@@ -95,7 +145,7 @@ export function V3(i, { name: t, dur: e = 2, reverse: n = !1, from: o, to: s }) 
         L.start(a, c() * T.duration),
         L.stop(a + r * b[b.length - 1][0] + 0.2));
     },
-    p = (m, g, b = {}) => i.raw(m, f(g), { to: l[b.bus || "mid"], ...b }),
+    p = (m, g, b: RawEventOptions = {}) => i.raw(m, f(g), { to: l[b.bus || "mid"], ...b }),
     x = r + 4;
   if (n && t !== "fade")
     return (
@@ -424,7 +474,7 @@ export function V3(i, { name: t, dur: e = 2, reverse: n = !1, from: o, to: s }) 
         ],
         { q: 0.5 },
       ),
-        [
+        ([
           ["low", 2, 0.42, 0],
           ["warm", 4, 0.34, -0.2],
           ["warm", 6, 0.26, 0.25],
@@ -434,7 +484,7 @@ export function V3(i, { name: t, dur: e = 2, reverse: n = !1, from: o, to: s }) 
           ["choir", 9, 0.1, 0.3],
           ["strings", 16, 0.07, 0],
           ["oo", 22, 0.05, 0.4],
-        ].forEach(([m, g, b, y], S) =>
+        ] as Array<[string, number, number, number]>).forEach(([m, g, b, y], S) =>
           d(
             m,
             Gt(g),
@@ -469,7 +519,7 @@ export function V3(i, { name: t, dur: e = 2, reverse: n = !1, from: o, to: s }) 
         ["strings", 9, 0.16, -0.4],
         ["choir", 12, 0.12, 0.2],
         ["organ", 8, 0.18, -0.2],
-      ].forEach(([m, g, b, y]) =>
+      ] as Array<[string, number, number, number]>).forEach(([m, g, b, y]) =>
         d(
           m,
           Gt(g),

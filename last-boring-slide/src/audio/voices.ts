@@ -10,6 +10,43 @@ import { cc } from "./instrument-bank";
 import { n0 } from "./instruments";
 import { Sr } from "./sfx-bank";
 
+interface PlayOptions {
+  g?: number;
+  rate?: number;
+  pan?: number;
+  to?: any;
+  dur?: number;
+  loop?: boolean;
+  offset?: number;
+  lp?: number;
+  hp?: number;
+  atk?: number;
+  rel?: number;
+}
+
+interface RawPlayOptions {
+  g?: number;
+  rate?: number;
+  pan?: number;
+  to?: any;
+  v?: number;
+  dur?: number;
+  offset?: number;
+  lp?: number;
+}
+
+interface PadOptions {
+  g?: number;
+  atk?: number;
+  lp?: number;
+  hp?: number;
+  pan?: number;
+  to?: any;
+  drift?: number;
+  loopAt?: number;
+  q?: number;
+}
+
 export function U3(i, t) {
   let e = (m = 1) => {
       let g = i.createGain();
@@ -166,7 +203,7 @@ export function U3(i, t) {
         hp: R = 0,
         atk: L = 0,
         rel: k = 0,
-      } = {},
+      }: PlayOptions = {},
     ) => {
       if (!m) return null;
       let P = i.createBufferSource();
@@ -236,7 +273,11 @@ export function U3(i, t) {
       return n.play(M, b, { ...y, rate: g / Gt(8) });
     }));
   let x: any = {};
-  n.raw = (m, g, { g: b = 1, rate: y = 1, pan: S = 0, to: M, v: w, dur: E, offset: T, lp: _ } = {}) => {
+  n.raw = (
+    m,
+    g,
+    { g: b = 1, rate: y = 1, pan: S = 0, to: M, v: w, dur: E, offset: T, lp: _ }: RawPlayOptions = {},
+  ) => {
     let R = Sr[m];
     if (!R) return null;
     let L = w ?? Math.floor(Math.random() * R[0]);
@@ -284,7 +325,7 @@ export function U3(i, t) {
         drift: _ = 0.22,
         loopAt: R = -1,
         q: L = 0.6,
-      } = {},
+      }: PadOptions = {},
     ) {
       (Object.assign(this, {
         name: g,

@@ -7,6 +7,11 @@
 
 import { Eo, Gt, Vn, jn, qn } from "./dsp";
 
+interface BedPadOptions {
+  bus?: string;
+  [key: string]: any;
+}
+
 export var H3 = [8, 12, 9, 11],
   rA = 0.28,
   lA = [0, 204, 386, 551, 702, 906, 1088],
@@ -47,15 +52,15 @@ export var H3 = [8, 12, 9, 11],
     declare pads: any;
     declare beat: number;
     declare bt: number;
-    declare R: any;
+    declare R: () => number;
     declare _br: number;
     declare settled: boolean;
-    declare init?: () => void;
-    declare onBeat?: (...args: any[]) => void;
-    declare step?: (...args: any[]) => void;
+    declare init(): void;
+    declare onBeat(...args: any[]): void;
+    declare step(...args: any[]): void;
     declare endAt: number;
     declare fwd: boolean;
-    live() {
+    live(_?: any): any {
       return 0;
     }
     constructor(t, e, n, o, s = {}) {
@@ -77,7 +82,7 @@ export var H3 = [8, 12, 9, 11],
         this.init && this.init(),
         this.to(n, !0));
     }
-    pad(t, e, n, o = {}) {
+    pad(t, e, n, o: BedPadOptions = {}) {
       let s = this.E.pad(e, n, { to: this.g[o.bus || "wet"], ...o });
       return (this.V.push(s), t && (this.pads[t] = s), s);
     }
@@ -454,12 +459,13 @@ export var H3 = [8, 12, 9, 11],
   },
   Z1 = class extends qi {
     declare dens: any;
+    declare next: any;
     init() {
       for (let [t, e, n] of [
         ["m1", "murmurA", 0],
         ["m2", "murmurB", -0.2],
         ["m3", "murmurC", 0.2],
-      ])
+      ] as Array<[string, string, number]>)
         this.pad(t, e, 1, { g: 0, atk: 4, pan: n, drift: 0.35 });
       for (let [t, e, n] of [
         ["c1", "oo", 9],
@@ -467,7 +473,7 @@ export var H3 = [8, 12, 9, 11],
         ["c3", "choir", 13.5],
         ["c4", "oo", 11],
         ["c5", "choir", 18],
-      ])
+      ] as Array<[string, string, number]>)
         this.pad(t, e, Gt(n), { g: 0, atk: 4, drift: 0.4, pan: ((n % 3) - 1) * 0.4 });
       (this.pad("lo", "low", Gt(2.25), { g: 0, atk: 5, lp: 300 }), (this.next = this.E.now + 0.3));
     }
@@ -501,6 +507,7 @@ export var H3 = [8, 12, 9, 11],
     }
   },
   J1 = class extends qi {
+    declare next: any;
     declare run: any;
     declare dread: any;
     declare dT: any;

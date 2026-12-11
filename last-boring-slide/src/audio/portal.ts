@@ -107,7 +107,7 @@ export function portalIn(h: TransitionCall, d: TransitionCall, p: TransitionCall
         ),
         p("sub", 0.12, { g: 0.5 }),
         p("shimmer", 0.5, { g: 0.28, bus: "wet" }));
-      break;
+      return;
 }
 
 export function portalOut(h: TransitionCall, d: TransitionCall, p: TransitionCall): void {

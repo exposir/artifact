@@ -25,6 +25,18 @@ interface FoldRuntime extends DeckSceneRuntime {
   inst: (SceneInstance & { anchor?: (state: SceneState) => FoldAnchor }) | null;
 }
 
+interface FoldPoly {
+  s: any[][];
+  c: any[][];
+  z: number;
+  par: number;
+  ops: any[];
+  front: any;
+  flap?: number;
+  tri?: number[];
+  zo?: number;
+}
+
 var gn = Math.SQRT1_2,
   eo = Math.PI,
   Kb = 3.4,
@@ -33,10 +45,10 @@ function o6(i: number[], t: number[], e: number): number[] {
   let n = i[0] * t[0] + i[1] * t[1] - e;
   return [i[0] - 2 * n * t[0], i[1] - 2 * n * t[1]];
 }
-function Ph(i: any, t: number[], e: number, n: "s" | "c" = "c"): [any, any] {
+function Ph(i: FoldPoly, t: number[], e: number, n: "s" | "c" = "c"): [FoldPoly | null, FoldPoly | null] {
   let o = i[n].map((f) => f[0] * t[0] + f[1] * t[1] - e),
     s = o.length,
-    a = () => ({ ...i, s: [], c: [], ops: i.ops.slice() }),
+    a = (): FoldPoly => ({ ...i, s: [], c: [], ops: i.ops.slice() }),
     r = a(),
     l = a(),
     c = 1e-7;
@@ -77,7 +89,7 @@ var Cc = {
     bb: { n: [0, -1], off: 1, zh: -2, s: -1 },
   },
   Y0 = Object.keys(Cc);
-function d2(i: any, t: string): any {
+function d2(i: FoldPoly, t: string): FoldPoly {
   let e = Cc[t];
   return (
     (i.c = i.c.map((n) => o6(n, e.n, e.off))),
@@ -87,8 +99,8 @@ function d2(i: any, t: string): any {
     i
   );
 }
-function s6(i: number): any[] {
-  let t = (n, o, s) => {
+function s6(i: number): FoldPoly[] {
+  let t = (n: number, o: number, s: boolean): FoldPoly => {
       let a = [
         [-1, n],
         [1, n],
@@ -100,7 +112,7 @@ function s6(i: number): any[] {
     e = [t(0, i, !0), t(-i, 0, !1)];
   for (let n = 1; n < 12; n++) {
     let o = (i * n) / 12,
-      s = [];
+      s: FoldPoly[] = [];
     for (let a of e) for (let r of Ph(a, [0, 1], a.front ? o : -o)) r && s.push(r);
     e = s;
   }
@@ -132,12 +144,13 @@ function s6(i: number): any[] {
     }
     e = n;
   }
-  for (let [n, o] of [
+  const foldCuts: Array<[number[], number]> = [
     [[1, 0], 0],
     [[gn, -gn], gn],
     [[-gn, -gn], gn],
     [[0, -1], 0.5],
-  ]) {
+  ];
+  for (let [n, o] of foldCuts) {
     let s = [];
     for (let a of e) for (let r of Ph(a, n, o)) r && s.push(r);
     e = s;
@@ -560,7 +573,7 @@ void main(){ bool fr=gl_FrontFacing; vec3 n=normalize(vN)*(fr?1.:-1.); vec2 uv=v
             (Ut = xn(Ut, Dt, ke(Math.pow(ht, 1.15)))),
             (Tt = -st.angle * Rt));
         }
-        let vt = (ht >= 1, 1);
+        let vt = 1;
         (ut.set(Kt, dt, 0, "XYZ"),
           ot.setFromEuler(ut),
           lt.set(O, I, et),

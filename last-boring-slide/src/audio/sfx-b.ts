@@ -40,7 +40,7 @@ export var SrB: Record<string, SfxDef> = {
         for (let [n, o] of [
           [t, 1],
           [e, 1.004],
-        ])
+        ] as Array<[Float32Array, number]>)
           (ii(
             n,
             0,
@@ -176,7 +176,7 @@ export var SrB: Record<string, SfxDef> = {
           for (let [a, r] of [
             [t, 0.9985],
             [e, 1.0015],
-          ])
+          ] as Array<[Float32Array, number]>)
             ii(
               a,
               0,
@@ -208,7 +208,7 @@ export var SrB: Record<string, SfxDef> = {
         for (let [n, o] of [
           [t, 0],
           [e, 0.012],
-        ])
+        ] as Array<[Float32Array, number]>)
           (en(
             n,
             i,
@@ -406,13 +406,13 @@ export var SrB: Record<string, SfxDef> = {
               Math.sin(Math.PI * u) ** 1.2 *
               (0.65 + 0.35 * Math.sin(u * 11 + t * 2))));
         }
-        let l = [
+        let l: Array<[Pi, number]> = [
           [92 + t * 8, 9, 1.2],
           [176 + t * 14, 12, 1],
           [287 + t * 11, 15, 0.7],
           [463, 15, 0.4],
           [720, 14, 0.18],
-        ].map(([c, u, f]) => [new Pi(c, u), f]);
+        ].map(([c, u, f]) => [new Pi(c, u), f] as [Pi, number]);
         for (let c = 0; c < n.length; c++) {
           let u = 0;
           for (let [f, h] of l) (f.run(o[c]), (u += f.bp * h));

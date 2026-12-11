@@ -8,6 +8,7 @@
 import { Gt, Vn } from "./dsp";
 import { D3 } from "./cache";
 import { k3 } from "./catalog";
+import { B3 } from "./beds";
 import { O3 } from "./beds-extra";
 import { Sr } from "./sfx-bank";
 import { V3 } from "./transitions";
@@ -121,7 +122,7 @@ export function G3({ context: i = null, bank: t = null }: AudioFactoryOptions = 
           M.c.set(0.45 * y, 0.2));
       },
     },
-    x = (y) => (h[y] ? h[y].v : 0),
+    x = (y?: any): any => (h[y] ? h[y].v : 0),
     v = (y, S) => {
       for (let M in h) {
         let w = h[M],
@@ -195,7 +196,7 @@ export function G3({ context: i = null, bank: t = null }: AudioFactoryOptions = 
           (S.cancelScheduledValues(M), S.setTargetAtTime(s ? 0 : 1, M, 0.06));
         }
       }),
-      emit: c((y, S = {}) => {
+      emit: c((y, S: any = {}) => {
         if (!(!e.E || (!i && e.E.ctx.state !== "running")))
           if (y === "transition") {
             for (let w of o) w.fade(0.5);
@@ -207,7 +208,7 @@ export function G3({ context: i = null, bank: t = null }: AudioFactoryOptions = 
             e.bed && e.bed.accent && e.bed.accent(S.beat);
           } else y === "back" && b.hit("_page", { gain: 0.5, pitch: 0.8 });
       }),
-      hit: c((y, S = {}) => {
+      hit: c((y, S: any = {}) => {
         let M = e.E,
           w = Sr[y];
         if (

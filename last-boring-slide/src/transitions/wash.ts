@@ -5,7 +5,7 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import type { TransitionDef } from "../engine/types";
-import { Fe } from "../engine/gfx";
+import { Fe, Sn } from "../engine/gfx";
 import { ia } from "./helpers";
 
 var Zb: TransitionDef = {

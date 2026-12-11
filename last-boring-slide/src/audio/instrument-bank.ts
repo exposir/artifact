@@ -236,7 +236,7 @@ export var lc = (i, t) => Array.from({ length: i }, (e, n) => [n + 1, t(n + 1)])
         for (let [s, a] of [
           [e, 3],
           [n, 4],
-        ]) {
+        ] as Array<[Float32Array, number]>) {
           let r = Eo(a + 40),
             l = 0,
             c = 1,
