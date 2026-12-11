@@ -5,6 +5,7 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import { Ct, K } from "../../engine/math";
+import * as THREE from "three";
 import { ho, xi, Yi, Dr, vi, n2 } from "./terrainNoise";
 
 var WR = [

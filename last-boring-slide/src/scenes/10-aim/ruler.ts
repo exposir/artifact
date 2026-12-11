@@ -6,6 +6,21 @@
  */
 import * as THREE from "three";
 
+interface RulerLineOptions {
+  r?: number;
+  min?: number;
+  max?: number;
+  c?: number[];
+  i?: number;
+  halo?: number;
+  a?: number;
+  b?: number;
+  sa?: number;
+  sb?: number;
+  spread?: number;
+  pad?: number;
+}
+
 var oi = Math.tan(Math.PI / 180),
   Ba = 28,
   F0 = 16,
@@ -143,7 +158,7 @@ function _b(i) {
           sb: nt = 0,
           spread: Mt = 4,
           pad: Et = 14,
-        } = {},
+        }: RulerLineOptions = {},
       ) {
         if (g >= F0 || q <= 5e-4) return;
         let at = A * m.x + N * m.y + G * m.z,

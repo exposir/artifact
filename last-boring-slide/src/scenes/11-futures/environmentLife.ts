@@ -12,6 +12,7 @@ import { En, wh } from "./terrain";
 import { ho, xi, Yi } from "./terrainNoise";
 import { cn, Gn, pn } from "./materials";
 import { O0, WORLD_POSITION, type Rng, type WorldParts } from "./environmentCommon";
+import type { GfxContext } from "../../engine/types";
 
 export function buildPeople(i: GfxContext, t: THREE.Scene, n: Rng, o: WorldParts): void {
   const s = WORLD_POSITION;
@@ -119,12 +120,14 @@ export function buildProps(i: GfxContext, t: THREE.Scene, n: Rng, o: WorldParts)
         C = [0, -0.62, 0],
         A = [-0.46, 0.14, -0.1],
         N = [0, 0.14, 0.04];
-      [
+      ([
         [k, N, P, 0],
         [P, N, C, 1],
         [C, N, A, 0],
         [A, N, k, 1],
-      ].forEach(([G, B, ot, ut]) => M.tri(G, B, ot, [0, ut, 0, 0]));
+      ] as [number[], number[], number[], number][]).forEach(([G, B, ot, ut]) =>
+        M.tri(G, B, ot, [0, ut, 0, 0]),
+      );
     }
     let E = 18;
     for (let k = 0; k < E; k++) {

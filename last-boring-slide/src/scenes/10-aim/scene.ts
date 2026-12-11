@@ -14,7 +14,32 @@ import { oi, _b } from "./ruler";
 import { Qs, Tb } from "./ui";
 import { ta, k0, kr, Ab, Qv, Fr, VR, fo, vn, Oo, bh, D0, Rb, uo, Cb, U0, H0 } from "./timeline";
 import { createAimMotion } from "./motion";
-import type { SceneDef } from "../../engine/types";
+import type { Point3, SceneDef } from "../../engine/types";
+
+interface AimSceneDynamicState {
+  X?: number;
+  y?: number;
+  z?: number;
+  unit?: number;
+  yaw?: number;
+  T2?: number;
+  ride?: boolean;
+  inRange?: boolean;
+  rate?: number;
+  tip?: number;
+  nock?: number;
+  string?: number;
+  draw?: number;
+  vib?: number;
+  loosed?: boolean;
+  moon?: number;
+  mx?: number;
+  mr?: number;
+  sx?: number;
+  star?: boolean;
+  starS?: number[];
+  trav?: number;
+}
 
 export const Pb: SceneDef = {
     id: "aim",
@@ -118,7 +143,7 @@ one degree.`,
         L = new THREE.Vector3(),
         k = new THREE.Vector3(),
         P = { uA: 0 },
-        C = {},
+        C: Record<string, any> = {},
         A = (V, ft, nt, Mt) => {
           (ft && !C[V] && Mt.dt > 0 && Mt.dir > 0 && Mt.enter >= 0 && nt(), (C[V] = ft));
         },
@@ -138,7 +163,7 @@ one degree.`,
         ot = new THREE.Euler(0, 0, 0, "YXZ"),
         ut = [1, 0.8, 0.5],
         lt = [0.8, 0.82, 0.86],
-        Z = {};
+        Z = {} as AimSceneDynamicState;
       return {
         async init() {
           c.init();
@@ -427,7 +452,7 @@ one degree.`,
             $ = 0.5,
             tt = 1,
             W = 0.34,
-            D = [0.012, 0.011, 0.01];
+            D: Point3 = [0.012, 0.011, 0.01];
           if ((u.begin(a, J), j)) {
             r.draw(a, n, ft, 1);
             let ht = a.position.x,
