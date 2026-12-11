@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Battle of Trafalgar</title>
+    <meta name="description" content="A short interactive film of the Battle of Trafalgar. Follow Nelson's fleet from HMS Victory as it breaks the French and Spanish line." />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;1,400&family=Instrument+Sans:wght@400;500&family=IBM+Plex+Mono:wght@300;400&display=swap">
+  </head>
+  <body>
+<canvas id="gl" aria-label="The Battle of Trafalgar, an interactive film"></canvas>
+
+<div id="hud">
+  <div id="clock"><div id="time"><span id="hh">06</span><span id="colon">:</span><span id="mm">00</span></div><div id="loc">The Quarterdeck</div></div>
+  <button id="mute" type="button" aria-label="Sound on or off"><i><b></b><b></b><b></b><b></b></i></button>
+  <div id="labels"></div>
+  <div id="cap">
+    <p id="line" aria-live="polite"></p>
+    <p id="small"></p>
+    <div id="more"><div id="pips" aria-hidden="true"></div><span id="cue"></span></div>
+    <div id="ctl" class="ctl"><span id="ctlA" class="hot">The rule</span><input id="plan" class="rng" type="range" min="0" max="1000" value="0" aria-label="Morph the textbook battle into Nelson's plan"><span id="ctlB">Nelson</span></div>
+    <div id="sigctl" class="ctl"><span>Hoists read</span><input id="hoist" class="rng" type="range" min="0" max="12" step="1" value="0" aria-label="Step through the twelve flag hoists"><span id="hoistN">0 / 12</span></div>
+    <div id="nav"><button id="back" type="button" aria-label="Previous scene" disabled>&#8249;</button><div id="ticks"></div><span id="hint"></span></div>
+  </div>
+</div>
+
+<div id="loader">
+  <div class="date">Off Cape Trafalgar &middot; 21 October 1805</div>
+  <h1>The Battle of Trafalgar</h1>
+  <p class="sub">Two fleets, sixty warships, and one afternoon to decide who ruled the sea. A short interactive film, about six minutes, with sound.</p>
+  <div id="prog"><div id="bar"></div></div>
+  <div id="step"><span id="stepName">Checking your device</span><span id="stepPct">0%</span></div>
+  <button id="begin" type="button" disabled>Begin</button>
+  <div id="note">Tap or press space to continue. Swipe or left arrow to go back.</div>
+</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -300,9 +300,11 @@ reporting:
 # 6. 项目拓扑 (L1)
 # ==============================================================================
 project: artifact - 互动网页工件源码化重构与 1:1 视觉回归仓
-stack: TypeScript 5.9 + Vite 6.2 + Three.js 0.187.0 + GLSL 300 es + WebAudio
+stack: TypeScript 5.9 + Vite 6.2 + Three.js (0.187.0 / 0.128.0) + GLSL + WebAudio
 directory:
-  last-boring-slide/: The Last Boring Slide 1:1 模块化双语 TS 工程（4 个顶层目录：public/、scripts/、src/、tests/；src/ 含 6 个核心域：engine/、audio/、i18n/、shared/、scenes/、transitions/）
+  portal/: claude.ai/explore 风格陈列室门户首页唯一真源（含 index.html 与 thumbs/）
+  last-boring-slide/: The Last Boring Slide 1:1 模块化双语 TS 工程（public/、scripts/、src/、tests/；src/ 含 6 个核心域：engine/、audio/、i18n/、shared/、scenes/、transitions/）
+  battle-of-trafalgar/: The Battle of Trafalgar 1:1 模块化 TS 海战互动电影工程（public/、scripts/、src/、tests/；src/ 含 4 个核心域：core/、world/、audio/、film/）
 config:
   README.md: 仓库工件索引与快速启动入口
   LICENSE: MIT 开源协议声明

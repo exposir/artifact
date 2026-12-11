@@ -1,0 +1,125 @@
+/**
+ * [INPUT]: 依赖 styles.css、core/*、world/*、audio/navalAudio 与 film/* 全部子系统。
+ * [OUTPUT]: 无导出；初始化渲染器与全部舞台，启动自适应帧率循环与开场海图预览。
+ * [POS]: battle-of-trafalgar 应用唯一入口，由 index.html 直接加载。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
+import "./styles.css";
+import { $, GLOK, Q, REDUCED, T, U, camera, ease, lerp, renderer, scene, smooth, tickLights } from "./core/runtime";
+import { P, Post, ocean } from "./core/environment";
+import { initFleet, updateFleet } from "./world/fleet";
+import { MAP, NELSON, PRE, fans, glyphs, gunG, initDeck, initFans, initGlyphs, initGunDeck, initMap, initOrlop, initSignal, marksmanMesh, musketMesh, nelsonDown, nelsonG, nelsonUp, orlG, placeFans, redG, updateGlyphs, updateGuns, updateMap, updateSignal, vicG, wheelMesh } from "./world/sets";
+import { AU } from "./audio/navalAudio";
+import { ENV, LAY, ST, applyEnv, applyLayout, aspect, cur, env, lay, lerpEnv, look, mapCam, pose, poseFrom, poseTo, red, updateLabels, vic, view, SCENES } from "./film/choreography";
+import { cueState, elCue, tickClock, ticks } from "./film/hud";
+import { IX, S13, S5, S6, S9, S_CATCH, S_MAP } from "./film/scenes";
+import { beginScene, go, initLabels, next } from "./film/controller";
+
+let lastT = 0, ft = 0, fn = 0, good = 0, cool = 0, maxScale = Q.scale;
+const _qo = new T.Quaternion(), _eo = new T.Euler();
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = aspect(); Post.resize(); }
+function frame(now) {
+  requestAnimationFrame(frame);
+  const raw = (now - lastT) / 1000; lastT = now; const dt = Math.min(raw, .05); if (document.hidden) return;
+  if (!ST.live) { if (PRE.on) preFrame(dt); return; }
+  U.uTime.value += dt; ST.t += dt; if (!view.down) ST.idle += dt;
+  const sc = cur();
+  if (ST.k < 1) { ST.k = Math.min(1, ST.k + dt / ST.trans); if (ST.veil && !ST.swapped && ST.k >= .5) { ST.swapped = true; beginScene(sc, true); } }
+  // light and weather
+  if (!sc.envOwn) {
+    const tg = ENV[sc.env];
+    if (ST.veil) { if (!ST.swapped) { lerpEnv(ST.envFrom, ST.envFrom, 0, env); env.fade = lerp(ST.envFrom.fade, 1, smooth(0, .46, ST.k)); } else { lerpEnv(tg, tg, 0, env); env.fade = Math.max(tg.fade, 1 - smooth(.54, 1, ST.k)); } }
+    else lerpEnv(ST.envFrom, tg, ease(ST.k), env);
+  }
+  applyEnv(env); Post.u.uFade.value = env.fade;
+  // ships
+  if (ST.veil && !ST.swapped) { ST.prevT += dt; applyLayout(ST.prevT, 1); } else applyLayout(ST.t, ST.veil ? 1 : ease(ST.k));
+  updateFleet(U.uTime.value);
+  vicG.matrix.copy(vic.M); redG.matrix.copy(red.M); vicG.matrixWorldNeedsUpdate = redG.matrixWorldNeedsUpdate = true;
+  vicG.visible = vic.vis > 0; redG.visible = red.vis > 0 && ST.i <= IX(S9);
+  // scene logic
+  if (ST.swapped) {
+    for (let j = ST.q.length - 1; j >= 0; j--) if (ST.t >= ST.q[j].t) { const f = ST.q[j].fn; ST.q.splice(j, 1); f(); }
+    if (sc.update) sc.update(ST.t, dt);
+  }
+  if (sc !== S_CATCH) { fans.k.value = Math.max(0, fans.k.value - dt * 1.2); fans.mesh.visible = fans.k.value > .01; }
+  updateSignal(sc === S5 && ST.swapped);
+  wheelMesh.visible = !((sc === S6 && S6.gone) || (ST.i > IX(S6) && !(sc === S13 && S13.stage === 2)));
+  if (sc !== S9) { musketMesh.visible = false; marksmanMesh.visible = true; }
+  const fallen = sc === S9 ? S9.shot : ST.i > IX(S9); nelsonUp.visible = !fallen; nelsonDown.visible = sc === S9 && S9.shot;
+  if (ST.i < IX(S9)) { nelsonG.position.set(NELSON.x + Math.sin(U.uTime.value * .3) * 1.5, NELSON.y, NELSON.z); nelsonG.rotation.y = Math.cos(U.uTime.value * .3) > 0 ? 0 : Math.PI; }
+  // camera: one continuous move
+  if (ST.swapped) sc.cam(ST.t, poseTo);
+  if (ST.veil) { if (!ST.swapped) { if (ST.prevScene) ST.prevScene.cam(ST.prevT, pose); } else { pose.p.copy(poseTo.p); pose.q.copy(poseTo.q); pose.fov = poseTo.fov; } }
+  else { const k = ease(ST.k); pose.p.lerpVectors(poseFrom.p, poseTo.p, k); pose.q.copy(poseFrom.q).slerp(poseTo.q, k); pose.fov = lerp(poseFrom.fov, poseTo.fov, k); }
+  camera.position.copy(pose.p); camera.quaternion.copy(pose.q);
+  view.yaw = lerp(view.yaw, view.yawT || 0, 1 - Math.exp(-dt * 5)); view.pitch = lerp(view.pitch, view.pitchT || 0, 1 - Math.exp(-dt * 5));
+  if (sc.orbit && !view.down) view.orbit += dt * .014;
+  view.shake = Math.max(0, view.shake - dt * 2.4);
+  const sh = view.shake * view.shake * .018, tt = U.uTime.value;
+  _eo.set(view.pitch + Math.sin(tt * 71) * sh, view.yaw + Math.sin(tt * 53 + 1) * sh, Math.sin(tt * 61 + 2) * sh * .7, 'YXZ'); camera.quaternion.multiply(_qo.setFromEuler(_eo));
+  camera.fov = pose.fov; camera.near = ST.set === 'sea' ? (camera.position.y > 900 ? 40 : .35) : .06; camera.far = ST.set === 'sea' ? 60000 : 400; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  ocean.material.uniforms.uCenter.value.set(camera.position.x, camera.position.z);
+  updateMap(cur() === S_MAP); updateGlyphs(); if (MAP.a > .35) glyphs.mesh.visible = false;
+  { const c = sc === S_MAP && !ST.cueDone && ST.swapped && ST.t > 5.5; if (c !== cueState.on) { cueState.on = c; elCue.classList.toggle('on', c); } }
+  tickLights(dt); updateLabels(); P.flush(); AU.tick(); tickClock(dt);
+  Post.u.uFlash.value *= Math.exp(-dt * (REDUCED ? 12 : 4.2)); if (Post.u.uFlash.value < .003) Post.u.uFlash.value = 0;
+  Post.render();
+  // idle: move the film along
+  if (ST.swapped && ST.k >= .8 && ST.t >= ST.autoAt && ST.idle >= 6 && !view.down && !(sc.last && (!sc.beats || ST.beat >= sc.beats.length - 1))) next();
+  // keep it smooth: trade resolution for frame rate
+  ft += raw; fn++; cool -= raw;
+  if (fn >= 40) {
+    const avg = ft / fn * 1000; ft = 0; fn = 0;
+    if (avg > 23 && Post.scale > .5 && cool <= 0) { maxScale = Math.max(.5, Post.scale * .86); Post.scale = maxScale; good = 0; cool = 2; }
+    else if (avg < 17.6 && Post.scale < Q.scale) { if (++good >= 8 && cool <= -14) { Post.scale = Math.min(Q.scale, Post.scale * 1.12); good = 0; cool = 2; } }
+    else good = 0;
+  }
+}
+function startPre() {
+  PRE.on = true; PRE.t = 0; U.uTime.value = 0;
+  U.uChart.value = 1; lay.fn = LAY.dawn; applyLayout(0, 1); updateFleet(0);     // on the chart no ship is drawn
+  vicG.visible = redG.visible = false; glyphs.mesh.visible = false; fans.mesh.visible = false;
+}
+function preFrame(dt) {
+  U.uTime.value += dt; PRE.t += dt;
+  lerpEnv(ENV.chart, ENV.chart, 0, env); env.fade = 1 - smooth(.54, 1, .5 + PRE.t / 7);
+  mapCam(pose, PRE.t); camera.position.copy(pose.p); camera.quaternion.copy(pose.q); camera.fov = pose.fov; camera.near = 40; camera.far = 60000; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  applyEnv(env); Post.u.uFade.value = env.fade;
+  ocean.material.uniforms.uCenter.value.set(camera.position.x, camera.position.z);
+  updateMap(cur() === S_MAP); Post.render();
+}
+const nextFrame = () => new Promise<void>(r => requestAnimationFrame(() => r()));
+async function boot() {
+  const bar = $('#bar'), name = $('#stepName'), pct = $('#stepPct'), begin = $('#begin');
+  const fail = msg => { name.textContent = msg; pct.textContent = ''; $('#note').textContent = 'This film needs WebGL. Try a current version of Chrome, Safari or Firefox.'; };
+  if (!GLOK) return fail('This browser could not start 3D graphics');
+  const steps: Array<[string, () => any]> = [
+    ['Laying down sixty hulls', () => initFleet()],
+    ['Rigging Victory', () => { initDeck(); initSignal(); }],
+    ['Running out the guns', () => { initGunDeck(); updateGuns(); }],
+    ['Lighting the lantern below decks', () => initOrlop()],
+    ['Drawing the map and the chart', () => { initMap(); initGlyphs(); initFans(); initLabels(); for (let i = 0; i < SCENES.length; i++) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Scene ' + (i + 1)); b.addEventListener('click', () => go(i)); ticks.appendChild(b); } }],
+    ['Raising the swell', () => { resize(); applyEnv(env); lay.fn = LAY.dawn; applyLayout(0, 1); updateFleet(0); placeFans(); updateGlyphs(); updateSignal(true); }],
+    ['Warming the shaders', () => { gunG.visible = orlG.visible = true; fans.mesh.visible = glyphs.mesh.visible = true; for (const m of MAP.parts) m.visible = true; look(pose, -700, 30, -500, 0, 0, 0, 45); camera.position.copy(pose.p); camera.quaternion.copy(pose.q); camera.updateProjectionMatrix(); renderer.compile(scene, camera); Post.u.uFade.value = 1; Post.render(); gunG.visible = orlG.visible = false; fans.mesh.visible = false; }],
+    ['Setting the type', () => Promise.race([document.fonts ? document.fonts.ready : 0, new Promise(r => setTimeout(r, 2500))])]
+  ];
+  try {
+    for (let i = 0; i < steps.length; i++) {
+      name.textContent = steps[i][0]; await nextFrame(); await nextFrame();
+      await steps[i][1]();
+      const p = Math.round((i + 1) / steps.length * 100); bar.style.width = p + '%'; pct.textContent = p + '%';
+    }
+  } catch (err) { console.error(err); return fail('Something failed while building the scene'); }
+  const gl = renderer.getContext(); if (gl.isContextLost()) return fail('The graphics context was lost');
+  name.textContent = 'Ready. Best with sound on.'; begin.disabled = false; startPre();
+  begin.addEventListener('click', () => {
+    if (ST.live) return;
+    AU.init(); $('#loader').classList.add('gone'); $('#hud').classList.add('on'); ST.live = true; lastT = performance.now();
+    S_MAP.t0 = PRE.t; mapCam(pose, PRE.t); go(0); PRE.on = false;
+    setTimeout(() => { $('#loader').hidden = true; }, 2600);
+  });
+  addEventListener('resize', resize);
+  requestAnimationFrame(frame);
+}
+boot();
