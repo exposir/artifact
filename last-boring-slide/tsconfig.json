@@ -3,6 +3,11 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "noEmit": true,
     "strict": false,
     "noImplicitThis": true,
@@ -11,8 +16,9 @@
     "allowImportingTsExtensions": true,
     "allowJs": false,
     "isolatedModules": true,
-    "useDefineForClassFields": false,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+    "useDefineForClassFields": false
   },
-  "include": ["src/engine/**/*.ts", "src/shared/**/*.ts"]
+  "include": [
+    "src/**/*.ts"
+  ]
 }

@@ -3,10 +3,13 @@
   "version": "1.0.0",
   "private": false,
   "type": "module",
-  "description": "Unbundled modular WebGL2 / Three.js + GLSL 300 es source reconstruction of The Last Boring Slide with 1:1 visual regression test.",
+  "description": "1:1 TypeScript + WebGL2 / Three.js + GLSL 300 es modular source reconstruction of The Last Boring Slide.",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
-    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "gates": "node scripts/check-gates.mjs",
+    "check": "tsc --noEmit && node scripts/check-gates.mjs && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test:visual": "node tests/visual-diff.mjs"
   },
@@ -14,10 +17,10 @@
     "three": "0.187.0"
   },
   "devDependencies": {
-    "@types/three": "^0.187.0",
+    "@types/three": "0.187.0",
     "pngjs": "^7.0.0",
     "prettier": "^3.5.3",
-    "typescript": "^7.0.2",
+    "typescript": "^5.9.3",
     "vite": "^6.2.0"
   }
 }
