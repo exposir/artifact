@@ -114,24 +114,24 @@ export function createShipMaterials(): ShipMaterialSet {
   const weaveA = noise2(vec2(sUv.x.mul(38), sUv.y.mul(24)));
   const weaveB = noise2(vec2(sUv.x.mul(110), sUv.y.mul(85)));
   const battenRib = smoothstep(0.43, 0.495, abs(fract(sUv.y.mul(7.0)).sub(0.5)));
-  const clothMod = float(0.82).add(weaveA.mul(0.22)).add(weaveB.mul(0.08)).mul(float(1).sub(battenRib.mul(0.32)));
-  const sailAlbedo = vColSail.rgb.mul(clothMod);
+  const clothMod = float(0.72).add(weaveA.mul(0.24)).add(weaveB.mul(0.08)).mul(float(1).sub(battenRib.mul(0.42)));
+  const sailAlbedo = vColSail.rgb.mul(vec3(0.88, 0.48, 0.32)).mul(clothMod);
 
-  // Real backlit subsurface translucency when sun shines behind the red junk sails!
+  // Authentic backlit golden-cinnabar subsurface glow when sun is behind the sails (like Turner/Trafalgar!)
   const viewDir = normalizeSafe(cameraPosition.sub(positionWorld));
-  const backDot = pow(max(dot(viewDir.negate(), uSunDir), 0), 2.6);
-  const wrapDiff = saturate(dot(normalWorld, uSunDir).mul(0.5).add(0.5));
-  const transMask = float(1).sub(battenRib.mul(0.75));
+  const backDot = pow(max(dot(viewDir.negate(), uSunDir), 0), 3.4);
+  const wrapDiff = saturate(dot(normalWorld, uSunDir).mul(0.45).add(0.35));
+  const transMask = float(1).sub(battenRib.mul(0.82));
   const backlit = sailAlbedo
-    .mul(vec3(1.55, 0.88, 0.42))
+    .mul(vec3(1.45, 0.62, 0.2))
     .mul(uSunCol)
-    .mul(backDot.mul(1.65).add(wrapDiff.mul(0.28)))
-    .mul(uSunGlow.mul(0.65).add(0.35))
+    .mul(backDot.mul(1.45).add(wrapDiff.mul(0.14)))
+    .mul(uSunGlow.mul(0.7).add(0.18))
     .mul(transMask);
-  // Subtle warm lantern bounce from ship deck onto lower sails at night
-  const deckBounce = vec3(0.95, 0.45, 0.14)
-    .mul(float(1).sub(smoothstep(8.0, 26.0, positionLocal.y)))
-    .mul(uLantern.mul(0.35));
+  // Warm amber lantern glow illuminating the lower canvas at night
+  const deckBounce = vec3(0.82, 0.34, 0.08)
+    .mul(float(1).sub(smoothstep(6.0, 22.0, positionLocal.y)))
+    .mul(uLantern.mul(0.28));
 
   sail.colorNode = sailAlbedo;
   sail.emissiveNode = backlit.add(deckBounce);

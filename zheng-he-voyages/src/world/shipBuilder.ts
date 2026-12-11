@@ -432,15 +432,19 @@ function buildBanner(
   length: number,
   detailed: boolean,
 ): void {
-  addRod(hull, [x, y - 1.2, z], [x, y + length * 0.32, z], 0.055, DARK_WOOD, 6);
+  const penLen = Math.min(length * 0.48, 4.8);
+  const penH = Math.min(penLen * 0.28, 1.25);
+  addRod(hull, [x, y - 0.8, z], [x, y + 1.6, z], 0.045, DARK_WOOD, 5);
   sail.parametricGrid((u, v, out) => {
+    const taper = 1 - u * 0.82;
+    const flutter = Math.sin(u * Math.PI * 2.1) * 0.38 * u;
     out.set(
-      x + u * length * (1 - v * 0.12),
-      y + length * 0.3 - v * length * 0.52,
-      z + Math.sin(u * Math.PI * 1.4) * 0.42 + v * 0.18,
+      x + flutter,
+      y + 1.5 - v * penH * taper - u * 0.35,
+      z - u * penLen,
     );
-  }, detailed ? 9 : 5, detailed ? 4 : 3, {
-    color: (_u, v) => (v < 0.5 ? VERMILION : SAIL_RED),
+  }, detailed ? 8 : 4, 2, {
+    color: () => VERMILION,
   });
 }
 

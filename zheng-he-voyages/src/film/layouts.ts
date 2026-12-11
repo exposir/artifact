@@ -183,9 +183,9 @@ const portAnchor: FleetLayout = (ship, t, _arg, out) => {
   const countInRing = ring === 0 ? 24 : ring === 1 ? 24 : 13;
   const u = (local / Math.max(1, countInRing - 1)) * 2 - 1;
   const angle = u * 1.18;
-  const radius = 64 + ring * 34;
-  out.x = Math.sin(angle) * (radius + breath);
-  out.z = 60 - Math.cos(angle) * (radius + breath);
+  const radius = 92 + ring * 36;
+  out.x = Math.sin(angle) * (radius + breath) + 34;
+  out.z = 92 - Math.cos(angle) * (radius + breath);
   out.heading = angle * 0.75;
   out.sailFill = 0.25;
   out.lantern = 0.92;

@@ -308,8 +308,9 @@ export function createParticleSystem(scene: THREE.Scene): ParticleEmitter {
       0.78,
       select(kind.lessThan(1.5), 0.92, select(kind.lessThan(2.5), 2.8, select(kind.lessThan(3.5), 0.82, 0.48))),
     );
-    const offset = right.mul(positionLocal.x.mul(particle.w).mul(0.45).mul(aspectX))
-      .add(up.mul(positionLocal.y.mul(particle.w).mul(0.45).mul(aspectY)));
+    const sizeScale = select(kind.lessThan(0.5), 0.22, select(kind.lessThan(2.5), 0.32, 0.24));
+    const offset = right.mul(positionLocal.x.mul(particle.w).mul(sizeScale).mul(aspectX))
+      .add(up.mul(positionLocal.y.mul(particle.w).mul(sizeScale).mul(aspectY)));
     return particle.xyz.add(offset);
   };
 
@@ -337,7 +338,7 @@ export function createParticleSystem(scene: THREE.Scene): ParticleEmitter {
     const camDist = length(cameraPosition.sub(particle.xyz.add(uAnchor)));
     const nearFade = smoothstep(24, 68, camDist);
     const radial = float(1).sub(smoothstep(0.08, 0.48, length(uv().sub(0.5))));
-    return meta.w.mul(radial).mul(nearFade).mul(0.62);
+    return meta.w.mul(radial).mul(nearFade).mul(0.36);
   };
 
   const additiveMask = (): FloatNode => {

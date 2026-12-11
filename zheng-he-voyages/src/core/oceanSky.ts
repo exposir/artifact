@@ -168,7 +168,7 @@ function createOceanGeometry(): THREE.BufferGeometry {
       const b = ring * OCEAN_SEGMENTS + next;
       const c = (ring + 1) * OCEAN_SEGMENTS + segment;
       const d = (ring + 1) * OCEAN_SEGMENTS + next;
-      indices.push(a, c, b, b, c, d);
+      indices.push(a, b, c, b, d, c);
     }
   }
 
@@ -280,7 +280,7 @@ function buildOceanMaterial(uniforms: OceanSkyUniforms): THREE.MeshBasicNodeMate
   const material = new THREE.MeshBasicNodeMaterial();
   // Custom atmospheric perspective inside fragment prevents uniform fog washout!
   material.fog = false;
-  material.side = THREE.FrontSide;
+  material.side = THREE.DoubleSide;
 
   const wave = waveField(
     positionWorld.x,
@@ -310,65 +310,77 @@ function buildOceanMaterial(uniforms: OceanSkyUniforms): THREE.MeshBasicNodeMate
     // Distance attenuation keeps crisp glitter close up & prevents distant aliasing
     const detailFade = float(1).sub(smoothstep(260, 2200, dist));
 
-    // Multi-scale FBM capillary wave normals (inspired by film maritime shaders)
-    const uvA = positionWorld.xz.mul(0.11).add(vec2(uniforms.uTime.mul(0.22), uniforms.uTime.mul(-0.14)));
-    const uvB = positionWorld.xz.mul(0.31).add(vec2(uniforms.uTime.mul(-0.28), uniforms.uTime.mul(0.25)));
-    const uvC = positionWorld.xz.mul(0.72).add(vec2(uniforms.uTime.mul(0.41), uniforms.uTime.mul(0.33)));
-    const nA = fbm(uvA);
-    const nB = fbm(uvB);
-    const nC = valueNoise(uvC);
+    // True spatial-derivative choppy wave heightfield (sharp crests, deep shadowed troughs from ANY angle!)
+    const chopHeight = (p: NodeAny): NodeAny => {
+      const w1 = sin(dot(p, vec2(0.18, 0.09)).sub(uniforms.uTime.mul(1.45))).mul(0.36);
+      const w2 = sin(dot(p, vec2(-0.14, 0.24)).sub(uniforms.uTime.mul(1.85))).mul(0.24);
+      const w3 = sin(dot(p, vec2(0.42, -0.29)).sub(uniforms.uTime.mul(2.35))).mul(0.12);
+      const n1 = fbm(p.mul(0.085).add(vec2(uniforms.uTime.mul(0.16), uniforms.uTime.mul(-0.11))));
+      const n2 = fbm(p.mul(0.24).add(vec2(uniforms.uTime.mul(-0.22), uniforms.uTime.mul(0.19))));
+      const ridge1 = float(1).sub(abs(n1.mul(2).sub(1)));
+      const ridge2 = float(1).sub(abs(n2.mul(2).sub(1)));
+      return w1.add(w2).add(w3).add(ridge1.mul(ridge1).mul(0.95)).add(ridge2.mul(ridge2).mul(0.45));
+    };
 
-    const microX = nA.sub(0.5).mul(1.85).add(nB.sub(0.5).mul(1.25)).add(nC.sub(0.5).mul(0.65)).mul(detailFade);
-    const microZ = nB.sub(0.5).mul(1.85).sub(nA.sub(0.5).mul(1.25)).add(nC.sub(0.5).mul(0.6)).mul(detailFade);
+    const eps = float(0.45);
+    const hC = chopHeight(positionWorld.xz);
+    const hX = chopHeight(positionWorld.xz.add(vec2(eps, 0)));
+    const hZ = chopHeight(positionWorld.xz.add(vec2(0, eps)));
+    const chopAmp = uniforms.uChop.mul(0.75).add(0.45).mul(detailFade);
+    const dHx = hX.sub(hC).div(eps).mul(chopAmp);
+    const dHz = hZ.sub(hC).div(eps).mul(chopAmp);
 
     const normal = normalize(vec3(
-      waveNow.slopeX.mul(2.1).add(microX).negate(),
+      waveNow.slopeX.mul(1.65).add(dHx).negate(),
       1.0,
-      waveNow.slopeZ.mul(2.1).add(microZ).negate(),
+      waveNow.slopeZ.mul(1.65).add(dHz).negate(),
     ));
 
     // Physical Schlick Fresnel
     const ndotv = max(dot(normal, viewDir), 0.001);
-    const fresnel = float(0.025).add(float(0.975).mul(pow(float(1).sub(ndotv), 4.6)));
+    const fresnel = float(0.03).add(float(0.97).mul(pow(float(1).sub(ndotv), 4.2)));
 
     // Crisp sky + warm sun reflection
     const reflected = reflect(viewDir.negate(), normal);
     const reflSky = mix(
-      uniforms.uSkyHorizon,
-      uniforms.uSkyZenith,
-      smoothstep(0.0, 0.72, max(reflected.y, 0)),
+      uniforms.uSkyHorizon.mul(0.82),
+      uniforms.uSkyZenith.mul(0.9),
+      smoothstep(-0.05, 0.65, max(reflected.y, 0)),
     );
 
-    // Deep dark emerald/indigo wave troughs vs sunlit turquoise subsurface crests
-    const troughToCrest = smoothstep(-1.0, 1.35, waveNow.height.add(nA.sub(0.5).mul(1.2)));
-    const waterBody = mix(uniforms.uWaterDeep.mul(0.55), uniforms.uWaterShallow.mul(1.15), troughToCrest.mul(0.75));
+    // Rich sunlit-vs-shadowed wave slope shading (gives immediate 3D liquid depth everywhere!)
+    const sunFace = saturate(dot(normal, uniforms.uSunDir).mul(0.65).add(0.35));
+    const troughToCrest = smoothstep(-0.6, 1.85, waveNow.height.add(hC.mul(0.85)));
+    const deepTrough = uniforms.uWaterDeep.mul(0.32);
+    const litWater = uniforms.uWaterShallow.mul(float(0.45).add(sunFace.mul(0.95)));
+    const waterBody = mix(deepTrough, litWater, troughToCrest.mul(0.72).add(sunFace.mul(0.28)));
 
-    // Subsurface emerald glow when light cuts through raised wave crests
-    const sunBack = pow(max(dot(viewDir, uniforms.uSunDir.negate()), 0), 2.2);
+    // Emerald subsurface glow when light cuts through raised wave crests
+    const sunBack = pow(max(dot(viewDir, uniforms.uSunDir.negate()), 0), 2.0);
     const sss = uniforms.uWaterScatter
-      .mul(smoothstep(0.15, 1.6, waveNow.height))
-      .mul(sunBack.mul(1.45).add(0.38))
-      .mul(uniforms.uSunGlow.mul(0.6).add(0.4));
+      .mul(smoothstep(0.35, 1.75, waveNow.height.add(hC.mul(0.6))))
+      .mul(sunBack.mul(1.35).add(sunFace.mul(0.42)))
+      .mul(uniforms.uSunGlow.mul(0.55).add(0.35));
 
     // Iconic glittering golden sunpath across rippling ocean waves!
     const specAlign = max(dot(reflected, uniforms.uSunDir), 0);
-    const glitterTight = pow(specAlign, 280).mul(12.0);
-    const glitterMid = pow(specAlign, 42).mul(1.9);
-    const glitterBroad = pow(specAlign, 9).mul(0.22);
+    const glitterPin = pow(specAlign, 320).mul(16.0);
+    const glitterMed = pow(specAlign, 48).mul(2.4);
+    const glitterWide = pow(specAlign, 10).mul(0.28);
     const sunGlitter = uniforms.uSunCol
-      .mul(glitterTight.add(glitterMid).add(glitterBroad))
+      .mul(glitterPin.add(glitterMed).add(glitterWide))
       .mul(uniforms.uSunGlow);
 
-    // Subtle wind-driven whitecap foam on steep crests
-    const foamNoise = fbm(positionWorld.xz.mul(0.24).add(vec2(uniforms.uTime.mul(0.12), uniforms.uTime.mul(-0.08))));
-    const steepness = length(vec2(waveNow.slopeX, waveNow.slopeZ));
-    const foamMask = smoothstep(0.46, 0.82, troughToCrest.mul(0.55).add(steepness.mul(0.42)).add(foamNoise.mul(0.38)))
+    // Crisp wind-driven whitecap foam on steep wave ridges
+    const foamNoise = fbm(positionWorld.xz.mul(0.28).add(vec2(uniforms.uTime.mul(0.14), uniforms.uTime.mul(-0.09))));
+    const steepness = length(vec2(dHx, dHz));
+    const foamMask = smoothstep(0.58, 0.92, troughToCrest.mul(0.42).add(steepness.mul(0.52)).add(foamNoise.mul(0.35)))
       .mul(uniforms.uFoam)
       .mul(detailFade);
-    const foamCol = mix(uniforms.uAmbCol.mul(1.4), vec3(0.95, 0.94, 0.88), 0.72).mul(foamMask.mul(0.85));
+    const foamCol = mix(uniforms.uAmbCol.mul(1.1), vec3(0.94, 0.93, 0.88), 0.72).mul(foamMask.mul(0.78));
 
     // Combine deep body + SSS + Fresnel reflection + glitter + foam
-    let oceanColor = mix(waterBody.add(sss), reflSky, fresnel.mul(0.56))
+    let oceanColor = mix(waterBody.add(sss), reflSky, fresnel.mul(0.68))
       .add(sunGlitter)
       .add(foamCol);
 
