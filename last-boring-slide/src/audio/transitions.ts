@@ -513,7 +513,7 @@ export function V3(
         (x = r * 1.9 + 5));
       break;
     case "line":
-      ([
+      (([
         ["organ", 4, 0.3, 0],
         ["strings", 6, 0.22, 0.3],
         ["strings", 9, 0.16, -0.4],

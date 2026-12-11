@@ -306,7 +306,7 @@ export function Dy(i = 7) {
           w = S / i;
         return [M, w, 1 - M - w];
       },
-      b = (y) => {
+      b = (y: [number, number, number]) => {
         let M = m(...y),
           w = m(y[0] + 0.004, y[1] - 0.004, y[2]),
           E = m(y[0], y[1] + 0.004, y[2] - 0.004),
@@ -347,6 +347,9 @@ export function Uy(i, t) {
     n = (i + t * 2 - 2 * e) * 0.5,
     o = [];
   class s extends THREE.Curve<THREE.Vector3> {
+    constructor() {
+      super();
+    }
     getPoint(c: number, u = new THREE.Vector3()) {
       let f = 2 * Math.PI * e + 4 * n,
         h = (((c % 1) + 1) % 1) * f;
@@ -394,6 +397,9 @@ export function Hy() {
   for (let l of [-0.98, 0.98])
     t(new THREE.SphereGeometry(0.085, 12, 8), e.clone().makeTranslation(0, 1.86, l));
   class s extends THREE.Curve<THREE.Vector3> {
+    constructor() {
+      super();
+    }
     getPoint(c: number, u = new THREE.Vector3()) {
       let f = K(-0.98, 0.98, c),
         h = 1.12;

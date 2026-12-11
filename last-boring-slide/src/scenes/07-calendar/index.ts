@@ -14,7 +14,7 @@ import type { OverlayChild, Point2, SceneDef, TextBlock } from "../../engine/typ
 var Ec = "#121214",
   vh = 26;
 type CalendarTextBlock = TextBlock & { _g?: THREE.Object3D };
-type OverlayAdder = (...children: THREE.Object3D[]) => OverlayChild;
+type OverlayAdder = (...children: Array<OverlayChild | THREE.Object3D>) => OverlayChild;
 export const ib: SceneDef = {
     id: "calendar",
     title: "2027",

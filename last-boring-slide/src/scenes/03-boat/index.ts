@@ -231,7 +231,7 @@ export var nh = 4.15,
         q = new THREE.InstancedMesh(P(Oy(), Y, 6), Tr(4, v, !0), Y);
       for (let Q = 0; Q < Y; Q++) q.setMatrixAt(Q, G.identity());
       ((q.frustumCulled = !1), _.add(q));
-      let st: ReturnType<typeof Yy> = Yy(v),
+      let st: Record<string, any> = Yy(v),
         ct = i.overlay(),
         V = (Q, Lt) => i.text(Q, { font: "display", color: "#ffffff", ...Lt }),
         ft = V(

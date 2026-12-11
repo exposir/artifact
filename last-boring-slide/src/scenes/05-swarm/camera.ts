@@ -41,7 +41,7 @@ export var Ts = (i, t, e) => new THREE.Vector3(i, t, e),
         ? 0
         : Ts(0, 0, 0)
       : typeof e[t] == "number"
-        ? (n[t] as number) - (e[t] as number)
+        ? ((n[t] as number) - (e[t] as number)) / o
         : (n[t] as THREE.Vector3)
             .clone()
             .sub(e[t] as THREE.Vector3)

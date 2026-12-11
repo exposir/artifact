@@ -383,7 +383,7 @@ export interface SceneContext {
 }
 
 export interface PortalShape {
-  c: Point2[];
+  c: Point2[] | number[][];
   a: number;
   shade?: number;
 }

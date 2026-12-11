@@ -18,7 +18,7 @@ import { PNG } from "pngjs";
 const CANDIDATE_URL = process.env.CANDIDATE_URL || "http://127.0.0.1:5173/";
 const LOCAL_REF_HTML = path.resolve(
   process.cwd(),
-  "../../cloudflare-page/research/last-boring-slide/index.html"
+  "../../cloudflare-page/artifact/last-boring-slide/index.html"
 );
 const OUT_DIR = "/tmp/last-boring-slide-visual-diff";
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -128,6 +128,7 @@ async function captureAll(url, prefix) {
 
   for (const c of CASES) {
     await page.evaluate(async (spec) => {
+      window.__deck.test.resize();
       if (spec.type === "seek") {
         await window.__deck.test.seek(spec.scene, spec.beat, spec.t);
       } else {

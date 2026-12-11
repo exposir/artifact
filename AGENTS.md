@@ -296,3 +296,16 @@ reporting:
       numbering: D1、D2、D3...
       content: 不限条数，单条严控 ≤100 字；列出当下立即可执行的候选动作与优先级，关键字加粗，请哥直接输入编号拍板或继续派工
 
+# ==============================================================================
+# 6. 项目拓扑 (L1)
+# ==============================================================================
+project: artifact - 互动网页工件源码化重构与 1:1 视觉回归仓
+stack: TypeScript 5.9 + Vite 6.2 + Three.js 0.187.0 + GLSL 300 es + WebAudio
+directory:
+  last-boring-slide/: The Last Boring Slide 1:1 模块化 TS 工程（4 个顶层目录：public/、scripts/、src/、tests/；src/ 含 5 个核心域：engine/、audio/、shared/、scenes/、transitions/）
+config:
+  README.md: 仓库工件索引与快速启动入口
+  LICENSE: MIT 开源协议声明
+  .gitignore: 忽略 node_modules、dist 与本地临时文件
+
+

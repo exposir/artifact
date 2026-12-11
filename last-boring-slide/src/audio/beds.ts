@@ -55,9 +55,9 @@ export var H3 = [8, 12, 9, 11],
     declare R: () => number;
     declare _br: number;
     declare settled: boolean;
-    declare init(): void;
-    declare onBeat(...args: any[]): void;
-    declare step(...args: any[]): void;
+    init?(): void;
+    onBeat?(...args: any[]): void;
+    step?(...args: any[]): void;
     declare endAt: number;
     declare fwd: boolean;
     live(_?: any): any {
@@ -155,7 +155,7 @@ export var H3 = [8, 12, 9, 11],
         l = [8, 12, 9, 11, 16, 12, 18, 22, 10, 20, 16, 24, 18, 22, 27, 33];
       for (let c = 0; c < a; c++) {
         let u = l[(c + (n > 3 ? n % 3 : 0)) % l.length],
-          f = (0.55 + 0.25 * (c === 0) + 0.1 * this.R()) * (0.7 + 0.03 * n);
+          f = (0.55 + 0.25 * (c === 0 ? 1 : 0) + 0.1 * this.R()) * (0.7 + 0.03 * n);
         this.E.note("pluck", Gt(u) * (c % 5 === 4 ? r : 1), t + c * s * (1 + 0.04 * (this.R() - 0.5)), {
           g: f * 0.62,
           pan: -0.35 + (0.7 * ((c * 5) % 8)) / 8,

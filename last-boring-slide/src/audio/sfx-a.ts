@@ -461,13 +461,13 @@ export var SrA: Record<string, SfxDef> = {
           for (let d = 0; d < 40; d++) o[h + d] += f * (i() * 2 - 1) * 0.4 + (d < 14 ? f : 0);
           s += (1 / u) * (0.85 + 0.3 * i());
         }
-        let l: Array<[Pi, number]> = [
+        let l: Array<[InstanceType<typeof Pi>, number]> = [
           [310 + i() * 60, 14, 1],
           [540 + i() * 90, 18, 0.9],
           [890 + i() * 120, 16, 0.6],
           [1380 + i() * 150, 14, 0.35],
           [2300, 8, 0.16],
-        ].map(([c, u, f]) => [new Pi(c, u), f] as [Pi, number]);
+        ].map(([c, u, f]) => [new Pi(c, u), f] as [InstanceType<typeof Pi>, number]);
         for (let c = 0; c < n.length; c++) {
           let u = 0;
           for (let [f, h] of l) (f.run(o[c]), (u += f.bp * h));
