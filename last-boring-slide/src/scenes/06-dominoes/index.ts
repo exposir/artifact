@@ -14,6 +14,7 @@ import { ah, Bo, _0, lh, As, jA, ch, y5, T0, uh, $A, b5, w5, ZA, JA, QA, M5, Cr,
 import { Dv, tR, E5, fh, Uv, _5, T5, A5, R5, C5, P5, L5, z5, Hv, I5, N5, F5, k5, D5, U5, H5, nR, Wn, Qe, Rs, Pr, Ro, hh, B5, O5, za, iR, oR } from "./shaders";
 import { V5 } from "./landmarks";
 import { G5, q5, W5 } from "./world";
+import { sR, rR, Na, dh } from "./timeline";
 export var X5 = {
     id: "dominoes",
     title: "Thirty steps",
@@ -55,7 +56,7 @@ export var X5 = {
         x = new THREE.PerspectiveCamera(36, 1, 0.035, 1500),
         v = new THREE.OrthographicCamera();
       (d.add(p), x.layers.enableAll(), v.layers.set(1), x.position.set(0, 5, 20), x.updateMatrixWorld());
-      let m = {
+      let m: Record<string, any> = {
         uFa: 0,
         uFr: 0,
         uS: 1,
@@ -75,7 +76,12 @@ export var X5 = {
         uShP: new THREE.Vector4(),
       };
       for (let Q in m) m[Q] = { value: m[Q] };
-      let g = (Q, Lt = {}, yt = {}, It = THREE.FrontSide) =>
+      let g = (
+          Q: string,
+          Lt: Record<string, any> = {},
+          yt: Record<string, any> = {},
+          It: THREE.Side = THREE.FrontSide,
+        ) =>
           new THREE.ShaderMaterial({
             vertexShader: E5,
             fragmentShader: Q,
@@ -130,12 +136,12 @@ a successor
 1.5 times better.`,
           { x: 118, y: 104, size: 76, font: "display", color: Mt, leading: 1.2 },
         ),
-        at = [
+        at = ([
           [1, "1 cm", 0],
           [10, "38 cm", 9],
           [20, "22 m", 19],
           [30, "1.3 km", 29],
-        ].map(([Q, Lt, yt]) => ({
+        ] as [number, string, number][]).map(([Q, Lt, yt]) => ({
           k: yt,
           a: i.text(String(Q), { x: 118, y: 96, size: 236, font: "display", color: Mt, leading: 1 }),
           b: i.text(Lt, { x: 128, y: 336, size: 72, font: "display", color: Mt, leading: 1 }),

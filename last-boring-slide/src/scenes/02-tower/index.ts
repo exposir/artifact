@@ -11,6 +11,7 @@ import { Bn, Sn } from "../../engine/gfx";
 import { Ln } from "../../engine/fonts";
 import { $f, Er, Kf, Uo, Yf, jf, ns, uc, ws } from "../../shared/chart";
 import { Ss, fc, cv, Xi, uv, fv, Ta, MA, ty, hc, SA, EA, ey, ny, Z3, iy, J3, _A, TA, hv, AA, r0, _a, rv, Q3, oy, $s, dv, Zf, Aa, sy, ay, ry, ly, cy, uy, fy, pv, hy, dy, py, mv, vv, my, vy, xy, gy, yy, by, wy } from "./model";
+import type { TowerHeadPoint, TowerCameraPose } from "./model";
 export var xv = (i) => Do(i).map((t) => (t <= 0.04045 ? t / 12.92 : ((t + 0.055) / 1.055) ** 2.4));
 export var My = {
   id: "tower",
@@ -416,9 +417,9 @@ trend just holds.`,
         valign: "middle",
       });
     c.add(V, ft, nt, Mt, Et);
-    let at = {},
-      rt = {},
-      U = {},
+    let at = {} as TowerCameraPose,
+      rt = {} as TowerCameraPose,
+      U = {} as TowerHeadPoint,
       j = {},
       J = new f(),
       Pt = new f(),
@@ -445,7 +446,7 @@ trend just holds.`,
         Rt = at.z,
         xt = Math.sin(mt * 0.21) * 0.9 + Math.sin(mt * 0.13 + 1) * 0.6,
         Wt = Math.sin(mt * 0.27 + 2) * 0.35,
-        Xt = (Tt < 0.001, 1);
+        Xt = 1;
       ((it += xt * Xt * (1 + at.z * 0.01)),
         (vt.y = Ft + Wt * (Tt < 6 ? 0.7 : 1.4)),
         (vt.ly = wt + Math.sin(mt * 0.17) * 0.5),
@@ -612,7 +613,7 @@ trend just holds.`,
         (fv(Q, U), (d.uHead.value = Q), d.uHeadP.value.set(U.x, U.y, Q, U.h));
         let Lt = r0(U.y, et.t, p);
         for (let St = 0; St < 48; St++) d.uS.value[St].fromArray(p, St * 4);
-        ((T.instanceCount = r0.count),
+        ((T.instanceCount = (r0 as typeof r0 & { count: number }).count),
           d.uTop.value.set(Lt, Lt),
           (d.uHeadR.value =
             (K(0.21, 0.3, kt(gt / 4)) + 0.34 * kt((U.y - 1) / 4)) * (1 + 0.05 * Math.sin(et.t * 2.4))));

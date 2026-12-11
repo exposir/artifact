@@ -26,8 +26,12 @@ export var _0 = class i extends THREE.BoxGeometry {
     if (
       ((s = Math.min(t / 2, e / 2, n / 2, s)),
       super(1, 1, 1, a, a, a),
-      (this.type = "RoundedBoxGeometry"),
-      (this.parameters = { width: t, height: e, depth: n, segments: o, radius: s }),
+      ((this as unknown as { type: string }).type = "RoundedBoxGeometry"),
+      (
+        this as unknown as {
+          parameters: { width: number; height: number; depth: number; segments: number; radius: number };
+        }
+      ).parameters = { width: t, height: e, depth: n, segments: o, radius: s },
       a === 1)
     )
       return;

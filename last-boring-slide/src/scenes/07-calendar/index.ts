@@ -9,10 +9,12 @@ import { Ct, K, bt, kt } from "../../engine/math";
 import { R0, lR, mh, os, to, K5 } from "./model";
 import { j5, Z5, J5 } from "./assets";
 import { Vv, Gv, tb, C0, eb, nb } from "./shaders";
-import type { SceneDef } from "../../engine/types";
+import type { OverlayChild, Point2, SceneDef, TextBlock } from "../../engine/types";
 
 var Ec = "#121214",
   vh = 26;
+type CalendarTextBlock = TextBlock & { _g?: THREE.Object3D };
+type OverlayAdder = (...children: THREE.Object3D[]) => OverlayChild;
 export const ib: SceneDef = {
     id: "calendar",
     title: "2027",
@@ -122,7 +124,7 @@ export const ib: SceneDef = {
       (M.setAttribute("position", new THREE.BufferAttribute(b, 2)),
         M.setIndex(new THREE.BufferAttribute(y, 1)),
         (M.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6)));
-      let w = ($, tt, W, D) => {
+      let w = ($, tt, W, D?: THREE.Object3D) => {
         let z = new THREE.Mesh($, tt);
         return ((z.frustumCulled = !1), (D || W).add(z), z);
       };
@@ -151,7 +153,7 @@ export const ib: SceneDef = {
       );
       ((R.position.z = -0.16), (R.renderOrder = -1));
       let L = ($, tt) => {
-          let W = i.text($, { color: Ec, font: "display", ...tt }),
+          let W = i.text($, { color: Ec, font: "display", ...tt }) as CalendarTextBlock,
             D = W.in3D(0.01, { depthTest: !1 });
           return (T.add(D), (D.renderOrder = 5), (W.mesh.renderOrder = 20), (W._g = D), W);
         },
@@ -239,10 +241,10 @@ Its authors\u2019 own medians are later.`,
             ($.material.uniforms.uK.value = W),
             ($.visible = W > 0.002));
         };
-      o.add(Z, H, Y, q, A, N, G, B, ot, ut);
+      (o.add as unknown as OverlayAdder)(Z, H, Y, q, A, N, G, B, ot, ut);
       let V = new THREE.Vector3(),
         ft = [0, 0],
-        nt = [
+        nt: Point2[] = [
           [0, 0],
           [0, 0],
           [0, 0],

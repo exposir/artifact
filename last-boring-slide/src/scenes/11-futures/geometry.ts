@@ -7,6 +7,8 @@
 import * as THREE from "three";
 import { Ve } from "../../engine/math";
 
+type GeometryAttributes = number[] | number[][];
+
 var Rn = class {
   declare p: number[];
   declare n: number[];
@@ -14,7 +16,7 @@ var Rn = class {
   constructor() {
     ((this.p = []), (this.n = []), (this.g = []));
   }
-  tri(t, e, n, o = [0, 0, 0, 0], s = null) {
+  tri(t, e, n, o: GeometryAttributes = [0, 0, 0, 0], s = null) {
     let a;
     if (!s) {
       let r = [e[0] - t[0], e[1] - t[1], e[2] - t[2]],
@@ -24,7 +26,8 @@ var Rn = class {
       ((a = a.map((u) => u / c)), (s = [a, a, a]));
     }
     (this.p.push(...t, ...e, ...n), this.n.push(...s[0], ...s[1], ...s[2]));
-    for (let r = 0; r < 3; r++) this.g.push(...(Array.isArray(o[0]) ? o[r] : o));
+    for (let r = 0; r < 3; r++)
+      this.g.push(...(Array.isArray(o[0]) ? (o as number[][])[r] : (o as number[])));
     return this;
   }
   quad(t, e, n, o, s) {
@@ -36,7 +39,7 @@ var Rn = class {
     );
   }
   box(t, e, n, o, s, a, r, l = !1) {
-    let c = (...u) => this.quad(...u, r);
+    let c = (...u: [number[], number[], number[], number[]]) => this.quad(...u, r);
     return (
       c([t, s, a], [o, s, a], [o, s, n], [t, s, n]),
       c([t, e, a], [o, e, a], [o, s, a], [t, s, a]),

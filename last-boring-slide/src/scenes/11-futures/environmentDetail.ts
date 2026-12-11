@@ -12,6 +12,7 @@ import { En, Mh, Tc, a2, o2 } from "./terrain";
 import { ho, xi, Yi } from "./terrainNoise";
 import { cn, Gn, pn } from "./materials";
 import { O0, WORLD_POSITION, Ur, type Rng, type WorldParts } from "./environmentCommon";
+import type { GfxContext } from "../../engine/types";
 
 export function buildBanners(i: GfxContext, t: THREE.Scene, n: Rng, o: WorldParts): void {
   const s = WORLD_POSITION;

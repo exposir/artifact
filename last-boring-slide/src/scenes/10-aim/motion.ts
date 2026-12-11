@@ -53,7 +53,7 @@ export const createAimMotion = () => {
           let ft = V.k(1, 0.3, 3.3, bt.lin);
           return 0.08 + 9.93 * (0.1 * bt.out3(ft * 4) + 0.9 * Math.pow(ft, 1.15));
         };
-      function H(V, ft) {
+      function H(V, ft?) {
         let nt = V.k(0, -0.6, 3.6, bt.io3),
           Mt = nt * 80 * ta,
           Et = K(1.72, 1.78, nt),

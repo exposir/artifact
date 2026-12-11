@@ -13,6 +13,28 @@ import { db, pb } from "./sphere";
 import { xb } from "./compositor";
 import type { SceneDef } from "../../engine/types";
 
+interface SelectAllState {
+  D: number;
+  RE: number;
+  RS: number;
+  ex: number;
+  ey: number;
+  sx: number;
+  sy: number;
+  showEarth: boolean;
+  showSun: boolean;
+  A: number;
+  tanE: number;
+  Ds: number;
+  exposure: number;
+  h1?: number;
+  h2?: number;
+  k1?: number;
+  k2?: number;
+  cx?: number;
+  cy?: number;
+}
+
 var _c = 0.268,
   jv = Math.PI / 180,
   I0 = 540 / _c,
@@ -95,7 +117,7 @@ of the Sun.`,
           tanE: _c,
           Ds: 8,
           exposure: 1,
-        },
+        } as SelectAllState,
         N = {},
         G = (H, Y, q, st, ct, V) => {
           let ft = N[Y];

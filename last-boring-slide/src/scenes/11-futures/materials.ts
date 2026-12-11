@@ -5,7 +5,18 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import * as THREE from "three";
+import type { Blending, Side } from "three";
 import { B0, GR } from "./shaders";
+
+interface MaterialOptions {
+  uniforms?: Record<string, any>;
+  transparent?: boolean;
+  side?: Side;
+  depthWrite?: boolean;
+  depthTest?: boolean;
+  blending?: Blending;
+  premult?: boolean;
+}
 
 function t2(i, t) {
   let e = (n, o, s) => ({ value: new THREE.Vector3(n, o, s).normalize() });
@@ -30,7 +41,7 @@ function t2(i, t) {
     uScr: { value: new THREE.Vector2(1, 1) },
   };
 }
-function pn(i, t, e, n = {}) {
+function pn(i: object, t: string, e: string, n: MaterialOptions = {}) {
   let {
       uniforms: o = {},
       transparent: s = !1,
@@ -40,7 +51,7 @@ function pn(i, t, e, n = {}) {
       blending: c = THREE.NormalBlending,
       premult: u = !1,
     } = n,
-    f = { ...i };
+    f: Record<string, any> = { ...i };
   for (let h in o) f[h] = o[h] && typeof o[h] == "object" && "value" in o[h] ? o[h] : { value: o[h] };
   return new THREE.RawShaderMaterial({
     glslVersion: THREE.GLSL3,

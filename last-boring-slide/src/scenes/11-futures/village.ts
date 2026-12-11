@@ -11,7 +11,7 @@ import { Rn } from "./geometry";
 import { Sh } from "./terrain";
 import { ho, xi, Yi } from "./terrainNoise";
 import { cn, Gn, pn } from "./materials";
-import { WORLD_POSITION, type Rng, type WorldParts } from "./environmentCommon";
+import { WORLD_POSITION, Ur, type Rng, type WorldParts } from "./environmentCommon";
 import { Ps } from "./white";
 
 function Ub(i, t, e) {

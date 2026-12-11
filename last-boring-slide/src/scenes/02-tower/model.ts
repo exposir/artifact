@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 three；依赖 engine/math 的插值、缓动、随机与颜色函数；依赖 engine/gfx 的 GLSL 片段；依赖 engine/fonts 的字体族；依赖 shared/chart 的时间轴与图表模型。
- * [OUTPUT]: 提供塔体几何、相机路径、图表数据与体积着色器常量。
+ * [OUTPUT]: 提供塔体几何、相机路径、图表数据、体积着色器常量，以及塔头与相机状态契约。
  * [POS]: 02-tower 的模型与视觉基础层，向上支撑场景装配。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
@@ -10,6 +10,26 @@ import { Ct, Do, Fn, K, Ys, bt, kt, ze } from "../../engine/math";
 import { Bn, Sn } from "../../engine/gfx";
 import { Ln } from "../../engine/fonts";
 import { $f, Er, Kf, Uo, Yf, jf, ns, uc, ws } from "../../shared/chart";
+
+export interface TowerHeadPoint {
+  x: number;
+  y: number;
+  h: number;
+}
+
+export interface TowerCameraPose {
+  x: number;
+  y: number;
+  z: number;
+  lx: number;
+  ly: number;
+  lz: number;
+  fov: number;
+  r: number;
+  f: number;
+  stop?: number;
+}
+
 export var Ss = 30,
   fc = 53.33333,
   cv = 47,
@@ -53,7 +73,7 @@ export var Ss = 30,
       a = Ct((t - o[i]) / Math.max(1e-9, s[i] - o[i]));
     return [o, s, a];
   },
-  fv = (i, t = {}) => {
+  fv = (i: number, t: TowerHeadPoint = {} as TowerHeadPoint) => {
     let [e, n, o] = uv("s", i);
     return ((t.x = K(e.x, n.x, o)), (t.y = K(e.y, n.y, o)), (t.h = K(e.h, n.h, o)), t);
   },
@@ -170,7 +190,7 @@ export function r0(i, t, e) {
     let c = (l - r) / 1.6;
     e[l * 4 + 3] += (l ? 0.34 : 0.1) * Math.exp(-c * c);
   }
-  return ((r0.count = a), s);
+  return (((r0 as typeof r0 & { count: number }).count = a), s);
 }
 export var _a = [
     { T: 0, x: -23, y: 5, z: 81, lx: -6, ly: 13.4, lz: 0, fov: 31, r: 0, f: 0 },
@@ -196,7 +216,7 @@ export var _a = [
       return (o[i] - n[i]) / (o.T - n.T);
     }),
   );
-export function oy(i, t) {
+export function oy(i: number, t: TowerCameraPose = {} as TowerCameraPose) {
   i = Ct(i, 0, 21);
   let e = 0;
   for (; e < _a.length - 2 && i > _a[e + 1].T;) e++;

@@ -12,6 +12,15 @@ import { ab } from "./world";
 import { rb } from "./post";
 import type { SceneDef } from "../../engine/types";
 
+interface LampViewState {
+  near: number;
+  far: number;
+  rise: number;
+  zeta: number;
+  S: number;
+  h: number;
+}
+
 export const lb: SceneDef = {
   id: "lamp",
   title: "How far you can see",
@@ -47,7 +56,7 @@ how far you can see.`,
     let d = new THREE.Vector3(),
       p = new THREE.Vector3(),
       x = new THREE.Vector3(0, 1, 0),
-      v = { near: 1, far: 0, rise: 0 },
+      v = { near: 1, far: 0, rise: 0 } as LampViewState,
       m = { creep: 0, glide: 0 },
       g = [0, 0, 0, 0, 0, 0, 0, 0, 0],
       b = -9,

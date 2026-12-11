@@ -9,6 +9,37 @@ import * as THREE from "three";
 import { Ct, Fn, K, Si, Ve, bt, kt, ze } from "../../engine/math";
 import { Fe, Sn } from "../../engine/gfx";
 import { Ra, Ho, _r, dc, Jf, CA, Sy, l0, c0, Zs, Ey, _y, Ty, pc, gv, Ay, u0, Ca, Ry, Cy, Py, Ly, zy, Iy } from "./ocean";
+
+type BoatPoint = [number, number, number];
+type BoatPointKey =
+  | "B"
+  | "S"
+  | "K1"
+  | "K2"
+  | "Mp"
+  | "Mn"
+  | "Rp"
+  | "Rn"
+  | "A"
+  | "E1"
+  | "E2"
+  | "Gp"
+  | "Gn";
+type BoatFace = [
+  BoatPointKey,
+  BoatPointKey,
+  BoatPointKey,
+  number,
+  [number, number],
+  [number, number],
+  [number, number],
+];
+
+interface AppliedSpray {
+  mesh: THREE.Mesh;
+  u: Record<string, THREE.IUniform>;
+}
+
 export function Qf(i, t = !1) {
   let e = i[0].index !== null,
     n = new Set(Object.keys(i[0].attributes)),
@@ -211,10 +242,10 @@ export function Ny(i) {
     } else a.set(u.array, l);
     l += u.count * e;
   }
-  return (o !== void 0 && (r.gpuType = o), r);
+  return (o !== void 0 && (r.gpuType = o as THREE.AttributeGPUType), r);
 }
 export var f0 = 1.75,
-  mc = {
+  mc: Record<BoatPointKey, BoatPoint> = {
     B: [1.04, 0.47, 0],
     S: [-1.04, 0.47, 0],
     K1: [0.5, -0.26, 0],
@@ -229,7 +260,7 @@ export var f0 = 1.75,
     Gp: [0, 0.02, 0.2],
     Gn: [0, 0.02, -0.2],
   },
-  Fy = [
+  Fy: BoatFace[] = [
     ["B", "K1", "Rp", 0, [0, 0], [0.25, 0.5], [0.5, 0]],
     ["K1", "Mp", "Rp", 0, [0.25, 0.5], [0.5, 0.55], [0.5, 0]],
     ["Mp", "K2", "Rp", 0, [0.5, 0.55], [0.75, 0.5], [0.5, 0]],
@@ -270,7 +301,7 @@ export function Dy(i = 7) {
           T = Math.sin(y * 5 + v) * Math.cos(S * 7 - v) * 0.012 * Math.min(1, E * 2);
         return w.addScaledVector(r, x * E * 0.55 + T);
       },
-      g = (y, S) => {
+      g = (y: number, S: number): BoatPoint => {
         let M = y / i,
           w = S / i;
         return [M, w, 1 - M - w];
@@ -315,8 +346,8 @@ export function Uy(i, t) {
   let e = i * 0.34,
     n = (i + t * 2 - 2 * e) * 0.5,
     o = [];
-  class s extends THREE.Curve {
-    getPoint(c, u = new THREE.Vector3()) {
+  class s extends THREE.Curve<THREE.Vector3> {
+    getPoint(c: number, u = new THREE.Vector3()) {
       let f = 2 * Math.PI * e + 4 * n,
         h = (((c % 1) + 1) % 1) * f;
       if (h < 2 * n) return u.set(-n + h, -e, 0);
@@ -336,7 +367,7 @@ export function Uy(i, t) {
 }
 export function Hy() {
   let i = [],
-    t = (l, c) => {
+    t = (l, c?: THREE.Matrix4) => {
       let u = l.index ? l.toNonIndexed() : l;
       (u.deleteAttribute("uv"), c && u.applyMatrix4(c), i.push(u));
     },
@@ -362,8 +393,8 @@ export function Hy() {
     ));
   for (let l of [-0.98, 0.98])
     t(new THREE.SphereGeometry(0.085, 12, 8), e.clone().makeTranslation(0, 1.86, l));
-  class s extends THREE.Curve {
-    getPoint(c, u = new THREE.Vector3()) {
+  class s extends THREE.Curve<THREE.Vector3> {
+    getPoint(c: number, u = new THREE.Vector3()) {
       let f = K(-0.98, 0.98, c),
         h = 1.12;
       return u.set(Math.sin(f) * h, 1.14 - Math.cos(f) * h, 0);
@@ -613,8 +644,15 @@ void main(){ float T=1.6+aC.x*1.8; float tau=uLoop>.5?mod(uT*.6+aA.w*T,T):uTau-a
     "precision highp float; in vec2 vQ; in float vA; out vec4 o; void main(){ float r=length(vQ); float a=smoothstep(1.,.0,r); o=vec4(vec3(.42,.72,.62)*a*a*vA,0.); }";
 export function Yy(i) {
   let t = new THREE.Scene(),
-    e = {},
-    n = (o, s, a, r, l, c = {}) => {
+    e: Record<string, AppliedSpray> = {},
+    n = (
+      o: string,
+      s: string,
+      a: number,
+      r: number,
+      l: boolean,
+      c: Record<string, THREE.IUniform> = {},
+    ) => {
       let u = new THREE.RawShaderMaterial({
           vertexShader: o,
           fragmentShader: s,

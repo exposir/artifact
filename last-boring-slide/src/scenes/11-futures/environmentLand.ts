@@ -13,6 +13,7 @@ import { ho, xi, Yi } from "./terrainNoise";
 import { cn, Gn, pn } from "./materials";
 import { kb } from "./tree";
 import { O0, WORLD_POSITION, type Rng, type WorldParts } from "./environmentCommon";
+import type { GfxContext } from "../../engine/types";
 
 export function buildLandscape(i: GfxContext, t: THREE.Scene, n: Rng, o: WorldParts): void {
   const s = WORLD_POSITION;

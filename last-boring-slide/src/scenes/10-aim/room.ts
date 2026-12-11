@@ -7,9 +7,10 @@
 import * as THREE from "three";
 import { K, Ve, ze } from "../../engine/math";
 import { Fe } from "../../engine/gfx";
-import { FR, N0, bb, kR } from "./prelude";
+import { FR, N0, $v, Zv, bb, kR } from "./prelude";
+import type { GfxContext } from "../../engine/types";
 
-function wb(i, t) {
+function wb(i: GfxContext, t?: unknown) {
   let e = new THREE.Scene(),
     n = {
       uTime: { value: 0 },

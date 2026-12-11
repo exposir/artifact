@@ -471,7 +471,10 @@ export function r5(i) {
             e.stroke(),
             (e.strokeStyle = E(0.9, 1)),
             e.beginPath());
-          let A = [0.4, 2.3, 4.4].map((N) => [360 + Math.cos(N) * 200, 290 + Math.sin(N) * 200]);
+          let A: [number, number][] = [0.4, 2.3, 4.4].map((N): [number, number] => [
+            360 + Math.cos(N) * 200,
+            290 + Math.sin(N) * 200,
+          ]);
           (A.forEach((N, G) => (G ? e.lineTo(...N) : e.moveTo(...N))),
             e.closePath(),
             e.stroke(),
@@ -508,7 +511,10 @@ export function r5(i) {
               (G, B) => G[0] - B[0],
             );
             for (let G = 1; G < 4; G++)
-              (e.beginPath(), e.moveTo(...C[A].slice(0, 2)), e.lineTo(...C[N[G][1]].slice(0, 2)), e.stroke());
+              (e.beginPath(),
+              e.moveTo(...(C[A].slice(0, 2) as [number, number])),
+              e.lineTo(...(C[N[G][1]].slice(0, 2) as [number, number])),
+              e.stroke());
           }
           C.forEach((A, N) => {
             ((e.fillStyle = E(1, N % 7 === 0 ? 1 : 0)),

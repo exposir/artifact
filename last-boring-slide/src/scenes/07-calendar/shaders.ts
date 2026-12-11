@@ -6,7 +6,8 @@
  */
 import { Fa, os, wc, to } from "./model";
 
-var zi = (i) => {
+var $5 = [0, 2, 4, 6, 8, 11, 13, 15, 17, 19, 22, 24],
+  zi = (i) => {
     let t = String(i);
     return /[.e]/.test(t) ? t : t + ".";
   },

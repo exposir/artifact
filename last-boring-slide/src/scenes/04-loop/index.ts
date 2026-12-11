@@ -9,6 +9,28 @@ import * as THREE from "three";
 import { Ct, Fn, K, bt } from "../../engine/math";
 import { Ln } from "../../engine/fonts";
 import { m0, jy, Pa, wv, $y } from "./visuals";
+import type { LoopPoster } from "./visuals";
+
+type LoopMesh = THREE.Mesh<THREE.BufferGeometry, THREE.RawShaderMaterial>;
+
+interface LoopCard {
+  d: LoopPoster;
+  i: number;
+  me: LoopMesh;
+  u: Record<string, THREE.IUniform>;
+  tag: LoopMesh | null;
+  pen: LoopMesh | null;
+  on?: boolean;
+  idx?: number;
+  dep?: number;
+  sc?: number;
+  m0?: number;
+  m1?: number;
+  tx?: number;
+  ty?: number;
+  ver?: number;
+}
+
 export var Sv = 3,
   Qy = Pa.length,
   t5 = Qy - Sv,
@@ -126,11 +148,11 @@ void main(){ vec2 p=position.xy*uExt; vP=p; vec2 w=uM.zw+vec2(uM.x*p.x-uM.y*p.y,
       void main(){ vec2 p=vec2(vP.x+.5,vP.y+.5); float x=p.x*uN; vec2 gx=vec2(dFdx(x)/11.,dFdx(p.y)),gy=vec2(dFdy(x)/11.,dFdy(p.y)); float mag=length(gx*vec2(2112.,256.)),a=0.; for(int i=0;i<4;i++){ float l=x-uOff[i]-uWid[i]*.5; if(abs(l)<uWid[i]*.5){ float s=textureGrad(tA,vec2((uDig[i]+.5+l)/11.,p.y),gx,gy).a; float k=clamp(.5*mag,.06,.5); a=mag<1.?smoothstep(.5-k,.5+k,s):s; } }
         o=vec4(mix(uBg,uFg,a),1.); }`,
         d = $y({ cx: 2.2, cy: -1.4, radius: 38, steps: 7 }),
-        p = Pa.map((U, j) => {
+        p: LoopCard[] = Pa.map((U, j): LoopCard => {
           let J = a(m0 + U.glsl + jy, s),
             Pt = J.material.uniforms;
           (Pt.uChild.value.set(...U.child), Pt.uMean.value.set(...U.mean));
-          let $ = { d: U, i: j, me: J, u: Pt, tag: null, pen: null };
+          let $: LoopCard = { d: U, i: j, me: J, u: Pt, tag: null, pen: null };
           if (U.tag) {
             let tt = new THREE.PlaneGeometry(1, 1);
             (($.tag = a(h, tt, {

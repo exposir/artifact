@@ -9,7 +9,7 @@ import { Bn } from "../../engine/gfx";
 import { cn, pn } from "./materials";
 import { KR } from "./volume";
 
-function r2(i, t) {
+function r2(i, t?) {
   return cn(
     KR(),
     pn(
@@ -33,7 +33,7 @@ function r2(i, t) {
     60,
   );
 }
-function l2(i, t) {
+function l2(i, t?) {
   let o = [],
     s = new THREE.BufferGeometry();
   for (let r = 0; r <= 150; r++) {

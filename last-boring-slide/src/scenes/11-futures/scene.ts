@@ -14,9 +14,9 @@ import { r2, l2 } from "./skyWater";
 import { kb } from "./tree";
 import { c2 } from "./treeRenderer";
 import { Ub } from "./village";
-import { ho, xi } from "./terrainNoise";
+import { ho, xi, Nb, Ib } from "./terrainNoise";
 import { En } from "./terrain";
-import type { SceneDef } from "../../engine/types";
+import type { ManagedRenderTarget, OverlayChild, SceneDef } from "../../engine/types";
 
 var Hb = 0.5;
 var $R = `precision highp float; in vec2 vP; out vec4 o; uniform vec3 uC; uniform float uA,uH,uPx,uHot; uniform vec3 uY;
@@ -103,7 +103,7 @@ decided yet.`,
           blendDst: THREE.OneMinusSrcAlphaFactor,
           uniforms: {
             uR: { value: new THREE.Vector4() },
-            uC: { value: new THREE.Vector3(...Do(i.SELECT)) },
+            uC: { value: new THREE.Vector3(...Do(i.SELECT as string)) },
             uA: { value: 1 },
             uH: { value: 1 },
             uPx: { value: 0.7 },
@@ -112,7 +112,7 @@ decided yet.`,
           },
         }),
         ut = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), ot);
-      ((ut.frustumCulled = !1), B.add(ut));
+      ((ut.frustumCulled = !1), B.add(ut as unknown as OverlayChild));
       let lt = !1,
         Z = 0,
         H = 0.5,
@@ -198,7 +198,7 @@ decided yet.`,
         for (let [pt, ht, gt] of [
           [s, 0.5, 960],
           [a, 0.4, 768],
-        ]) {
+        ] as [ManagedRenderTarget, number, number][]) {
           let dt = Math.min(ht, gt / t.W);
           Math.abs(pt._scale - dt) > 0.001 &&
             ((pt._scale = dt),

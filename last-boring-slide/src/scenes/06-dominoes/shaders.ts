@@ -322,7 +322,7 @@ export function oR(i, t) {
   for (let [l, c] of [
     [o, "#e6c597"],
     [r, Wn],
-  ]) {
+  ] as const) {
     let u = new THREE.BufferGeometry();
     (u.setAttribute("position", new THREE.Float32BufferAttribute(n, 3)),
       u.setIndex(l),
