@@ -18,7 +18,7 @@ import { PNG } from "pngjs";
 const CANDIDATE_URL = process.env.CANDIDATE_URL || "http://127.0.0.1:5173/";
 const LOCAL_REF_HTML = path.resolve(
   process.cwd(),
-  "../cloudflare-page/research/last-boring-slide/index.html"
+  "../../cloudflare-page/research/last-boring-slide/index.html"
 );
 const OUT_DIR = "/tmp/last-boring-slide-visual-diff";
 fs.mkdirSync(OUT_DIR, { recursive: true });
