@@ -1,6 +1,25 @@
+/**
+ * [INPUT]: 依赖 three、math 的插值与缓动、fonts 的字体串，以及 GfxContext 的像素比例。
+ * [OUTPUT]: 提供 S3 与语义别名 createTextEngine；导出 TextBlock、字符布局、栅格化和动画接口。
+ * [POS]: engine 的文字渲染引擎。Deck、场景与 shared 通过统一 TextBlock 绘制二维文字。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
 import * as THREE from "three";
-import { Ct, Do, Ys, bt } from "./math.js";
-import { Ln } from "./fonts.js";
+import { Ct, Do, Ys, bt } from "./math";
+import { Ln } from "./fonts";
+import type {
+  GfxContext,
+  GlyphAnimator,
+  GlyphFrame,
+  Rect,
+  ShowOptions,
+  TextBlock,
+  TextEngine,
+  TextGlyph,
+  TextInput,
+  TextLine,
+  TextOptions,
+} from "./types";
 
 var XT = `precision highp float; in vec2 position; in vec4 iRect,iUv,iT,iF,iC; in vec4 iX; uniform mat4 projectionMatrix,modelViewMatrix; uniform float uFlip; out vec2 vUv; out vec4 vC; out vec4 vF; out vec2 vP; out vec4 vClip; flat out vec4 vCell;
 void main(){ vec2 c=iRect.xy+iRect.zw*.5; vec2 q=position*iRect.zw*iX.xy*iT.z; q.x+=-q.y*iF.w; float s=sin(iT.w),k=cos(iT.w); q=vec2(q.x*k-q.y*s,q.x*s+q.y*k); vec2 p=c+q+iT.xy; vP=p; vUv=iUv.xy+(position+.5)*iUv.zw; vCell=vec4(iUv.xy,iUv.xy+iUv.zw); vC=iC; vF=iF; vClip=vec4(iX.zw,0.,0.); gl_Position=projectionMatrix*modelViewMatrix*vec4(p.x,uFlip>.5?-p.y:p.y,0.,1.); }`,
@@ -19,11 +38,48 @@ void main(){ if(vF.z>.5&&(vP.y<vClip.x||vP.y>vClip.y)) discard; float a; float b
       i
     );
   })(),
-  Qp = document.createElement("canvas").getContext("2d");
-function S3(i, t) {
-  let e = new Set();
-  class n {
-    constructor(s, a = {}) {
+  Qp = document.createElement("canvas").getContext("2d") as CanvasRenderingContext2D;
+
+interface LayoutGlyph {
+  ch: string;
+  size: number;
+  font: string;
+  color: string;
+  i: number;
+  x?: number;
+  w?: number;
+}
+
+type LayoutLine = LayoutGlyph[] & { _w?: number };
+
+function S3(i: GfxContext, t: () => number): TextEngine {
+  let e = new Set<TextBlock>();
+  class n implements TextBlock {
+    declare o: TextBlock["o"];
+    declare alpha: number;
+    declare x: number;
+    declare y: number;
+    declare scale: number;
+    declare rotation: number;
+    declare max: number;
+    declare _ppu: number;
+    declare text: TextInput | null;
+    declare height: number;
+    declare width: number;
+    declare n: number;
+    declare words: number;
+    declare glyphs: TextGlyph[];
+    declare lines: TextLine[];
+    declare box: Rect;
+    declare buf: THREE.InstancedInterleavedBuffer;
+    declare mat: THREE.RawShaderMaterial;
+    declare canvas: HTMLCanvasElement;
+    declare tex: THREE.CanvasTexture;
+    declare mesh: THREE.Mesh;
+    declare _fn?: GlyphAnimator;
+    declare _dirty?: boolean;
+
+    constructor(s: TextInput, a: TextOptions = {}) {
       ((this.o = {
         x: 0,
         y: 0,
@@ -90,7 +146,7 @@ function S3(i, t) {
         e.add(this),
         this.set(s));
     }
-    set(s) {
+    set(s: TextInput): this {
       return s === this.text
         ? this
         : ((this.text = s),
@@ -100,7 +156,7 @@ function S3(i, t) {
           this._fn && this.animate(this._fn),
           this);
     }
-    style(s) {
+    style(s: TextOptions): this {
       if (
         (Object.assign(this.o, s),
         "x" in s && (this.x = s.x),
@@ -112,10 +168,10 @@ function S3(i, t) {
       }
       return this;
     }
-    _layout() {
+    _layout(): void {
       let s = this.o,
         a = typeof this.text == "string" ? [{ t: this.text }] : this.text,
-        r = [],
+        r: LayoutGlyph[] = [],
         l = 0;
       for (let v of a)
         for (let m of v.t)
@@ -126,14 +182,14 @@ function S3(i, t) {
             color: v.color || s.color,
             i: l++,
           });
-      let c = [[]];
+      let c = [[]] as LayoutLine[];
       for (let v of r)
         v.ch ===
         `
 `
           ? c.push([])
           : c[c.length - 1].push(v);
-      let u = (v) => {
+      let u = (v: LayoutGlyph[]): number => {
         let m = 0,
           g = 0;
         for (; g < v.length;) {
@@ -152,10 +208,10 @@ function S3(i, t) {
         return m - (v.length ? s.tracking * v[v.length - 1].size : 0);
       };
       if (s.maxWidth) {
-        let v = [];
+        let v: LayoutLine[] = [];
         for (let m of c) {
-          let g = [],
-            b = [],
+          let g: LayoutGlyph[] = [],
+            b: LayoutGlyph[] = [],
             y = () => {
               if (!b.length) return;
               let S = g.concat(b);
@@ -246,9 +302,9 @@ function S3(i, t) {
           this.mesh.geometry.dispose(),
           (this.mesh.geometry = v));
       }
-      this.mesh.geometry.instanceCount = p;
+      (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = p;
     }
-    _raster() {
+    _raster(): void {
       let s = Math.min(t() * this.o.raster, 6);
       if (Math.abs(s - this._ppu) < 0.001) return;
       this._ppu = s;
@@ -287,13 +343,13 @@ function S3(i, t) {
         (this.mat.uniforms.uPpu.value = s),
         (this._dirty = !0));
     }
-    _sync() {
+    _sync(): void {
       this.mat.uniforms.uAlpha.value = this.alpha;
     }
-    animate(s) {
+    animate(s?: GlyphAnimator): this {
       (this._raster(), (this._fn = s));
       let a = this.buf.array,
-        r = {};
+        r: GlyphFrame = {} as GlyphFrame;
       return (
         this.glyphs.forEach((l, c) => {
           ((r.dx = r.dy = r.rot = r.blur = r.clip = r.skew = 0),
@@ -330,7 +386,7 @@ function S3(i, t) {
         this
       );
     }
-    show(s, { style: a = "rise", q: r = 0, stagger: l = 0.5, by: c = "glyph", seed: u = 1 } = {}) {
+    show(s: number, { style: a = "rise", q: r = 0, stagger: l = 0.5, by: c = "glyph", seed: u = 1 }: ShowOptions = {}): this {
       let f = c === "word" ? this.words : c === "line" ? this.lines.length : this.n;
       return s <= 0 || r >= 1
         ? ((this.mesh.visible = !1), this)
@@ -370,7 +426,10 @@ function S3(i, t) {
           }),
           this);
     }
-    in3D(s = 0.01, { gain: a = 1, depthTest: r = !0 } = {}) {
+    in3D(
+      s: number = 0.01,
+      { gain: a = 1, depthTest: r = !0 }: { gain?: number; depthTest?: boolean } = {},
+    ): THREE.Group {
       ((this.mat.uniforms.uLinear.value = 1),
         (this.mat.uniforms.uGain.value = a),
         (this.mat.uniforms.uFlip.value = 1),
@@ -378,7 +437,7 @@ function S3(i, t) {
       let l = new THREE.Group();
       return (l.scale.setScalar(s), l.add(this.mesh), (this.x = this.y = 0), l);
     }
-    dispose() {
+    dispose(): void {
       (e.delete(this), this.tex.dispose(), this.mat.dispose(), this.mesh.geometry.dispose());
     }
   }
@@ -387,9 +446,9 @@ function S3(i, t) {
     block: (o, s) => new n(o, s),
     blocks: e,
     refresh() {
-      for (let o of e) ((o._ppu = 0), o._raster(), (o._fn || o.buf) && o.animate(o._fn));
+      for (let o of e as Set<n>) ((o._ppu = 0), o._raster(), (o._fn || o.buf) && o.animate(o._fn));
     },
   };
 }
 
-export { S3 };
+export { S3, S3 as createTextEngine };

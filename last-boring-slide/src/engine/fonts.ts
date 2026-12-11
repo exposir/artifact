@@ -1,4 +1,17 @@
-var WT = {
+/**
+ * [INPUT]: 依赖浏览器 FontFace、document.fonts 与 window.__FONTS 字体地址覆盖。
+ * [OUTPUT]: 提供 Ln 字体串构造器、M3 异步字体加载器及语义别名 loadFonts。
+ * [POS]: engine 的字体边界。text、shared 绘制器与 Deck 统一从此处取得字体族与加载状态。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
+export interface FontFaceSpec {
+  family: string;
+  weight: number;
+  style?: string;
+  raw?: boolean;
+}
+
+var WT: Record<string, FontFaceSpec> = {
     display: { family: "Unb", weight: 300 },
     displayBold: { family: "Unb", weight: 800 },
     text: { family: "Geist", weight: 400 },
@@ -14,14 +27,14 @@ var WT = {
     jb: { family: "JBMono", weight: 700 },
     pixel: { family: "Pixel", weight: 400 },
   },
-  Ln = (i, t) => {
+  Ln = (i: string | FontFaceSpec, t: number): string => {
     let e = typeof i == "string" ? WT[i] : i;
     return `${e.style || "normal"} ${e.weight} ${t}px ${e.raw ? e.family : `"${e.family}", Arial, sans-serif`}`;
   };
-async function M3(i = "fonts/") {
+async function M3(i: string = "fonts/"): Promise<void> {
   let t = window.__FONTS || {},
-    e = (o) => t[o] || i + o,
-    n = [
+    e = (o: string): string => t[o] || i + o,
+    n: Array<[string, string, FontFaceDescriptors]> = [
       ["Unb", "unb300.woff", { weight: "300" }],
       ["Unb", "unb800.woff", { weight: "800" }],
       ["Anton", "anton.woff", {}],
@@ -44,4 +57,4 @@ async function M3(i = "fonts/") {
   );
 }
 
-export { Ln, M3 };
+export { Ln, Ln as fontString, M3, M3 as loadFonts };

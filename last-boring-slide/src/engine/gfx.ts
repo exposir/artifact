@@ -1,6 +1,23 @@
+/**
+ * [INPUT]: 依赖 three 的 WebGLRenderer、RenderTarget、ShaderMaterial 与 GLSL 后处理链路。
+ * [OUTPUT]: 提供 Bn、Fe、Sn、y3 着色器片段，b3 GFX 工厂与语义别名 createGfx。
+ * [POS]: engine 的唯一渲染资源工厂。场景、转场、文字与 shared 绘制器通过它创建目标和通道。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
 import * as THREE from "three";
+import type {
+  DrawOptions,
+  GfxContext,
+  GfxPass,
+  ManagedRenderTarget,
+  PassOptions,
+  PostOptions,
+  RenderTargetOptions,
+  UniformInput,
+  UniformMap,
+} from "./types";
 
-var Bn = `
+var Bn: string = `
 float hash11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float hash12(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float hash13(vec3 p3){p3=fract(p3*.1031);p3+=dot(p3,p3.zyx+31.32);return fract((p3.x+p3.y)*p3.z);}
@@ -8,7 +25,7 @@ vec2 hash21(float p){vec3 p3=fract(vec3(p)*vec3(.1031,.1030,.0973));p3+=dot(p3,p
 vec2 hash22(vec2 p){vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));p3+=dot(p3,p3.yzx+33.33);return fract((p3.xx+p3.yz)*p3.zy);}
 vec3 hash33(vec3 p3){p3=fract(p3*vec3(.1031,.1030,.0973));p3+=dot(p3,p3.yxz+33.33);return fract((p3.xxy+p3.yxx)*p3.zyx);}
 `,
-  Fe =
+  Fe: string =
     Bn +
     `
 float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hash12(i),hash12(i+vec2(1,0)),f.x),mix(hash12(i+vec2(0,1)),hash12(i+vec2(1,1)),f.x),f.y);}
@@ -17,7 +34,7 @@ float vnoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
 float fbm(vec2 p){float a=.5,s=0.;mat2 m=mat2(.8,.6,-.6,.8);for(int i=0;i<5;i++){s+=a*vnoise(p);p=m*p*2.03;a*=.5;}return s;}
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vnoise(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
 `,
-  y3 = `
+  y3: string = `
 float sdBox(vec3 p,vec3 b){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.);}
 float sdBox2(vec2 p,vec2 b){vec2 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,q.y),0.);}
 float sdRound2(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
@@ -27,7 +44,7 @@ float sdTorus(vec3 p,vec2 t){vec2 q=vec2(length(p.xz)-t.x,p.y);return length(q)-
 float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 mat2 rot2(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 `,
-  Sn = `
+  Sn: string = `
 vec3 toLin(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}
 vec3 toSrgb(vec3 c){c=max(c,0.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
 float luma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
@@ -38,7 +55,7 @@ precision highp float; in vec3 position; out vec2 vUv; void main(){ vUv=position
   qT = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler3D; in vec2 vUv; out vec4 o; uniform vec2 uRes; uniform float uTime;
 `;
-function b3(i, { headless: t = !1 } = {}) {
+function b3(i: HTMLCanvasElement, { headless: t = !1 }: { headless?: boolean } = {}): GfxContext {
   let e = new THREE.WebGLRenderer({
     canvas: i,
     antialias: !1,
@@ -48,14 +65,14 @@ function b3(i, { headless: t = !1 } = {}) {
     preserveDrawingBuffer: t,
   });
   ((e.autoClear = !1), (e.toneMapping = THREE.NoToneMapping), (e.debug.checkShaderErrors = !0));
-  let n = e.getContext();
+  let n = e.getContext() as WebGL2RenderingContext;
   (n.getExtension("EXT_color_buffer_float"),
     n.getExtension("EXT_color_buffer_half_float"),
     n.getExtension("OES_texture_float_linear"));
   let o = new THREE.BufferGeometry();
   o.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   let s = new THREE.Camera(),
-    a = new Set(),
+    a = new Set<ManagedRenderTarget>(),
     r = {
       THREE: THREE,
       r: e,
@@ -76,8 +93,8 @@ function b3(i, { headless: t = !1 } = {}) {
         wrap: E = THREE.ClampToEdgeWrapping,
         mips: T = !1,
         count: _ = 1,
-      } = {}) {
-        let R = new THREE.WebGLRenderTarget(
+      }: RenderTargetOptions = {}): ManagedRenderTarget {
+        let R: ManagedRenderTarget = new THREE.WebGLRenderTarget(
           m || Math.max(1, Math.round(r.W * v)),
           g || Math.max(1, Math.round(r.H * v)),
           {
@@ -85,7 +102,7 @@ function b3(i, { headless: t = !1 } = {}) {
             depthBuffer: y || S,
             type: M,
             minFilter: T ? THREE.LinearMipmapLinearFilter : w,
-            magFilter: w,
+            magFilter: w as THREE.MagnificationTextureFilter,
             wrapS: E,
             wrapT: E,
             generateMipmaps: T,
@@ -96,17 +113,17 @@ function b3(i, { headless: t = !1 } = {}) {
           S && (R.depthTexture = new THREE.DepthTexture(R.width, R.height, THREE.UnsignedIntType)),
           (R._scale = v),
           (R._fixed = !!m),
-          (R._owner = r.owner),
+          (R._owner = r.owner as string | null),
           (R._parked = !1),
           a.add(R),
           R
         );
       },
-      free(v) {
+      free(v: ManagedRenderTarget): void {
         (a.delete(v), v.dispose());
       },
       owner: null,
-      park(v, m) {
+      park(v: unknown, m: boolean): void {
         for (let g of a)
           g._owner === v &&
             !g._fixed &&
@@ -116,15 +133,19 @@ function b3(i, { headless: t = !1 } = {}) {
               ? g.setSize(2, 2)
               : g.setSize(Math.max(1, Math.round(r.W * g._scale)), Math.max(1, Math.round(r.H * g._scale))));
       },
-      resize(v, m, g = v, b = m) {
+      resize(v: number, m: number, g: number = v, b: number = m): void {
         ((r.W = v), (r.H = m), (r.aspect = v / m), e.setSize(g, b, !1));
         for (let y of a)
           !y._fixed &&
             !y._parked &&
             y.setSize(Math.max(1, Math.round(v * y._scale)), Math.max(1, Math.round(m * y._scale)));
       },
-      pass(v, m = {}, { blending: g = THREE.NoBlending, defines: b = {}, transparent: y = !1 } = {}) {
-        let S = { uRes: { value: new THREE.Vector2() }, uTime: { value: 0 } };
+      pass(
+        v: string,
+        m: UniformInput = {},
+        { blending: g = THREE.NoBlending, defines: b = {}, transparent: y = !1 }: PassOptions = {},
+      ): GfxPass {
+        let S: UniformMap = { uRes: { value: new THREE.Vector2() }, uTime: { value: 0 } };
         for (let _ in m) S[_] = m[_] && typeof m[_] == "object" && "value" in m[_] ? m[_] : { value: m[_] };
         let M = Object.entries(b)
             .map(
@@ -174,15 +195,20 @@ function b3(i, { headless: t = !1 } = {}) {
           }
         );
       },
-      draw(v, m, g, { clear: b = !0, color: y = null, alpha: S = 1 } = {}) {
+      draw(
+        v: THREE.Scene,
+        m: THREE.Camera,
+        g: ManagedRenderTarget | null,
+        { clear: b = !0, color: y = null, alpha: S = 1 }: DrawOptions = {},
+      ): void {
         (e.setRenderTarget(g),
           b && (y !== null ? e.setClearColor(y, S) : e.setClearColor(0, 1), e.clear(!0, !0, !1)),
           e.render(v, m));
       },
-      copy(v, m) {
-        ((l.u.tA.value = v.texture || v), l.render(m));
+      copy(v: ManagedRenderTarget | THREE.Texture, m: ManagedRenderTarget): void {
+        ((l.u.tA.value = (v as ManagedRenderTarget).texture || v), l.render(m));
       },
-      time(v, m = 12) {
+      time(v: () => void, m: number = 12): number {
         let g = new Uint8Array(4),
           b = () => {
             (e.setRenderTarget(null), n.readPixels(0, 0, 1, 1, n.RGBA, n.UNSIGNED_BYTE, g));
@@ -192,7 +218,7 @@ function b3(i, { headless: t = !1 } = {}) {
         for (let S = 0; S < m; S++) v();
         return (b(), (performance.now() - y) / m);
       },
-    },
+    } as GfxContext,
     l = r.pass("uniform sampler2D tA; void main(){ o=texture(tA,vUv); }", { tA: null }),
     c = 6,
     u = [],
@@ -249,7 +275,7 @@ function b3(i, { headless: t = !1 } = {}) {
         uFadeC: new THREE.Vector3(),
       },
     );
-  r.post = (v, m, g = {}) => {
+  r.post = (v: ManagedRenderTarget, m: ManagedRenderTarget, g: PostOptions = {}): void => {
     let {
       exposure: b = 1,
       bloom: y = 0,
@@ -311,11 +337,11 @@ function b3(i, { headless: t = !1 } = {}) {
     { tA: null, uBlack: 0 },
   );
   return (
-    (r.present = (v, m = 0, g = 0) => {
+    (r.present = (v: ManagedRenderTarget, m: number = 0, g: number = 0): void => {
       ((x.u.tA.value = v.texture), (x.u.uTime.value = m), (x.u.uBlack.value = g), x.render(null));
     }),
     r
   );
 }
 
-export { Bn, Fe, Sn, b3, y3 };
+export { Bn, Bn as noiseGlsl, Fe, Fe as textureNoiseGlsl, Sn, Sn as colorGlsl, b3, b3 as createGfx, y3, y3 as sdfGlsl };

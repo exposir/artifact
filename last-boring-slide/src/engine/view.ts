@@ -1,9 +1,29 @@
+/**
+ * [INPUT]: 依赖 three、math 的颜色解析与缓动，以及 GfxContext 和文字块边界。
+ * [OUTPUT]: 提供 E3 视图、Gf 叠加层、t0 选择框、_3 投影矩形、q1 选择色、T3 静音音频及语义别名。
+ * [POS]: engine 的视图与叠加层工具。Deck 创建视图，场景使用选择框、叠加层和投影矩形。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
 import * as THREE from "three";
-import { Ct, Do, bt } from "./math.js";
+import { Ct, Do, bt } from "./math";
+import type {
+  AudioEngine,
+  ColorInput,
+  GfxContext,
+  ManagedRenderTarget,
+  Overlay,
+  OverlayChild,
+  OverlayConstructor,
+  Point2,
+  Rect,
+  SelectBoxOptions,
+  TextBlock,
+  ViewContext,
+} from "./types";
 
-function E3() {
+function E3(): ViewContext {
   let i = new THREE.OrthographicCamera(0, 1920, 0, 1080, -10, 10),
-    t = {
+    t: ViewContext = {
       x0: 0,
       y0: 0,
       w: 1920,
@@ -13,7 +33,7 @@ function E3() {
       scale: 1,
       cam: i,
       ppu: 1,
-      resize(e, n) {
+      resize(e: number, n: number): void {
         let o = Math.min(e / 1920, n / 1080);
         ((t.scale = o),
           (t.w = e / o),
@@ -28,24 +48,27 @@ function E3() {
           (i.bottom = t.y1),
           i.updateProjectionMatrix());
       },
-      toClip(e, n) {
+      toClip(e: number, n: number): Point2 {
         return [((e - t.x0) / t.w) * 2 - 1, 1 - ((n - t.y0) / t.h) * 2];
       },
-      fromClip(e, n) {
+      fromClip(e: number, n: number): Point2 {
         return [t.x0 + (e * 0.5 + 0.5) * t.w, t.y0 + (0.5 - n * 0.5) * t.h];
       },
     };
   return t;
 }
-var Gf = class {
-  constructor(t, e) {
+var Gf: OverlayConstructor = class {
+  declare gfx: GfxContext;
+  declare view: ViewContext;
+  declare scene: THREE.Scene;
+  constructor(t: GfxContext, e: ViewContext) {
     ((this.gfx = t), (this.view = e), (this.scene = new THREE.Scene()));
   }
-  add(...t) {
-    for (let e of t) this.scene.add(e.mesh || e);
+  add(...t: OverlayChild[]): OverlayChild {
+    for (let e of t) this.scene.add(e.mesh || (e as THREE.Object3D));
     return t[0];
   }
-  render(t) {
+  render(t: ManagedRenderTarget): void {
     let e = this.gfx.r;
     (e.setRenderTarget(t), e.render(this.scene, this.view.cam));
   }
@@ -62,6 +85,9 @@ void main(){ vec2 h=uRect.zw*.5; float px=uPx; float d=abs(box(vP,h)); float lin
  float disc=smoothstep(uS+px,uS-px*.2,best), inner=smoothstep(uS-uLine*1.1+px,uS-uLine*1.1-px*.2,best); c=mix(c,vec4(uC,1.),disc); c=mix(c,vec4(1.),inner);
  float g=uGlow*exp(-min(d,best)*.06); c.rgb+=uC*g; c.a=max(c.a,g*.5); o=c*uA; }`,
   t0 = class {
+    declare mat: THREE.RawShaderMaterial;
+    declare mesh: THREE.Mesh;
+    declare base: { handle: number; line: number };
     constructor({
       color: t = q1,
       handle: e = 9,
@@ -69,7 +95,7 @@ void main(){ vec2 h=uRect.zw*.5; float px=uPx; float d=abs(box(vP,h)); float lin
       knob: o = !0,
       glow: s = 0,
       fill: a = 0,
-    } = {}) {
+    }: SelectBoxOptions = {}) {
       ((this.mat = new THREE.RawShaderMaterial({
         vertexShader: KT,
         fragmentShader: jT,
@@ -83,7 +109,7 @@ void main(){ vec2 h=uRect.zw*.5; float px=uPx; float d=abs(box(vP,h)); float lin
         blendDst: THREE.OneMinusSrcAlphaFactor,
         uniforms: {
           uRect: { value: new THREE.Vector4() },
-          uC: { value: new THREE.Vector3(...Do(t)) },
+          uC: { value: new THREE.Vector3(...Do(t as string)) },
           uA: { value: 1 },
           uS: { value: e },
           uLine: { value: n },
@@ -104,7 +130,7 @@ void main(){ vec2 h=uRect.zw*.5; float px=uPx; float d=abs(box(vP,h)); float lin
         this.set(0, 0, 10, 10),
         this.alpha(0));
     }
-    set(t, e, n, o, s = 0) {
+    set(t: number, e: number, n: number, o: number, s: number = 0): this {
       let a = this.mat.uniforms;
       return (
         a.uRect.value.set(t, e, n, o),
@@ -113,41 +139,41 @@ void main(){ vec2 h=uRect.zw*.5; float px=uPx; float d=abs(box(vP,h)); float lin
         this
       );
     }
-    alpha(t) {
+    alpha(t: number): this {
       return ((this.mat.uniforms.uA.value = t), (this.mesh.visible = t > 0.002), this);
     }
-    size(t) {
+    size(t: number): this {
       return (
         (this.mat.uniforms.uS.value = this.base.handle * t),
         (this.mat.uniforms.uLine.value = this.base.line * Math.max(0.4, t)),
         this
       );
     }
-    color(t) {
-      return (this.mat.uniforms.uC.value.set(...Do(t)), this);
+    color(t: ColorInput): this {
+      return (this.mat.uniforms.uC.value.set(...Do(t as string)), this);
     }
-    glow(t) {
+    glow(t: number): this {
       return ((this.mat.uniforms.uGlow.value = t), this);
     }
-    fill(t) {
+    fill(t: number): this {
       return ((this.mat.uniforms.uFill.value = t), this);
     }
-    knob(t) {
+    knob(t: boolean): this {
       return ((this.mat.uniforms.uKnob.value = t ? 1 : 0), this);
     }
-    dash(t, e = 0) {
+    dash(t: number, e: number = 0): this {
       return ((this.mat.uniforms.uDash.value = t), (this.mat.uniforms.uT.value = e), this);
     }
-    appear(t) {
+    appear(t: number): this {
       let e = bt.outBack(t, 2.2);
       return (this.alpha(Ct(t * 3)), this.size(Math.max(0.01, e)), this);
     }
-    around(t, e = 18) {
+    around(t: TextBlock, e: number = 18): this {
       let n = t.box;
       return this.set(t.x + n.x - e, t.y + n.y - e * 0.6, n.w + e * 2, n.h + e * 1.2);
     }
   };
-function _3(i, t, e) {
+function _3(i: THREE.Vector3[], t: THREE.Camera, e: ViewContext): Rect {
   let n = 1e9,
     o = 1e9,
     s = -1e9,
@@ -161,8 +187,21 @@ function _3(i, t, e) {
   }
   return { x: n, y: o, w: s - n, h: a - o };
 }
-function T3() {
-  return { unlock() {}, mute() {}, emit() {}, hit() {}, param() {}, update() {} };
+function T3(): AudioEngine {
+  return { quiet: false, unlock() {}, mute() {}, emit() {}, hit() {}, param() {}, update() {} } as unknown as AudioEngine;
 }
 
-export { E3, Gf, T3, _3, q1, t0 };
+export {
+  E3,
+  E3 as createView,
+  Gf,
+  Gf as OverlayLayer,
+  T3,
+  T3 as createSilentAudio,
+  _3,
+  _3 as rectOf,
+  q1,
+  q1 as SELECT_COLOR,
+  t0,
+  t0 as SelectBox,
+};

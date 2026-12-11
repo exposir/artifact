@@ -1,24 +1,32 @@
-function R3(i, t) {
+/**
+ * [INPUT]: 依赖 DOM UI 容器、DeckAPI 的导航接口与场景表的标题和节拍信息。
+ * [OUTPUT]: 提供 R3 与语义别名 mountUI；挂载讲者备注、缩略图、帮助、计时和键盘交互。
+ * [POS]: engine 的浏览器界面层。bootstrap 在 Deck 启动后调用它绑定 DOM 与演示控制。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
+import type { DeckAPI, SceneDef } from "./types";
+
+function R3(i: DeckAPI, t: SceneDef[]): void {
   let e = document.getElementById("ui"),
-    n = (y, S = "") => {
+    n = (y: string, S: string = ""): HTMLDivElement => {
       let M = document.createElement("div");
       return ((M.className = y), (M.innerHTML = S), M);
     },
-    o = null,
-    s = null,
-    a = null,
+    o: HTMLDivElement | null = null,
+    s: HTMLDivElement | null = null,
+    a: HTMLDivElement | null = null,
     r = 0,
-    l = null,
-    c = () => {
+    l: Window | null = null,
+    c = (): string => {
       if (!r) return "0:00";
       let y = Math.floor((performance.now() - r) / 1e3);
       return Math.floor(y / 60) + ":" + String(y % 60).padStart(2, "0");
     },
-    u = (y) => {
+    u = (y: string): void => {
       let S = n("toast", y);
-      (e.append(S), setTimeout(() => (S.style.opacity = 0), 1300), setTimeout(() => S.remove(), 1800));
+      (e.append(S), setTimeout(() => (S.style.opacity = "0"), 1300), setTimeout(() => S.remove(), 1800));
     };
-  function f() {
+  function f(): void {
     let y = i.info(),
       S = t[y.index],
       M = `${c()}<br>${y.index + 1} / ${t.length} \xB7 ${y.beat + 1} / ${S.beats.length}`;
@@ -32,7 +40,7 @@ function R3(i, t) {
         (w.getElementById("s").textContent = S.title));
     }
   }
-  function h() {
+  function h(): void {
     let y = i.info();
     try {
       history.replaceState(null, "", "#" + y.scene + (y.beat ? "-" + (y.beat + 1) : ""));
@@ -42,10 +50,10 @@ function R3(i, t) {
     (r || (r = performance.now()), f(), h());
   }),
     setInterval(f, 1e3));
-  let d = () => {
+  let d = (): void => {
       o ? (o.remove(), (o = null)) : ((o = n("notes", '<p></p><div class="meta"></div>')), e.append(o), f());
     },
-    p = () => {
+    p = (): void => {
       if (s) {
         (s.remove(), (s = null));
         return;
@@ -54,17 +62,17 @@ function R3(i, t) {
         t.forEach((y, S) => {
           let M = document.createElement("button");
           ((M.innerHTML = `<div class="th"></div><span>${y.title}</span>`),
-            (M.querySelector(".th").style.backgroundImage = `url(${i.ctx.asset("thumb-" + y.id + ".jpg")})`),
-            M.setAttribute("aria-current", i.info().index === S),
+            ((M.querySelector(".th") as HTMLElement).style.backgroundImage = `url(${i.ctx.asset("thumb-" + y.id + ".jpg")})`),
+            M.setAttribute("aria-current", (i.info().index === S) as unknown as string),
             (M.onclick = () => {
               (p(), i.jump(y.id));
             }),
             s.append(M));
         }),
         e.append(s),
-        s.querySelector("[aria-current=true]")?.focus());
+        s.querySelector<HTMLElement>("[aria-current=true]")?.focus());
     },
-    x = () => {
+    x = (): void => {
       if (a) {
         (a.remove(), (a = null));
         return;
@@ -87,7 +95,7 @@ function R3(i, t) {
       )),
         e.append(a));
     },
-    v = () => {
+    v = (): void => {
       try {
         if (((l = open("", "lbs-notes", "width=900,height=600")), !l)) throw 0;
         ((l.document.title = "Speaker notes"),
@@ -99,7 +107,7 @@ function R3(i, t) {
         o || d();
       }
     };
-  function m(y) {
+  function m(y: KeyboardEvent): void {
     if (y.metaKey || y.ctrlKey || y.altKey) return;
     let S = y.key;
     (i.audio.unlock(),
@@ -133,8 +141,8 @@ function R3(i, t) {
                                 : S === "Escape" && (s && p(), a && x())));
   }
   addEventListener("keydown", m);
-  let g,
-    b = () => {
+  let g: number | undefined,
+    b = (): void => {
       (document.body.classList.remove("idle"),
         clearTimeout(g),
         (g = setTimeout(() => document.body.classList.add("idle"), 2200)));
@@ -150,4 +158,4 @@ function R3(i, t) {
     }));
 }
 
-export { R3 };
+export { R3, R3 as mountUI };

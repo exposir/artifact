@@ -1,9 +1,32 @@
+/**
+ * [INPUT]: 依赖 three、math、gfx、fonts、text 与 view，接收场景表、转场表和可选音频工厂。
+ * [OUTPUT]: 提供 A3 与语义别名 createDeck；导出完整 Deck 播放、跳转、转场、预热与测试接口。
+ * [POS]: engine 的播放内核。bootstrap 创建它，场景与转场通过 SceneContext 接入。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
 import * as THREE from "three";
-import { Ct, Mr, bt } from "./math.js";
-import { b3 } from "./gfx.js";
-import { M3 } from "./fonts.js";
-import { S3 } from "./text.js";
-import { E3, Gf, T3, _3, q1, t0 } from "./view.js";
+import { Ct, Mr, bt } from "./math";
+import { b3 } from "./gfx";
+import { M3 } from "./fonts";
+import { S3 } from "./text";
+import { E3, Gf, T3, _3, q1, t0 } from "./view";
+import type {
+  ActiveTransition,
+  DeckAPI,
+  DeckInfo,
+  DeckOptions,
+  DeckSceneRuntime,
+  EventHandler,
+  GoOptions,
+  ManagedRenderTarget,
+  SceneContext,
+  SceneDef,
+  SceneInstance,
+  SceneState,
+  TransitionDef,
+  TransitionInstance,
+  TransitionRuntime,
+} from "./types";
 
 async function A3({
   canvas: i,
@@ -12,7 +35,7 @@ async function A3({
   headless: n = !1,
   qs: o = new URLSearchParams(),
   makeAudio: s = null,
-}) {
+}: DeckOptions): Promise<DeckAPI> {
   await M3();
   let a = b3(i, { headless: n }),
     r = E3(),
@@ -20,7 +43,7 @@ async function A3({
     c = S3(a, () => l),
     u = (s || T3)(),
     f = { x: 0, y: 0, tx: 0, ty: 0, px: 960, py: 540, down: !1 },
-    h = {
+    h: SceneContext = {
       THREE: THREE,
       gfx: a,
       view: r,
@@ -44,8 +67,17 @@ async function A3({
     d = a.target({}),
     p = a.target({}),
     x = a.target({});
-  class v {
-    constructor(D, z) {
+  class v implements DeckSceneRuntime {
+    declare def: SceneDef;
+    declare i: number;
+    declare inst: SceneInstance | null;
+    declare ready: boolean;
+    declare s: SceneState;
+    declare parked?: boolean;
+    declare _init?: Promise<void | undefined>;
+    declare _warm?: boolean;
+
+    constructor(D: SceneDef, z: number) {
       ((this.def = D), (this.i = z), (this.inst = null), (this.ready = !1));
       let pt = D.beats.length;
       this.s = {
@@ -61,13 +93,13 @@ async function A3({
         mouse: f,
         view: r,
         q: 1,
-        at: (ht) => this.s.p[ht] * D.beats[ht].dur,
-        k: (ht, gt, dt, Kt = bt.io3) =>
+        at: (ht: number): number => this.s.p[ht] * D.beats[ht].dur,
+        k: (ht: number, gt: number, dt: number, Kt = bt.io3): number =>
           Kt(Ct((this.s.p[ht] * D.beats[ht].dur - gt) / Math.max(1e-4, dt - gt))),
-        since: (ht) => this.s._since[ht],
+        since: (ht: number): number => this.s._since[ht],
       };
     }
-    async init() {
+    async init(): Promise<void | undefined> {
       if (!this.ready)
         return this._init
           ? this._init
@@ -85,19 +117,19 @@ async function A3({
             })()),
             this._init);
     }
-    park(D) {
+    park(D: boolean): void {
       !this.ready ||
         n ||
         this.parked === D ||
         ((this.parked = D), a.park(this, D), !D && this.inst.resize && this.inst.resize());
     }
-    reset(D = 0, z = !1) {
+    reset(D: number = 0, z: boolean = !1): void {
       let pt = this.s;
       ((pt.t = 0), (pt.beat = D), (pt.enter = 1), (pt.exit = 0));
       for (let ht = 0; ht < pt.n; ht++)
         ((pt.p[ht] = z && ht <= D ? 1 : 0), (pt._since[ht] = z && ht <= D ? 30 : 0));
     }
-    step(D) {
+    step(D: number): void {
       let z = this.s,
         pt = this.def.beats;
       ((z.dt = D), (z.t += D));
@@ -110,13 +142,13 @@ async function A3({
         } else ((z._since[ht] = 0), (z.p[ht] = Math.max(0, z.p[ht] - (D / pt[ht].dur) * 2.4)));
       this.inst.update(z);
     }
-    render(D) {
+    render(D: ManagedRenderTarget): void {
       this.inst.render(D, this.s);
     }
   }
   let m = t.map((W, D) => new v(W, D)),
     g = -1,
-    b = null,
+    b: ActiveTransition | null = null,
     y = 0,
     S = 0,
     M = !1,
@@ -126,11 +158,11 @@ async function A3({
     _ = 1,
     R = !1,
     L = 0,
-    k = {},
-    P = (W, D) => (k[W] || []).forEach((z) => z(D)),
-    C = {};
+    k: Record<string, EventHandler[]> = {},
+    P = (W: string, D?: any): void => (k[W] || []).forEach((z) => z(D)),
+    C: Record<string, TransitionRuntime> = {};
   for (let W in e) C[W] = { def: e[W], inst: null };
-  let A = (W) => {
+  let A = (W: string): TransitionRuntime => {
       let D = C[W] || C.fade;
       if (!D.inst) {
         a.owner = D;
@@ -142,7 +174,7 @@ async function A3({
       }
       return (D.parked && (a.park(D, !1), (D.parked = !1)), D);
     },
-    N = () => {
+    N = (): void => {
       if (n) return;
       let W = new Set([g, g + 1].map((D) => t[D] && t[D].enterWith));
       for (let D in C)
@@ -167,7 +199,7 @@ async function A3({
   let ot = "",
     ut = 1,
     lt = 1;
-  function Z(W) {
+  function Z(W: DeckSceneRuntime): { txt: string; color: string; font: string; alpha: number } {
     let D = W.def.hud || {},
       z = W.def.beats[W.s.beat];
     return {
@@ -179,7 +211,7 @@ async function A3({
   }
   let H = "",
     Y = "";
-  function q(W) {
+  function q(W: ManagedRenderTarget): void {
     let D = b && b.p > 0.5 ? m[b.to] : m[g];
     if (!D || !D.ready) return;
     let z = Z(D);
@@ -216,10 +248,10 @@ async function A3({
     get muted() {
       return w;
     },
-    on(W, D) {
+    on(W: string, D: EventHandler): DeckAPI {
       return ((k[W] = k[W] || []).push(D), st);
     },
-    advance() {
+    advance(): void {
       if (((L = 0), b)) {
         ((b.speed = 3.5), (L = 1));
         return;
@@ -229,7 +261,7 @@ async function A3({
         ? (W.s.beat++, (W.s.dir = 1), h.audio.emit("beat", { scene: W.def.id, beat: W.s.beat }), P("move"))
         : g < m.length - 1 && st.go(g + 1, { with: t[g + 1].enterWith || "fade" });
     },
-    back() {
+    back(): void {
       if (b) {
         b.speed = 3.5;
         return;
@@ -241,7 +273,7 @@ async function A3({
           : g > 0 &&
             st.go(g - 1, { with: t[g].enterWith || "fade", reverse: !0, beat: t[g - 1].beats.length - 1 }));
     },
-    async go(W, { with: D = "fade", reverse: z = !1, beat: pt = 0 } = {}) {
+    async go(W: number, { with: D = "fade", reverse: z = !1, beat: pt = 0 }: GoOptions = {}): Promise<void> {
       if (W === g || W < 0 || W >= m.length) return;
       let ht = m[W];
       if ((await ht.init(), ht.park(!1), ht.reset(pt, z), !z && pt))
@@ -271,7 +303,7 @@ async function A3({
         h.audio.emit("transition", { name: D, from: t[g].id, to: t[W].id, dur: b.dur, reverse: z }),
         P("move"));
     },
-    jump(W, D = 0) {
+    jump(W: number | string, D: number = 0): void {
       let z = typeof W == "number" ? W : t.findIndex((pt) => pt.id === W);
       if (!(z < 0)) {
         if (z === g && !b) {
@@ -283,16 +315,16 @@ async function A3({
         (b && ct(), st.go(z, { with: "fade", beat: D }));
       }
     },
-    setAuto(W) {
+    setAuto(W: boolean): void {
       ((M = W), P("auto"));
     },
-    toggleBlack() {
+    toggleBlack(): void {
       S = S ? 0 : 1;
     },
-    mute(W) {
+    mute(W?: boolean): void {
       ((w = W ?? !w), u.mute(w), P("mute"));
     },
-    info() {
+    info(): DeckInfo {
       let W = m[b ? b.to : g];
       return {
         scene: W.def.id,
@@ -302,7 +334,7 @@ async function A3({
         notes: (W.def.notes || [])[W.s.beat] || "",
       };
     },
-  };
+  } as DeckAPI;
   h.deck = st;
   function ct() {
     if (!b) return;
@@ -325,7 +357,7 @@ async function A3({
         z && !z._warm && setTimeout(() => ft(z), 300 * D);
       }
   }
-  async function ft(W) {
+  async function ft(W: DeckSceneRuntime): Promise<void> {
     if (!(W._warm || R)) {
       ((W._warm = !0), (u.quiet = !0));
       try {
@@ -348,7 +380,7 @@ async function A3({
       (W.reset(0), (u.quiet = !1));
     }
   }
-  st.warmAll = async (W) => {
+  st.warmAll = async (W?: (value: number) => void): Promise<void> => {
     Mt();
     let D = g;
     for (let z = 0; z < m.length; z++)
@@ -359,14 +391,14 @@ async function A3({
         W && W((z + 1) / m.length),
         await new Promise((pt) => requestAnimationFrame(pt)));
   };
-  function nt(W) {
+  function nt(W: number): void {
     let D = t[W].id,
       z = h.snapshots[D];
     (z || (z = h.snapshots[D] = a.target({ w: 640, h: 360, type: THREE.UnsignedByteType })),
       m[W].render(d),
       a.copy(d, z));
   }
-  function Mt() {
+  function Mt(): void {
     let W = i.clientWidth || innerWidth,
       D = i.clientHeight || innerHeight,
       z = Math.min(devicePixelRatio || 1, 2);
@@ -383,7 +415,7 @@ async function A3({
       c.refresh());
     for (let dt of m) dt.ready && dt.inst.resize && dt.inst.resize();
   }
-  function Et(W) {
+  function Et(W: number): void {
     E += W;
     let D = Mr(5, W);
     if (((f.x += (f.tx - f.x) * D), (f.y += (f.ty - f.y) * D), (y += (S - y) * Mr(6, W)), b)) {
@@ -409,7 +441,7 @@ async function A3({
     }
     u.update(W, { scene: g >= 0 ? t[b ? b.to : g].id : "", beat: g >= 0 ? m[b ? b.to : g].s.beat : 0 });
   }
-  function at() {
+  function at(): void {
     if (g < 0) return;
     let W = d;
     if (b) {
@@ -440,7 +472,7 @@ async function A3({
     j = 0,
     J = [1, 0.84, 0.7, 0.58],
     Pt = [0, 0, 0, 0];
-  function $(W) {
+  function $(W: number): void {
     if (n || document.hidden || W > 200) return;
     ((rt = rt * 0.94 + W * 0.06), (U += W), (j = W < 18.5 ? j + W : Math.max(0, j - W * 12)));
     let D = J.indexOf(_);
@@ -448,14 +480,14 @@ async function A3({
       ? D < J.length - 1 && (Pt[D]++, (_ = J[D + 1]), (U = j = 0), (rt = 14), Mt())
       : D > 0 && j > 5e3 && U > 6e3 && Pt[D - 1] < 3 && !b && ((_ = J[D - 1]), (U = j = 0), Mt());
   }
-  function tt(W) {
+  function tt(W: number): void {
     if ((requestAnimationFrame(tt), R)) return;
     let D = W - T;
     ((T = W), $(D), Et(Math.min(0.05, Math.max(0, D / 1e3))), at());
   }
   if (!n) {
     addEventListener("resize", Mt);
-    let W = (gt) => {
+    let W = (gt: PointerEvent): number[] => {
       let dt = i.getBoundingClientRect(),
         Kt = ((gt.clientX - dt.left) / dt.width) * 2 - 1,
         Ot = 1 - ((gt.clientY - dt.top) / dt.height) * 2;
@@ -506,7 +538,7 @@ async function A3({
       }));
   }
   return (
-    (st.start = async (W, D = 0) => {
+    (st.start = async (W: string, D: number = 0): Promise<void> => {
       Mt();
       let z = Math.max(
         0,
@@ -523,7 +555,12 @@ async function A3({
     (st.test = {
       resize: Mt,
       draw: at,
-      async seek(W, D, z, { mx: pt = 0, my: ht = 0 } = {}) {
+      async seek(
+        W: string,
+        D: number,
+        z: number,
+        { mx: pt = 0, my: ht = 0 }: { mx?: number; my?: number } = {},
+      ): Promise<void> {
         R = !0;
         let gt = t.findIndex((Ot) => Ot.id === W),
           dt = m[gt];
@@ -544,7 +581,7 @@ async function A3({
         }
         at();
       },
-      async trans(W, D) {
+      async trans(W: string, D: number): Promise<void> {
         R = !0;
         let z = t.findIndex((Ot) => Ot.id === W),
           pt = m[z - 1],
@@ -577,7 +614,7 @@ async function A3({
         for (; b && b.p < D - 1e-6;) Et(Math.min(Kt, (D - b.p) * b.dur + 1e-5));
         (at(), (b = null));
       },
-      perf(W, D = 20) {
+      perf(W: string, D: number = 20): number {
         let z = t.findIndex((pt) => pt.id === W);
         return a.time(() => {
           ((m[z].s.t += 1 / 60), m[z].render(d), a.present(d, 0, 0));
@@ -588,4 +625,4 @@ async function A3({
   );
 }
 
-export { A3 };
+export { A3, A3 as createDeck };

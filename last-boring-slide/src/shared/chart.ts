@@ -1,16 +1,46 @@
-import { Ln } from "../engine/fonts.js";
+/**
+ * [INPUT]: 依赖 engine/fonts 的 Ln 字体串与浏览器 Canvas 2D 上下文。
+ * [OUTPUT]: 提供 METR 时间轴曲线、数据点、插值函数、颜色与可绘制图表面板。
+ * [POS]: shared 的时间轴图表模块。office 与 tower 场景共用同一套投影和曲线绘制。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
+import { Ln } from "../engine/fonts";
+import type { Point2 } from "../engine/types";
 
-var a0 = {};
+export interface ChartPoint {
+  n: string;
+  t: number;
+  h: number;
+  label?: string;
+}
+
+export interface ChartDrawOptions {
+  curve?: boolean;
+  labels?: boolean;
+  upTo?: number;
+  bg?: boolean;
+}
+
+export interface ChartFace {
+  readonly drawFace: (
+    context: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    options?: ChartDrawOptions,
+  ) => void;
+}
+
+var a0 = {} as ChartFace;
 Object.defineProperty(a0, "drawFace", { get: () => $f, enumerable: true });
-var Kf = 4.27578834847675,
+var Kf: number = 4.27578834847675,
   vA = 110 / 1920,
   xA = 1760 / 1920,
   K3 = 2019,
   gA = 2027.6,
-  Er = (i) => vA + ((i - K3) / (gA - K3)) * xA,
-  ns = (i) => 0.0645 + i / Kf,
-  Wi = (i, t) => i + (t - 0.5) / 12,
-  Uo = [
+  Er = (i: number): number => vA + ((i - K3) / (gA - K3)) * xA,
+  ns = (i: number): number => 0.0645 + i / Kf,
+  Wi = (i: number, t: number): number => i + (t - 0.5) / 12,
+  Uo: ChartPoint[] = [
     { n: "GPT-2", t: Wi(2019, 2), h: 9e-4 },
     { n: "GPT-3", t: Wi(2020, 5), h: 0.0024 },
     { n: "GPT-3.5", t: Wi(2022, 3), h: 0.01 },
@@ -27,9 +57,9 @@ var Kf = 4.27578834847675,
     { n: "Mythos Preview", t: Wi(2026, 4), h: 17.4, label: "Mythos Preview, 17 hours" },
     { n: "GPT-6 Astra", t: Wi(2026, 9), h: 40, label: "GPT-6 Astra, 40 hours" },
   ],
-  Yf = { t: Wi(2027, 7), h: 200 },
-  ws = Object.fromEntries(Uo.map((i) => [i.n, i])),
-  ui = [...Uo.map((i) => [i.t, Math.log(i.h)])],
+  Yf: { t: number; h: number } = { t: Wi(2027, 7), h: 200 },
+  ws: Record<string, ChartPoint> = Object.fromEntries(Uo.map((i) => [i.n, i] as [string, ChartPoint])),
+  ui: Point2[] = [...Uo.map((i) => [i.t, Math.log(i.h)] as Point2)],
   Ks = ui.length,
   Xf = [];
 {
@@ -42,8 +72,8 @@ var Kf = 4.27578834847675,
     Xf[t] = (3 * (e + n)) / ((2 * n + e) / i[t - 1] + (n + 2 * e) / i[t]);
   }
 }
-var yA = Math.log(Yf.h / Uo[Ks - 1].h) / (Yf.t - Uo[Ks - 1].t);
-function jf(i) {
+var yA: number = Math.log(Yf.h / Uo[Ks - 1].h) / (Yf.t - Uo[Ks - 1].t);
+function jf(i: number): number {
   if (i <= ui[0][0]) return Math.exp(ui[0][1]);
   if (i >= ui[Ks - 1][0]) return Uo[Ks - 1].h * Math.exp(yA * (i - ui[Ks - 1][0]));
   let t = 0;
@@ -59,7 +89,7 @@ function jf(i) {
       (s - o) * e * Xf[t + 1],
   );
 }
-function j3(i) {
+function j3(i: number): number {
   let t = ui[0][0],
     e = Yf.t;
   for (let n = 0; n < 50; n++) {
@@ -69,16 +99,16 @@ function j3(i) {
   return (t + e) / 2;
 }
 var s0 = "#15181d",
-  uc = "#d4331a";
-function $f(i, t, e, n = {}) {
+  uc: string = "#d4331a";
+function $f(i: CanvasRenderingContext2D, t: number, e: number, n: ChartDrawOptions = {}): void {
   let { curve: o = !0, labels: s = !0, upTo: a = ws["GPT-4"].t, bg: r = !0 } = n,
     l = Math.max(t / 1920, e / 1080);
   (i.save(),
     r && ((i.fillStyle = "#ffffff"), i.fillRect(0, 0, t, e)),
     i.translate((t - 1920 * l) / 2, (e - 1080 * l) / 2),
     i.scale(l, l));
-  let c = (f) => Er(f) * 1920,
-    u = (f) => (1 - ns(f)) * 1080;
+  let c = (f: number): number => Er(f) * 1920,
+    u = (f: number): number => (1 - ns(f)) * 1080;
   ((i.textBaseline = "alphabetic"), (i.lineCap = "round"), (i.lineJoin = "round"));
   for (let f = 1; f <= 3; f++) {
     let h = u(f);
@@ -138,4 +168,25 @@ function $f(i, t, e, n = {}) {
   i.restore();
 }
 
-export { $f, Er, Kf, Uo, Yf, a0, jf, ns, uc, ws };
+export {
+  $f,
+  $f as drawChart,
+  Er,
+  Er as yearToX,
+  Kf,
+  Kf as HOURS_PER_DECADE,
+  Uo,
+  Uo as chartPoints,
+  Yf,
+  Yf as targetPoint,
+  a0,
+  a0 as chartFace,
+  jf,
+  jf as hoursAt,
+  ns,
+  ns as hoursToY,
+  uc,
+  uc as curveColor,
+  ws,
+  ws as pointsByName,
+};

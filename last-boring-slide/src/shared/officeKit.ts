@@ -1,13 +1,78 @@
+/**
+ * [INPUT]: 依赖 three、engine/math、engine/gfx、engine/fonts 与 SceneContext 的绘制边界。
+ * [OUTPUT]: 提供矩形面板、底栏、进度图、Better 风格墙及语义别名。
+ * [POS]: shared 的办公演示视觉工具集。office 等场景复用其中的面板、图表和转场画面。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
 import * as THREE from "three";
-import { Ct, Do, K, Ve, bt, kt, ze } from "../engine/math.js";
-import { Fe, Sn, y3 } from "../engine/gfx.js";
-import { Ln } from "../engine/fonts.js";
+import { Ct, Do, K, Ve, bt, kt, ze } from "../engine/math";
+import { Fe, Sn, y3 } from "../engine/gfx";
+import { Ln } from "../engine/fonts";
+import type {
+  GfxPass,
+  ManagedRenderTarget,
+  Overlay,
+  Point2,
+  SceneContext,
+  SceneState,
+} from "../engine/types";
 
-var pA =
+export interface OfficePanelOptions {
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
+  color?: string;
+  tex?: THREE.Texture | null;
+  order?: number;
+}
+
+export interface OfficePanel {
+  mat: THREE.RawShaderMaterial;
+  mesh: THREE.Mesh;
+  set(x: number, y: number, w: number, h: number): OfficePanel;
+  alpha(alpha: number): OfficePanel;
+  color(color: string): OfficePanel;
+}
+
+export interface WordTexture {
+  tex: THREE.DataTexture;
+  mask: Uint8Array;
+  W: number;
+  H: number;
+  aspect: number;
+}
+
+export interface ProgressChart {
+  tex: THREE.CanvasTexture;
+  tip: [number, number];
+  draw(progress: number, fromX: number, fade: number, radius?: number): void;
+}
+
+export type SlideFn = ((progress: number, duration: number, state?: SceneState) => void) & {
+  rect?: () => number[];
+  extra?: GfxPass;
+};
+
+export interface OfficeSlide {
+  color: string;
+  update(progress: number, duration: number, state: SceneState): void;
+  render(target: ManagedRenderTarget): void;
+  rect?: () => number[];
+  extra?: GfxPass;
+}
+
+export interface OfficeSlideSet extends Array<OfficeSlide> {
+  face?: { set(texture: THREE.Texture): void; k: number };
+}
+
+var pA: string =
     "precision highp float; in vec3 position; uniform mat4 projectionMatrix; uniform vec4 uR; out vec2 vUv; void main(){ vUv=vec2(position.x+.5,position.y+.5); vec2 p=uR.xy+vUv*uR.zw; gl_Position=projectionMatrix*vec4(p,0.,1.); }",
-  mA =
+  mA: string =
     "precision highp float; in vec2 vUv; out vec4 o; uniform vec3 uC; uniform float uA,uT; uniform sampler2D tA; void main(){ vec4 c=uT>.5?texture(tA,vUv):vec4(uC,1.); o=c*uA; }",
-  Qn = class {
+  Qn = class implements OfficePanel {
+    declare mat: THREE.RawShaderMaterial;
+    declare mesh: THREE.Mesh;
     constructor({
       x: t = 0,
       y: e = 0,
@@ -16,7 +81,7 @@ var pA =
       color: s = "#ffffff",
       tex: a = null,
       order: r = 0,
-    } = {}) {
+    }: OfficePanelOptions = {}) {
       ((this.mat = new THREE.RawShaderMaterial({
         vertexShader: pA,
         fragmentShader: mA,
@@ -40,18 +105,18 @@ var pA =
         (this.mesh.frustumCulled = !1),
         (this.mesh.renderOrder = r));
     }
-    set(t, e, n, o) {
+    set(t: number, e: number, n: number, o: number): this {
       return (this.mat.uniforms.uR.value.set(t, e, n, o), this);
     }
-    alpha(t) {
+    alpha(t: number): this {
       return ((this.mat.uniforms.uA.value = t), (this.mesh.visible = t > 0.001), this);
     }
-    color(t) {
+    color(t: string): this {
       return (this.mat.uniforms.uC.value.set(...Do(t)), this);
     }
   },
-  o0 = "#3f6fb5";
-function q3(i, t) {
+  o0: string = "#3f6fb5";
+function q3(i: number, t: number): { c: HTMLCanvasElement; g: CanvasRenderingContext2D; t: THREE.CanvasTexture } {
   let e = document.createElement("canvas");
   ((e.width = i), (e.height = t));
   let n = new THREE.CanvasTexture(e);
@@ -60,13 +125,17 @@ function q3(i, t) {
     (n.generateMipmaps = !1),
     (n.minFilter = THREE.LinearFilter),
     (n.flipY = !1),
-    { c: e, g: e.getContext("2d"), t: n }
+    { c: e, g: e.getContext("2d") as CanvasRenderingContext2D, t: n }
   );
 }
-function W3(i, t, { W: e = 768, H: n = 192, size: o = 150 } = {}) {
+function W3(
+  i: string,
+  t: (size: number) => string,
+  { W: e = 768, H: n = 192, size: o = 150 }: { W?: number; H?: number; size?: number } = {},
+): WordTexture {
   let a = document.createElement("canvas");
   ((a.width = e), (a.height = n));
-  let r = a.getContext("2d", { willReadFrequently: !0 });
+  let r = a.getContext("2d", { willReadFrequently: !0 }) as CanvasRenderingContext2D;
   ((r.fillStyle = "#fff"), (r.font = t(o)));
   let l = r.measureText(i),
     c = Math.min(1, (e * 0.94) / l.width);
@@ -89,7 +158,15 @@ function W3(i, t, { W: e = 768, H: n = 192, size: o = 150 } = {}) {
           ? ((p[w] = f), (d[w] = 0))
           : ((p[w] = Math.max(0, 0.5 - E) ** 2), (d[w] = Math.max(0, E - 0.5) ** 2)));
   }
-  let v = (w, E, T, _, R, L, k) => {
+  let v = (
+      w: Float64Array,
+      E: number,
+      T: number,
+      _: number,
+      R: Int32Array,
+      L: Float64Array,
+      k: Float64Array,
+    ): void => {
       ((R[0] = 0), (L[0] = -f), (L[1] = f));
       for (let P = 0; P < _; P++) k[P] = w[E + P * T];
       for (let P = 1, C = 0; P < _; P++) {
@@ -124,7 +201,7 @@ function W3(i, t, { W: e = 768, H: n = 192, size: o = 150 } = {}) {
     { tex: M, mask: x, W: e, H: n, aspect: e / n }
   );
 }
-function Wf(i, t) {
+function Wf(i: SceneContext, t: Overlay): { update(alpha?: number): void } {
   let e = new Qn({ color: o0, order: 1 }),
     n = new Qn({ color: "#a9c0e2", order: 1 });
   return (
@@ -137,12 +214,12 @@ function Wf(i, t) {
     }
   );
 }
-function X3() {
+function X3(): ProgressChart {
   let { c: i, g: t, t: e } = q3(1500, 1960),
     n = "";
   return {
     tex: e,
-    draw(o, s, a, r = 2) {
+    draw(o: number, s: number, a: number, r: number = 2): void {
       let l = o.toFixed(3) + "q" + s.toFixed(3) + a.toFixed(3);
       if (l === n) return;
       n = l;
@@ -196,11 +273,11 @@ function X3() {
     tip: [700, 240],
   };
 }
-function Y3(i) {
+function Y3(i: SceneContext): OfficeSlideSet {
   let { gfx: t, view: e } = i,
     n = { word: W3("Better.", (u) => Ln("displayBold", u)) },
-    o = [],
-    s = (u, f) => {
+    o = [] as OfficeSlideSet,
+    s = (u: string, f: (overlay: Overlay, color: (value: string) => OfficePanel) => SlideFn): void => {
       let h = i.overlay(),
         d = i.overlay(),
         p = new Qn({ color: u, order: -10 });
@@ -227,7 +304,7 @@ function Y3(i) {
         tracking: -0.035,
         valign: "middle",
       }),
-      h = [];
+      h: OfficePanel[] = [];
     for (let p = 0; p < 13; p++) {
       let x = new Qn({ color: "#dfe3ea" });
       (h.push(x), u.add(x));
@@ -237,7 +314,7 @@ function Y3(i) {
       (h.push(x), u.add(x));
     }
     u.add(f);
-    let d = (p) => {
+    let d: SlideFn = (p: number) => {
       (f.show(Ct(p / 0.9), { style: "rise", by: "word", stagger: 0.4 }),
         h.forEach((x, v) => {
           let m = bt.out4(Ct((p - 0.02 * v) / 0.7));
@@ -270,7 +347,7 @@ function Y3(i) {
         valign: "base",
       });
       u.add(h);
-      let d = (p, x) => {
+      let d: SlideFn = (p: number, x: number) => {
         let v = bt.outBack(Ct(p / 0.8), 1.2);
         (f.u.c.value.set(K(2400, 1390, v), K(-300, 400, v) + Math.sin(p * 3) * 14),
           (f.u.r.value = 310 + 26 * Math.sin(p * 2.2)),
@@ -295,7 +372,7 @@ function Y3(i) {
           return (u.add(x), x);
         });
       u.add(f);
-      let d = (p) => {
+      let d: SlideFn = (p: number) => {
         (f.animate((x, v) => {
           let m = bt.out4(Ct((p - x.n * 0.06) / 0.7));
           ((v.alpha = m),
@@ -322,7 +399,7 @@ function Y3(i) {
         tracking: 0,
       });
       u.add(f);
-      let h = (d) => {
+      let h: SlideFn = (d: number) => {
         let p = f.glyphs.map((g, b) => g.w * (1 + 0.55 * Math.sin(d * 5.2 - b * 1.05))),
           x = p.reduce((g, b) => g + b, 0),
           v = 1840 / x,
@@ -346,13 +423,13 @@ function Y3(i) {
           align: "center",
           valign: "middle",
         }),
-        h = [];
+        h: OfficePanel[] = [];
       for (let p = 0; p < 60; p++) {
         let x = new Qn({ color: p % 3 ? "#0d3b2a" : "#f6ffe8" });
         (h.push(x), u.add(x));
       }
       u.add(f);
-      let d = (p) => {
+      let d: SlideFn = (p: number) => {
         let x = Math.floor(p * 14) / 14;
         (f.animate((v, m) => {
           let g = Math.max(0, Math.sin((x * 1.6 - v.n * 0.12) * Ve));
@@ -394,7 +471,7 @@ function Y3(i) {
         tracking: -0.04,
       });
       u.add(d);
-      let p = (x) => {
+      let p: SlideFn = (x: number) => {
         (h.animate((v, m) => {
           let g = v.cx / 900,
             b = v.cy / 520,
@@ -432,7 +509,7 @@ function Y3(i) {
       d.forEach(([v, m], g) => {
         for (let b = 0; b < m && p.length < h.n; b++) p.push([v, b / m, g]);
       });
-      let x = (v) => {
+      let x: SlideFn = (v: number) => {
         h.animate((m, g) => {
           let b = p[m.n];
           if (!b) {
@@ -592,4 +669,13 @@ function Y3(i) {
   return o;
 }
 
-export { Qn, Wf, X3, Y3 };
+export {
+  Qn,
+  Qn as createRect,
+  Wf,
+  Wf as createRuleBars,
+  X3,
+  X3 as createProgressChart,
+  Y3,
+  Y3 as createBetterWall,
+};
