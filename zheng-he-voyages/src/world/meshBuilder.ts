@@ -9,7 +9,9 @@ import {
   BufferGeometry,
   Color,
   Euler,
+  Matrix3,
   Matrix4,
+  Quaternion,
   ShapeUtils,
   SRGBColorSpace,
   Vector2,
@@ -88,7 +90,7 @@ export class MeshBuilder {
   private readonly colors: number[] = [];
   private readonly point = new Vector3();
   private readonly normal = new Vector3();
-  private readonly normalMatrix = new Matrix4();
+  private readonly normalMatrix = new Matrix3();
 
   setMatrix(matrix: Matrix4): this {
     this.matrix.copy(matrix);
@@ -120,7 +122,7 @@ export class MeshBuilder {
   ): this {
     const matrix = new Matrix4().compose(
       asVector(position),
-      new Vector3().setFromEuler(new Euler(rotation[0], rotation[1], rotation[2])),
+      new Quaternion().setFromEuler(new Euler(rotation[0], rotation[1], rotation[2])),
       asVector(scale),
     );
     return this.withMatrix(matrix, build);
@@ -403,7 +405,7 @@ export class MeshBuilder {
   }
 
   private transformNormal(normal: Vector3): Vector3 {
-    return this.normal.applyMatrix4(this.normalMatrix).normalize();
+    return this.normal.copy(normal).applyMatrix3(this.normalMatrix).normalize();
   }
 
   private pushVertex(

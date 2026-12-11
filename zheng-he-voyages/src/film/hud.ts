@@ -216,7 +216,7 @@ const CSS = `
 .vh-slider {
   position: absolute;
   left: 50%;
-  bottom: clamp(142px, 19vh, 206px);
+  bottom: clamp(224px, 27vh, 286px);
   width: min(470px, calc(100vw - 68px));
   transform: translateX(-50%);
   pointer-events: auto;

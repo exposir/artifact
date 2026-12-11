@@ -5,7 +5,8 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import * as THREE from "three/webgpu";
-import type { Node, UniformNode } from "three/tsl";
+type Node<_T = any> = any;
+type UniformNode<_T = any> = any;
 import {
   abs,
   asin,
@@ -85,7 +86,7 @@ function hash21(p: Vec2Node): FloatNode {
 function valueNoise(p: Vec2Node): FloatNode {
   const cell = floor(p);
   const local = fract(p);
-  const fade = local.mul(local).mul(float(3).sub(local.mul(2)));
+  const fade = local.mul(local).mul(vec2(3, 3).sub(local.mul(2)));
   const a = hash21(cell);
   const b = hash21(cell.add(vec2(1, 0)));
   const c = hash21(cell.add(vec2(0, 1)));
@@ -112,9 +113,9 @@ function waveField(
   swellNode: UniformNode<"float">,
   chopNode: UniformNode<"float">,
 ): { height: FloatNode; slopeX: FloatNode; slopeZ: FloatNode } {
-  const height = float(0).toVar();
-  const slopeX = float(0).toVar();
-  const slopeZ = float(0).toVar();
+  let height: FloatNode = float(0);
+  let slopeX: FloatNode = float(0);
+  let slopeZ: FloatNode = float(0);
 
   for (let i = 0; i < WAVES.length; i++) {
     const [dx, dz, wavelength, amplitude, phase] = WAVES[i];
@@ -128,9 +129,9 @@ function waveField(
       .add(phase);
     const cosine = cos(theta);
 
-    height.addAssign(amp.mul(sin(theta)));
-    slopeX.addAssign(amp.mul(k * dx).mul(cosine));
-    slopeZ.addAssign(amp.mul(k * dz).mul(cosine));
+    height = height.add(amp.mul(sin(theta)));
+    slopeX = slopeX.add(amp.mul(k * dx).mul(cosine));
+    slopeZ = slopeZ.add(amp.mul(k * dz).mul(cosine));
   }
 
   return { height, slopeX, slopeZ };
@@ -236,7 +237,7 @@ function buildSkyMaterial(uniforms: OceanSkyUniforms): THREE.MeshBasicNodeMateri
     const starCore = float(1).sub(smoothstep(0.015, 0.15, length(starLocal)));
     const starGate = step(0.9915, starRandom);
     const twinkle = float(0.58).add(sin(uniforms.uTime.mul(starRandom.mul(2.8).add(0.7))).mul(0.42));
-    const night = float(1).sub(smoothstep(-0.22, 0.13, uniforms.uSunDir.y));
+    const night = max(float(1).sub(smoothstep(-0.22, 0.13, uniforms.uSunDir.y)), uniforms.uStars);
     const milkyBand = exp(
       abs(direction.y.sub(0.18).sub(sin(direction.x.mul(3.1)).mul(0.06))).mul(-18),
     );
@@ -306,14 +307,20 @@ function buildOceanMaterial(uniforms: OceanSkyUniforms): THREE.MeshBasicNodeMate
       uniforms.uSwell,
       uniforms.uChop,
     );
+    const microA = fbm(positionWorld.xz.mul(0.19).add(vec2(uniforms.uTime.mul(0.24), uniforms.uTime.mul(-0.18))));
+    const microB = fbm(positionWorld.xz.mul(0.46).add(vec2(uniforms.uTime.mul(-0.31), uniforms.uTime.mul(0.29))));
     const rippleX = sin(positionWorld.x.mul(0.61).add(positionWorld.z.mul(0.13)).add(uniforms.uTime.mul(1.9)))
-      .mul(0.035);
+      .mul(0.065)
+      .add(microA.sub(0.5).mul(0.26))
+      .add(microB.sub(0.5).mul(0.14));
     const rippleZ = cos(positionWorld.z.mul(0.53).sub(positionWorld.x.mul(0.09)).sub(uniforms.uTime.mul(1.4)))
-      .mul(0.035);
+      .mul(0.065)
+      .add(microB.sub(0.5).mul(0.26))
+      .sub(microA.sub(0.5).mul(0.14));
     const normal = normalize(vec3(
-      waveNow.slopeX.add(rippleX).negate(),
+      waveNow.slopeX.mul(1.9).add(rippleX).negate(),
       1,
-      waveNow.slopeZ.add(rippleZ).negate(),
+      waveNow.slopeZ.mul(1.9).add(rippleZ).negate(),
     ));
     const viewDir = normalize(cameraPosition.sub(positionWorld));
     const fresnel = pow(float(1).sub(max(dot(normal, viewDir), 0)), 5)
@@ -329,9 +336,10 @@ function buildOceanMaterial(uniforms: OceanSkyUniforms): THREE.MeshBasicNodeMate
     const facing = saturate(normal.y.mul(0.62).add(0.3));
     const body = mix(uniforms.uWaterDeep, uniforms.uWaterShallow, facing);
     const base = mix(body, skyReflection, fresnel.mul(0.76));
-    const sunSpec = pow(max(dot(reflected, uniforms.uSunDir), 0), 180)
+    const sunSpec = pow(max(dot(reflected, uniforms.uSunDir), 0), 120)
       .mul(uniforms.uSunCol)
-      .mul(uniforms.uSunGlow.mul(1.9));
+      .mul(uniforms.uSunGlow.mul(3.6))
+      .add(pow(max(dot(reflected, uniforms.uSunDir), 0), 22).mul(uniforms.uSunCol).mul(uniforms.uSunGlow.mul(0.65)));
 
     const crest = smoothstep(0.12, 1.85, waveNow.height);
     const sunBehind = pow(max(dot(viewDir, uniforms.uSunDir.negate()), 0), 2.4);

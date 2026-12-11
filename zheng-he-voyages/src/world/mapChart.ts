@@ -13,7 +13,6 @@ import {
   Group,
   Line,
   LineBasicMaterial,
-  LineLoop,
   LineSegments,
   Mesh,
   MeshBasicMaterial,
@@ -126,15 +125,19 @@ function createLandMesh(points: readonly LonLat[], material: MeshStandardMateria
   return mesh;
 }
 
-function createCoastLine(points: readonly LonLat[], material: LineBasicMaterial): LineLoop {
+function createCoastLine(points: readonly LonLat[], material: LineBasicMaterial): Line {
   const vertices: number[] = [];
   for (const [lon, lat] of points) {
     const point = mapPoint(lon, lat);
     vertices.push(point.x, MAP_Y + 0.05, point.z);
   }
+  if (points.length > 0) {
+    const first = mapPoint(points[0][0], points[0][1]);
+    vertices.push(first.x, MAP_Y + 0.05, first.z);
+  }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(new Float32Array(vertices), 3));
-  const line = new LineLoop(geometry, material);
+  const line = new Line(geometry, material);
   line.renderOrder = 4;
   return line;
 }

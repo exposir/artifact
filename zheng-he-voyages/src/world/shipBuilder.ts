@@ -397,7 +397,13 @@ function buildSail(
     );
   };
   sail.parametricGrid(cloth, columns, rows, {
-    color: (u, v) => (Math.abs(v - 0.5) < 0.035 ? SAIL_AMBER : SAIL_RED),
+    color: (_u, v) => {
+      const k = 0.18 + 0.52 * Math.sin(Math.PI * v);
+      const r = Math.round(0x8c + (0xd8 - 0x8c) * k);
+      const g = Math.round(0x26 + (0x7e - 0x26) * k);
+      const b = Math.round(0x16 + (0x36 - 0x16) * k);
+      return (r << 16) | (g << 8) | b;
+    },
     uvScale: [2, 3],
   });
   const battens = detailed ? 7 : 4;
@@ -434,7 +440,7 @@ function buildBanner(
       z + Math.sin(u * Math.PI * 1.4) * 0.42 + v * 0.18,
     );
   }, detailed ? 9 : 5, detailed ? 4 : 3, {
-    color: (u, v) => (v > 0.82 || u > 0.94 ? PALE_GOLD : VERMILION),
+    color: (_u, v) => (v < 0.5 ? VERMILION : SAIL_RED),
   });
 }
 

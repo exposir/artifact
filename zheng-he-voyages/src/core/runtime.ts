@@ -5,7 +5,7 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import * as THREE from "three/webgpu";
-import type { UniformNode } from "three/tsl";
+type UniformNode<_T = any> = any;
 import {
   float,
   hash,
@@ -71,11 +71,11 @@ function createPostProcessing(
     uniforms.uBloomThreshold,
   );
   bloomPass.smoothWidth.value = 0.018;
-  bloomPass.bloomTintColors[0].setRGB(1.0, 0.86, 0.68);
-  bloomPass.bloomTintColors[1].setRGB(1.0, 0.78, 0.55);
-  bloomPass.bloomTintColors[2].setRGB(0.96, 0.74, 0.56);
-  bloomPass.bloomTintColors[3].setRGB(0.8, 0.73, 0.66);
-  bloomPass.bloomTintColors[4].setRGB(0.66, 0.74, 0.8);
+  bloomPass.bloomTintColors[0].set(1.0, 0.86, 0.68);
+  bloomPass.bloomTintColors[1].set(1.0, 0.78, 0.55);
+  bloomPass.bloomTintColors[2].set(0.96, 0.74, 0.56);
+  bloomPass.bloomTintColors[3].set(0.8, 0.73, 0.66);
+  bloomPass.bloomTintColors[4].set(0.66, 0.74, 0.8);
 
   const composite = sceneColor.add(bloomPass);
   const luma = saturate(luminance(composite.rgb));

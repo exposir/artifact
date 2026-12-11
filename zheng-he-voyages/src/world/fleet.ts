@@ -51,15 +51,19 @@ function createShipMaterials(): [MeshStandardMaterial, MeshStandardMaterial, Mes
   const hull = new MeshStandardMaterial({
     color: 0xffffff,
     vertexColors: true,
-    roughness: 0.42,
-    metalness: 0.28,
+    emissive: 0x240b06,
+    emissiveIntensity: 0.35,
+    roughness: 0.36,
+    metalness: 0.3,
     side: DoubleSide,
   });
   hull.name = "ming-lacquer-gold-pbr";
   const sail = new MeshStandardMaterial({
     color: 0xffffff,
     vertexColors: true,
-    roughness: 0.74,
+    emissive: 0x7c2c12,
+    emissiveIntensity: 0.52,
+    roughness: 0.68,
     metalness: 0.02,
     side: DoubleSide,
   });

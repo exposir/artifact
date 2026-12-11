@@ -5,7 +5,7 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import * as THREE from "three/webgpu";
-import type { Node } from "three/tsl";
+type Node<_T = any> = any;
 import {
   Fn,
   cameraPosition,
@@ -308,8 +308,8 @@ export function createParticleSystem(scene: THREE.Scene): ParticleEmitter {
       0.78,
       select(kind.lessThan(1.5), 0.92, select(kind.lessThan(2.5), 2.8, select(kind.lessThan(3.5), 0.82, 0.48))),
     );
-    const offset = right.mul(positionLocal.x.mul(particle.w).mul(aspectX))
-      .add(up.mul(positionLocal.y.mul(particle.w).mul(aspectY)));
+    const offset = right.mul(positionLocal.x.mul(particle.w).mul(0.45).mul(aspectX))
+      .add(up.mul(positionLocal.y.mul(particle.w).mul(0.45).mul(aspectY)));
     return particle.xyz.add(offset);
   };
 
@@ -332,9 +332,12 @@ export function createParticleSystem(scene: THREE.Scene): ParticleEmitter {
   };
 
   const buildParticleAlpha = (): FloatNode => {
+    const particle = stateRead.element(instanceIndex);
     const meta = metaRead.element(instanceIndex);
-    const radial = float(1).sub(smoothstep(0.12, 0.5, length(uv().sub(0.5))));
-    return meta.w.mul(radial);
+    const camDist = length(cameraPosition.sub(particle.xyz.add(uAnchor)));
+    const nearFade = smoothstep(24, 68, camDist);
+    const radial = float(1).sub(smoothstep(0.08, 0.48, length(uv().sub(0.5))));
+    return meta.w.mul(radial).mul(nearFade).mul(0.62);
   };
 
   const additiveMask = (): FloatNode => {

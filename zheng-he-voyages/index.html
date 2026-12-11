@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>郑和下西洋 · 七下西洋互动电影</title>
+    <meta name="description" content="以 WebGPU、Three.js 与程序化五声音景呈现的《郑和下西洋》互动电影：随大明九桅宝船自太仓刘家港启航，横跨南海与印度洋直至东非海岸。" />
+  </head>
+  <body>
+    <canvas id="stage" aria-label="郑和下西洋 WebGPU 互动电影"></canvas>
+
+    <div id="curtain">
+      <div class="curtain-top">
+        <span>大明永乐三年 &middot; 1405 — 宣德八年 &middot; 1433</span>
+        <a class="lang-switch" href="./en.html">EN</a>
+      </div>
+      <div class="curtain-main">
+        <div class="title-row">
+          <div class="ming-seal" aria-hidden="true"><span>大</span><span>明</span><span>宝</span><span>船</span></div>
+          <h1>郑和下西洋</h1>
+        </div>
+        <p class="curtain-sub">
+          六十二艘宝船、两万七千人、二十八载沧海孤帆。一部基于原生 WebGPU 与五声音景打造的十二幕互动电影。
+        </p>
+        <div class="prog-track"><div id="prog-bar"></div></div>
+        <div class="prog-meta">
+          <span id="step-name">正在唤醒 WebGPU 引擎</span>
+          <span id="step-pct">0%</span>
+        </div>
+        <button id="begin-btn" type="button" disabled>启航 &mdash;</button>
+        <div class="curtain-note" id="curtain-note">点击或按空格键推进章节 &middot; 拖动可环视宝船或操作牵星板</div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
