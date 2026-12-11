@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 three、math、gfx、fonts、text 与 view，接收场景表、转场表和可选音频工厂。
+ * [INPUT]: 依赖 three、math、gfx、fonts、text、view 与 i18n 的场景标题/备注翻译。
  * [OUTPUT]: 提供 A3 与语义别名 createDeck；导出完整 Deck 播放、跳转、转场、预热与测试接口。
- * [POS]: engine 的播放内核。bootstrap 创建它，场景与转场通过 SceneContext 接入。
+ * [POS]: engine 的播放内核。中文模式的标题与备注在此统一对外提供。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import * as THREE from "three";
@@ -10,6 +10,7 @@ import { b3 } from "./gfx";
 import { M3 } from "./fonts";
 import { S3 } from "./text";
 import { E3, Gf, T3, _3, q1, t0 } from "./view";
+import { txSceneNote, txSceneTitle } from "../i18n/zh-notes";
 import type {
   ActiveTransition,
   DeckAPI,
@@ -326,12 +327,13 @@ async function A3({
     },
     info(): DeckInfo {
       let W = m[b ? b.to : g];
+      let scene = W.def.id;
       return {
-        scene: W.def.id,
+        scene,
         index: W.i,
         beat: W.s.beat,
-        title: W.def.title,
-        notes: (W.def.notes || [])[W.s.beat] || "",
+        title: txSceneTitle(scene, W.def.title),
+        notes: txSceneNote(scene, W.s.beat, (W.def.notes || [])[W.s.beat] || ""),
       };
     },
   } as DeckAPI;

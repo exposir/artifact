@@ -1,11 +1,12 @@
 /**
- * [INPUT]: 依赖 three、engine/math 的 Ct/bt。
+ * [INPUT]: 依赖 three、engine/math 的 Ct/bt 与 i18n 的 tx。
  * [OUTPUT]: 提供矩形面板 Qs、灰度转换 Nr 与编辑菜单 Tb。
- * [POS]: 10-aim 的二维界面层；生成撤销菜单、选中框和文字底。
+ * [POS]: 10-aim 的二维界面层。中文模式翻译编辑、撤销、剪切、复制、粘贴与全选。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import * as THREE from "three";
 import { Ct, bt } from "../../engine/math";
+import { tx } from "../../i18n";
 
 var BR =
     "precision highp float; in vec3 position; uniform mat4 projectionMatrix; uniform vec4 uRect; uniform float uPad,uRot; out vec2 vP; void main(){ vec2 h=uRect.zw*.5+uPad; vP=position.xy*2.*h; float s=sin(uRot),c=cos(uRot); gl_Position=projectionMatrix*vec4(uRect.xy+uRect.zw*.5+vec2(vP.x*c-vP.y*s,vP.x*s+vP.y*c),0.,1.); }",
@@ -61,7 +62,7 @@ function Tb(i, t) {
     h = new Qs({ c: Nr(204), order: 32 }),
     d = new Qs({ c: Nr(205), order: 32 }),
     p = (b, y, S) => {
-      let M = i.text(b, { x: 702, y, size: 50, font: "arial", valign: "middle", color: S });
+      let M = i.text(tx(b), { x: 702, y, size: 50, font: "arial", valign: "middle", color: S });
       return ((M.mesh.renderOrder = 40), M);
     },
     x = p("Edit", 145 + 84 / 2 + 1, "#1a1a1a");

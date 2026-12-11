@@ -1,12 +1,13 @@
 /**
- * [INPUT]: 依赖 engine/math、shared/officeKit 与 engine/types 的场景契约。
+ * [INPUT]: 依赖 engine/math、shared/officeKit、engine/types 与 i18n 的 tx/isZh。
  * [OUTPUT]: 提供 qb 与语义别名 sceneQuestions。
- * [POS]: scenes 根目录的问答场景；完成标题、输入与最后一度倾斜。
+ * [POS]: scenes 根目录的问答场景。中文模式的动态输入按中文长度与节奏推进。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import { Ct, K, Te, bt } from "../engine/math";
 import { Qn, Wf } from "../shared/officeKit";
 import type { SceneDef } from "../engine/types";
+import { isZh, tx } from "../i18n";
 
 export const qb: SceneDef = {
   id: "questions",
@@ -64,8 +65,8 @@ export const qb: SceneDef = {
         "uniform sampler2D tA; uniform float ang,sc; uniform vec3 bg; void main(){ vec2 as=vec2(uRes.x/uRes.y,1.); vec2 p=(vUv-.5)*as; float c=cos(ang),s=sin(ang); p=mat2(c,-s,s,c)*p/sc; vec2 u=p/as+.5; vec2 d=min(u,1.-u)*uRes; float e=clamp(min(d.x,d.y)+.5,0.,1.); vec2 q=u-vec2(.004,-.007); vec2 dd=min(q,1.-q); float sh=smoothstep(-.02,.012,min(dd.x*as.x,dd.y)); o=vec4(mix(bg*(1.-.6*sh),texture(tA,u).rgb,e),1.); }",
         { tA: null, ang: 0, sc: 1, bg: new n.Vector3(0.12, 0.125, 0.14) },
       ),
-      m = "I have one.",
-      g = "What do you want?",
+      m = tx("I have one."),
+      g = tx("What do you want?"),
       b = "",
       y = {},
       S = (E, T, _, R) => {
@@ -86,9 +87,9 @@ export const qb: SceneDef = {
         (E.p[2] > 0
           ? (R =
               _ < 0.9
-                ? m.slice(0, Math.max(0, m.length - Math.floor(_ * 22)))
-                : g.slice(0, Math.max(0, Math.floor((_ - 1.5) * 11))))
-          : E.p[1] > 0 && (R = m.slice(0, Math.max(0, Math.floor((T - 1.5) * 9)))),
+                ? m.slice(0, Math.max(0, m.length - Math.floor(_ * (isZh() ? 8 : 22))))
+                : g.slice(0, Math.max(0, Math.floor((_ - 1.5) * (isZh() ? 5 : 11)))))
+          : E.p[1] > 0 && (R = m.slice(0, Math.max(0, Math.floor((T - 1.5) * (isZh() ? 4 : 9))))),
           (R = R || " "),
           R !== b && (E.dt > 0 && E.dir > 0 && i.sfx("type", { gain: 0.8 }), (b = R), d.set(R)),
           d.animate());

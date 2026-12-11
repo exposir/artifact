@@ -33,7 +33,7 @@ const errors = { lineLimits: [], l3Headers: [], l2Maps: [], bypassMarkers: [] };
 
 for (const file of tsFiles) {
   const lines = fs.readFileSync(file, "utf8").split(/\r?\n/).length;
-  if (lines > 800) fail(errors.lineLimits, `${relative(file)} has ${lines} lines`);
+  if (lines > 780) fail(errors.lineLimits, `${relative(file)} has ${lines} lines`);
 }
 
 const tsDirectories = new Set(tsFiles.map((file) => path.dirname(file)));

@@ -1,10 +1,11 @@
 /**
- * [INPUT]: 依赖 engine/fonts 的 Ln 字体串与浏览器 Canvas 2D 上下文。
+ * [INPUT]: 依赖 engine/fonts 的 Ln、i18n 的 tx 与浏览器 Canvas 2D 上下文。
  * [OUTPUT]: 提供 METR 时间轴曲线、数据点、插值函数、颜色与可绘制图表面板。
- * [POS]: shared 的时间轴图表模块。office 与 tower 场景共用同一套投影和曲线绘制。
+ * [POS]: shared 的时间轴图表模块。中文模式翻译刻度、标题、副标题与模型标注。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import { Ln } from "../engine/fonts";
+import { tx } from "../i18n";
 import type { Point2 } from "../engine/types";
 
 export interface ChartPoint {
@@ -119,7 +120,7 @@ function $f(i: CanvasRenderingContext2D, t: number, e: number, n: ChartDrawOptio
     (i.font = Ln("text", 31)),
     (i.fillStyle = "#7d848e"),
     (i.textAlign = "left"));
-  for (let f = 1; f <= 3; f++) i.fillText(f === 1 ? "1 hour" : f + " hours", 110, u(f) - 13);
+  for (let f = 1; f <= 3; f++) i.fillText(tx(f === 1 ? "1 hour" : f + " hours"), 110, u(f) - 13);
   for (let f = 2019; f <= 2027; f++) {
     let h = c(f);
     ((i.fillStyle = "#b4bac2"),
@@ -132,11 +133,11 @@ function $f(i: CanvasRenderingContext2D, t: number, e: number, n: ChartDrawOptio
     ((i.fillStyle = s0),
     (i.font = Ln("display", 54)),
     "letterSpacing" in i && (i.letterSpacing = "-0.6px"),
-    i.fillText("How long a task AI can finish on its own", 107, 116),
+    i.fillText(tx("How long a task AI can finish on its own"), 107, 116),
     "letterSpacing" in i && (i.letterSpacing = "0px"),
     (i.fillStyle = "#7d848e"),
     (i.font = Ln("text", 33)),
-    i.fillText("METR, 50% success, linear scale", 110, 178),
+    i.fillText(tx("METR, 50% success, linear scale"), 110, 178),
     o)
   ) {
     i.beginPath();
@@ -162,7 +163,7 @@ function $f(i: CanvasRenderingContext2D, t: number, e: number, n: ChartDrawOptio
         ((i.font = Ln("textMed", 48)),
         (i.fillStyle = s0),
         (i.textAlign = "right"),
-        i.fillText(h.label, c(h.t) + (f === "GPT-4" ? 14 : -34), u(h.h) + (f === "GPT-4" ? -36 : 16)),
+        i.fillText(tx(h.label), c(h.t) + (f === "GPT-4" ? 14 : -34), u(h.h) + (f === "GPT-4" ? -36 : 16)),
         (i.textAlign = "left"));
     }
   i.restore();

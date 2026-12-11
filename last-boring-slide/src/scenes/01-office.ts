@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 three；依赖 engine/math 的插值、缓动与颜色函数；依赖 engine/gfx 的 ShaderPass；依赖 shared/officeKit 的场景组件；依赖 shared/chart 的图表与自动播放。
+ * [INPUT]: 依赖 three、engine/math、engine/gfx、shared/officeKit、shared/chart 与 i18n 的 tx/isZh。
  * [OUTPUT]: 提供 $3 场景定义与 sceneOffice 语义别名。
- * [POS]: 01-office 的唯一场景入口，组合开场、议程、图表与转场遮罩。
+ * [POS]: 01-office 的唯一场景入口。中文模式的动态改写与逐字删除按中文长度推进。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 
@@ -10,6 +10,7 @@ import { Ct, K, Te, bt } from "../engine/math";
 import { Fe } from "../engine/gfx";
 import { Qn, Wf, X3, Y3 } from "../shared/officeKit";
 import { $f, a0 } from "../shared/chart";
+import { isZh, tx } from "../i18n";
 var To = [1.9, 1.35, 1.25, 1.1, 1.05, 1.05, 1.05, 1.25, 1.5, 2.6],
   js = 9.1,
   co = [js];
@@ -147,7 +148,11 @@ export var $3 = {
           (T.mat.uniforms.uT.value = 1),
           s && s.face.set(M));
       }
-      let L = (Z, H, Y, q = 17) => Z.slice(0, Math.max(0, Math.floor((Y - H) * q))),
+      let L = (Z, H, Y, q = 17) => {
+          let source = tx(Z);
+          let rate = isZh() ? Math.max(3, q * 0.42) : q;
+          return source.slice(0, Math.max(0, Math.floor((Y - H) * rate)));
+        },
         k = -1,
         P = {},
         C = (Z, H, Y, q) => {
@@ -160,16 +165,22 @@ export var $3 = {
         ot = 0,
         ut = "3";
       function lt(Z) {
+        let agenda = tx("Agenda");
+        let bad = tx("This slide is bad.");
         return Z < 1.9
-          ? "Agenda"
+          ? agenda
           : Z < 2.5
-            ? "Agenda".slice(0, Math.max(0, 6 - Math.floor((Z - 1.9) * 12)))
+            ? isZh()
+              ? agenda.slice(0, Math.max(0, agenda.length - Math.floor((Z - 1.9) * (agenda.length / 0.6))))
+              : "Agenda".slice(0, Math.max(0, 6 - Math.floor((Z - 1.9) * 12)))
             : Z < 4.6
               ? L("This slide is bad.", 2.5, Z) || " "
               : Z < 7.4
-                ? "This slide is bad."
+                ? bad
                 : Z < 8
-                  ? "This slide is bad.".slice(0, Math.max(0, 18 - Math.floor((Z - 7.4) * 34))) || " "
+                  ? isZh()
+                    ? bad.slice(0, Math.max(0, bad.length - Math.floor((Z - 7.4) * (bad.length / 0.6)))) || " "
+                    : "This slide is bad.".slice(0, Math.max(0, 18 - Math.floor((Z - 7.4) * 34))) || " "
                   : L("I can fix it.", 8, Z, 20) || " ";
       }
       return {

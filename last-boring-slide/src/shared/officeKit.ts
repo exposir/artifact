@@ -1,13 +1,14 @@
 /**
- * [INPUT]: 依赖 three、engine/math、engine/gfx、engine/fonts 与 SceneContext 的绘制边界。
+ * [INPUT]: 依赖 three、engine/math、engine/gfx、engine/fonts、i18n 的 tx 与 SceneContext。
  * [OUTPUT]: 提供矩形面板、底栏、进度图、Better 风格墙及语义别名。
- * [POS]: shared 的办公演示视觉工具集。office 等场景复用其中的面板、图表和转场画面。
+ * [POS]: shared 的办公演示视觉工具集。中文模式翻译 Canvas 图表标题与字形图集文字。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import * as THREE from "three";
 import { Ct, Do, K, Ve, bt, kt, ze } from "../engine/math";
 import { Fe, Sn, y3 } from "../engine/gfx";
 import { Ln } from "../engine/fonts";
+import { tx } from "../i18n";
 import type {
   GfxPass,
   ManagedRenderTarget,
@@ -231,7 +232,7 @@ function X3(): ProgressChart {
         (t.fillStyle = "#404040"),
         (t.font = "30px Arial"),
         (t.textAlign = "center"),
-        t.fillText("AI Progress (Projected)", 385, 128),
+        t.fillText(tx("AI Progress (Projected)"), 385, 128),
         (t.strokeStyle = "#cfcfcf"),
         (t.lineWidth = 1.5),
         (t.fillStyle = "#595959"),
@@ -251,7 +252,7 @@ function X3(): ProgressChart {
         t.fillRect(335, 556, 26, 5),
         (t.fillStyle = "#595959"),
         (t.textAlign = "left"),
-        t.fillText("Series 1", 370, 564),
+        t.fillText(tx("Series 1"), 370, 564),
         t.restore(),
         (t.strokeStyle = o0),
         (t.lineWidth = 5),
@@ -275,7 +276,7 @@ function X3(): ProgressChart {
 }
 function Y3(i: SceneContext): OfficeSlideSet {
   let { gfx: t, view: e } = i,
-    n = { word: W3("Better.", (u) => Ln("displayBold", u)) },
+    n = { word: W3(tx("Better."), (u) => Ln("displayBold", u)) },
     o = [] as OfficeSlideSet,
     s = (u: string, f: (overlay: Overlay, color: (value: string) => OfficePanel) => SlideFn): void => {
       let h = i.overlay(),

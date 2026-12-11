@@ -302,7 +302,7 @@ reporting:
 project: artifact - 互动网页工件源码化重构与 1:1 视觉回归仓
 stack: TypeScript 5.9 + Vite 6.2 + Three.js 0.187.0 + GLSL 300 es + WebAudio
 directory:
-  last-boring-slide/: The Last Boring Slide 1:1 模块化 TS 工程（4 个顶层目录：public/、scripts/、src/、tests/；src/ 含 5 个核心域：engine/、audio/、shared/、scenes/、transitions/）
+  last-boring-slide/: The Last Boring Slide 1:1 模块化双语 TS 工程（4 个顶层目录：public/、scripts/、src/、tests/；src/ 含 6 个核心域：engine/、audio/、i18n/、shared/、scenes/、transitions/）
 config:
   README.md: 仓库工件索引与快速启动入口
   LICENSE: MIT 开源协议声明

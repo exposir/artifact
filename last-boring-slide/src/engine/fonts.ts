@@ -1,9 +1,11 @@
 /**
- * [INPUT]: 依赖浏览器 FontFace、document.fonts 与 window.__FONTS 字体地址覆盖。
+ * [INPUT]: 依赖浏览器 FontFace、document.fonts、window.__FONTS 与 i18n 的语言判定。
  * [OUTPUT]: 提供 Ln 字体串构造器、M3 异步字体加载器及语义别名 loadFonts。
- * [POS]: engine 的字体边界。text、shared 绘制器与 Deck 统一从此处取得字体族与加载状态。
+ * [POS]: engine 的字体边界。中文模式追加 CJK 回退，英文模式保持原字体串。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
+import { isZh } from "../i18n";
+
 export interface FontFaceSpec {
   family: string;
   weight: number;
@@ -29,6 +31,15 @@ var WT: Record<string, FontFaceSpec> = {
   },
   Ln = (i: string | FontFaceSpec, t: number): string => {
     let e = typeof i == "string" ? WT[i] : i;
+    if (isZh()) {
+      let family =
+        e.family === "Newsreader"
+          ? `"${e.family}", "Songti SC", "STSong", "Noto Serif CJK SC", serif`
+          : e.raw
+            ? `${e.family}, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif`
+            : `"${e.family}", Arial, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif`;
+      return `${e.style || "normal"} ${e.weight} ${t}px ${family}`;
+    }
     return `${e.style || "normal"} ${e.weight} ${t}px ${e.raw ? e.family : `"${e.family}", Arial, sans-serif`}`;
   };
 async function M3(i: string = "fonts/"): Promise<void> {

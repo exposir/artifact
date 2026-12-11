@@ -1,10 +1,12 @@
 /**
- * [INPUT]: 依赖 DOM UI 容器、DeckAPI 的导航接口与场景表的标题和节拍信息。
+ * [INPUT]: 依赖 DOM UI 容器、DeckAPI、场景表与 i18n 的 tx/txSceneTitle。
  * [OUTPUT]: 提供 R3 与语义别名 mountUI；挂载讲者备注、缩略图、帮助、计时和键盘交互。
- * [POS]: engine 的浏览器界面层。bootstrap 在 Deck 启动后调用它绑定 DOM 与演示控制。
+ * [POS]: engine 的浏览器界面层。中文模式翻译总览标题、帮助、Toast 与讲者窗口。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import type { DeckAPI, SceneDef } from "./types";
+import { tx } from "../i18n";
+import { txSceneTitle } from "../i18n/zh-notes";
 
 function R3(i: DeckAPI, t: SceneDef[]): void {
   let e = document.getElementById("ui"),
@@ -23,7 +25,7 @@ function R3(i: DeckAPI, t: SceneDef[]): void {
       return Math.floor(y / 60) + ":" + String(y % 60).padStart(2, "0");
     },
     u = (y: string): void => {
-      let S = n("toast", y);
+      let S = n("toast", tx(y));
       (e.append(S), setTimeout(() => (S.style.opacity = "0"), 1300), setTimeout(() => S.remove(), 1800));
     };
   function f(): void {
@@ -37,7 +39,7 @@ function R3(i: DeckAPI, t: SceneDef[]): void {
       let w = l.document;
       ((w.getElementById("n").textContent = y.notes),
         (w.getElementById("m").innerHTML = M),
-        (w.getElementById("s").textContent = S.title));
+        (w.getElementById("s").textContent = txSceneTitle(S.id, S.title)));
     }
   }
   function h(): void {
@@ -61,7 +63,7 @@ function R3(i: DeckAPI, t: SceneDef[]): void {
       ((s = n("over")),
         t.forEach((y, S) => {
           let M = document.createElement("button");
-          ((M.innerHTML = `<div class="th"></div><span>${y.title}</span>`),
+          ((M.innerHTML = `<div class="th"></div><span>${txSceneTitle(y.id, y.title)}</span>`),
             ((M.querySelector(".th") as HTMLElement).style.backgroundImage = `url(${i.ctx.asset("thumb-" + y.id + ".jpg")})`),
             M.setAttribute("aria-current", (i.info().index === S) as unknown as string),
             (M.onclick = () => {
@@ -90,7 +92,7 @@ function R3(i: DeckAPI, t: SceneDef[]): void {
           ["All slides", "O"],
           ["Black screen", "."],
         ]
-          .map(([y, S]) => `<b>${y}</b><span>${S}</span>`)
+          .map(([y, S]) => `<b>${tx(y)}</b><span>${tx(S)}</span>`)
           .join(""),
       )),
         e.append(a));
@@ -98,7 +100,7 @@ function R3(i: DeckAPI, t: SceneDef[]): void {
     v = (): void => {
       try {
         if (((l = open("", "lbs-notes", "width=900,height=600")), !l)) throw 0;
-        ((l.document.title = "Speaker notes"),
+        ((l.document.title = tx("Speaker notes")),
           (l.document.body.innerHTML =
             '<style>body{margin:0;background:#101218;color:#f2f4f8;font:28px/1.45 system-ui;padding:40px;display:grid;gap:24px}#n{white-space:pre-line}#m,#s{color:#a4abb8;font-size:20px;font-variant-numeric:tabular-nums}</style><div id="s"></div><div id="n"></div><div id="m"></div>'),
           (l.document.onkeydown = m),

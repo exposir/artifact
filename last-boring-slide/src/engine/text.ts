@@ -1,12 +1,13 @@
 /**
- * [INPUT]: 依赖 three、math 的插值与缓动、fonts 的字体串，以及 GfxContext 的像素比例。
+ * [INPUT]: 依赖 three、math、fonts、i18n 的 tx/isZh，以及 GfxContext 的像素比例。
  * [OUTPUT]: 提供 S3 与语义别名 createTextEngine；导出 TextBlock、字符布局、栅格化和动画接口。
- * [POS]: engine 的文字渲染引擎。Deck、场景与 shared 通过统一 TextBlock 绘制二维文字。
+ * [POS]: engine 的文字渲染引擎。中文模式统一翻译并启用 CJK 折行，英文模式沿用原路径。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import * as THREE from "three";
 import { Ct, Do, Ys, bt } from "./math";
 import { Ln } from "./fonts";
+import { isZh, tx } from "../i18n";
 import type {
   GfxContext,
   GlyphAnimator,
@@ -51,6 +52,11 @@ interface LayoutGlyph {
 }
 
 type LayoutLine = LayoutGlyph[] & { _w?: number };
+
+function txTextInput(input: TextInput): TextInput {
+  if (!isZh()) return input;
+  return typeof input === "string" ? tx(input) : input.map((run) => ({ ...run, t: tx(run.t) }));
+}
 
 function S3(i: GfxContext, t: () => number): TextEngine {
   let e = new Set<TextBlock>();
@@ -147,9 +153,10 @@ function S3(i: GfxContext, t: () => number): TextEngine {
         this.set(s));
     }
     set(s: TextInput): this {
-      return s === this.text
+      let input = txTextInput(s);
+      return input === this.text
         ? this
-        : ((this.text = s),
+        : ((this.text = input),
           this._layout(),
           (this._ppu = 0),
           this._raster(),
@@ -209,21 +216,53 @@ function S3(i: GfxContext, t: () => number): TextEngine {
       };
       if (s.maxWidth) {
         let v: LayoutLine[] = [];
-        for (let m of c) {
-          let g: LayoutGlyph[] = [],
-            b: LayoutGlyph[] = [],
-            y = () => {
-              if (!b.length) return;
-              let S = g.concat(b);
-              if (g.length && u(S) > s.maxWidth) {
-                for (; g.length && g[g.length - 1].ch === " ";) g.pop();
-                for (v.push(g); b.length && b[0].ch === " ";) b.shift();
-                g = b;
-              } else g = S;
-              b = [];
-            };
-          for (let S of m) S.ch === " " ? (y(), (b = [S]), y()) : b.push(S);
-          (y(), v.push(g));
+        if (isZh()) {
+          let isCjk = (ch: string): boolean => /[\u3400-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]/.test(ch);
+          let noStart = "，。！？；：、）》」』】…%";
+          let noEnd = "（《「『【";
+          for (let m of c) {
+            let line: LayoutGlyph[] = [];
+            for (let glyph of m) {
+              if (line.length && u(line.concat(glyph)) > s.maxWidth) {
+                let cut = line.length;
+                for (let at = line.length - 1; at > 0; at--) {
+                  let prev = line[at - 1];
+                  let cur = line[at];
+                  if (cur.ch === " " || isCjk(prev.ch) || isCjk(cur.ch)) {
+                    cut = at;
+                    break;
+                  }
+                }
+                if (noStart.includes(line[cut]?.ch) && cut > 1) cut--;
+                if (noEnd.includes(line[cut - 1]?.ch) && cut < line.length - 1) cut++;
+                let head = line.slice(0, cut);
+                let tail = line.slice(cut);
+                while (head[head.length - 1]?.ch === " ") head.pop();
+                while (tail[0]?.ch === " ") tail.shift();
+                if (head.length) v.push(head as LayoutLine);
+                line = tail;
+              }
+              line.push(glyph);
+            }
+            if (line.length || m.length === 0) v.push(line as LayoutLine);
+          }
+        } else {
+          for (let m of c) {
+            let g: LayoutGlyph[] = [],
+              b: LayoutGlyph[] = [],
+              y = () => {
+                if (!b.length) return;
+                let S = g.concat(b);
+                if (g.length && u(S) > s.maxWidth) {
+                  for (; g.length && g[g.length - 1].ch === " ";) g.pop();
+                  for (v.push(g); b.length && b[0].ch === " ";) b.shift();
+                  g = b;
+                } else g = S;
+                b = [];
+              };
+            for (let S of m) S.ch === " " ? (y(), (b = [S]), y()) : b.push(S);
+            (y(), v.push(g));
+          }
         }
         c = v;
       }

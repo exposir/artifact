@@ -1,12 +1,13 @@
 /**
- * [INPUT]: 依赖 three、engine/math、engine/gfx 的 Fe/Sn 与 engine/types 的场景契约。
+ * [INPUT]: 依赖 three、engine/math、engine/gfx、engine/types 与 i18n 的 txDate。
  * [OUTPUT]: 提供 Gb 与语义别名 scenePile。
- * [POS]: scenes 根目录的堆叠场景；以单一曲线展示所有章节的尺度关系。
+ * [POS]: scenes 根目录的堆叠场景。中文模式的底部日期使用中文年月日。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import * as THREE from "three";
 import { Ct, K, Te, bt, kt, ze } from "../engine/math";
 import { Fe, Sn } from "../engine/gfx";
+import { txDate } from "../i18n";
 import type { SceneDef } from "../engine/types";
 
 var Eh = [
@@ -65,20 +66,6 @@ var QR = (i) => {
   },
   t6 = QR(-13),
   Hr = (i) => t6 + i * JR,
-  e6 = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ],
   Gb: SceneDef = {
     id: "pile",
     title: "You are here",
@@ -292,7 +279,7 @@ the flat part.`,
         enter(U) {
           ut();
           let j = new Date();
-          A.set(`${j.getDate()} ${e6[j.getMonth()]} ${j.getFullYear()}`);
+          A.set(txDate(j));
         },
         portal: {
           in(U) {

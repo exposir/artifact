@@ -1,13 +1,19 @@
 /**
- * [INPUT]: 依赖 ui 的 mountUI 与注入的 Deck 工厂、场景表、转场表和音频工厂。
+ * [INPUT]: 依赖 ui、i18n 的 tx/isZh，以及注入的 Deck 工厂、场景表、转场表和音频工厂。
  * [OUTPUT]: 提供 C3 与语义别名 bootstrap；完成 Deck 启动、预热、地址栏定位与 UI 挂载。
- * [POS]: engine 的浏览器启动入口。main 调用它连接 Deck 内核、场景与界面。
+ * [POS]: engine 的浏览器启动入口。中文模式同步标题、加载与 WebGL 错误文案。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import { R3 } from "./ui";
+import { isZh, tx } from "../i18n";
 import type { BootstrapOptions, DeckAPI } from "./types";
 
 async function C3({ createDeck: i, transitions: t, scenes: e, makeAudio: n, headless: o }: BootstrapOptions): Promise<DeckAPI | undefined> {
+  if (isZh()) {
+    document.documentElement.lang = "zh-CN";
+    document.documentElement.dataset.lang = "zh";
+    document.title = tx("The Last Boring Slide");
+  }
   let s = new URLSearchParams(location.search),
     a = document.getElementById("stage") as HTMLCanvasElement,
     r;
@@ -18,14 +24,14 @@ async function C3({ createDeck: i, transitions: t, scenes: e, makeAudio: n, head
     let f = document.createElement("div");
     ((f.className = "help"),
       (f.textContent =
-        "This presentation needs WebGL 2. Open it in a current Chrome, Edge, Safari or Firefox on a computer."),
+        tx("This presentation needs WebGL 2. Open it in a current Chrome, Edge, Safari or Firefox on a computer.")),
       document.getElementById("ui").append(f));
     return;
   }
   if (((window.__deck = r), !o && !s.has("quick"))) {
     let u = document.createElement("div");
     ((u.className = "load"),
-      (u.innerHTML = "<p>Opening presentation</p><div><i></i></div>"),
+      (u.innerHTML = `<p>${tx("Opening presentation")}</p><div><i></i></div>`),
       document.getElementById("ui").append(u));
     let f = u.querySelector("i") as HTMLElement;
     (await new Promise((h) => requestAnimationFrame(h)),

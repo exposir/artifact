@@ -2,6 +2,7 @@
 :root{--bg:#ffffff;--ink:#14161c;--panel:rgba(16,18,24,.92);--text:#f2f4f8;--dim:#a4abb8;--sel:#2b5cff;color-scheme:dark}
 html,body{height:100%}
 body{margin:0;overflow:hidden;background:var(--bg);color:var(--text);font:15px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif}
+html[data-lang="zh"] body{font-family:Geist,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none;background:#fff}
 #ui{position:fixed;inset:0;pointer-events:none}
 #ui>*{pointer-events:auto}
@@ -18,6 +19,7 @@ body.idle{cursor:none}
 .help b{font-weight:500}.help span{color:var(--dim)}
 .toast{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);background:var(--panel);padding:8px 16px;font-size:14px;transition:opacity .4s}
 .load{position:absolute;inset:0;background:#fff;color:#404040;display:grid;place-content:center;gap:14px;font:18px Arial,Helvetica,sans-serif}
+html[data-lang="zh"] .load{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
 .load p{margin:0;text-align:center}
 .load div{width:min(320px,70vw);height:14px;border:1px solid #9a9a9a;background:#eee}
 .load i{display:block;height:100%;width:0;background:#3f6fb5}

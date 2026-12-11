@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 three；依赖 engine/math、engine/gfx、engine/fonts；依赖 shared/chart；依赖 ./model 的几何、着色器与图表数据。
+ * [INPUT]: 依赖 three、engine 模块、shared/chart、i18n 的 tx 与 ./model 的几何、着色器及图表数据。
  * [OUTPUT]: 提供 My 场景定义。
- * [POS]: 02-tower 的场景装配入口，组合模型层并实现交互、更新与渲染。
+ * [POS]: 02-tower 的场景装配入口。中文模式翻译 Canvas 巨碑的小时刻度与模型标签。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 
@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { Ct, Do, Fn, K, Ys, bt, kt, ze } from "../../engine/math";
 import { Bn, Sn } from "../../engine/gfx";
 import { Ln } from "../../engine/fonts";
+import { tx } from "../../i18n";
 import { $f, Er, Kf, Uo, Yf, jf, ns, uc, ws } from "../../shared/chart";
 import { Ss, fc, cv, Xi, uv, fv, Ta, MA, ty, hc, SA, EA, ey, ny, Z3, iy, J3, _A, TA, hv, AA, r0, _a, rv, Q3, oy, $s, dv, Zf, Aa, sy, ay, ry, ly, cy, uy, fy, pv, hy, dy, py, mv, vv, my, vy, xy, gy, yy, by, wy } from "./model";
 import type { TowerHeadPoint, TowerCameraPose } from "./model";
@@ -267,7 +268,7 @@ export var My = {
         let xt = R.find((Q) => Q.n === Rt),
           [Wt, Xt, Vt] = it[Rt];
         Dt(
-          xt.label,
+          tx(xt.label),
           118,
           "textMed",
           Wt,
@@ -281,7 +282,7 @@ export var My = {
       for (let Rt = 4; Rt <= 200; Rt += 4)
         Rt !== 40 &&
           Dt(
-            Rt + " hours",
+            tx(Rt + " hours"),
             62,
             "text",
             Rt === 4 ? 1.1 : 2.1,

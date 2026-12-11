@@ -1,12 +1,14 @@
 /**
- * [INPUT]: 依赖 three、engine/fonts 的 Ln 与 engine/math 的随机数 ze。
+ * [INPUT]: 依赖 three、engine/fonts、engine/math 的 ze 与 i18n 的月份/星期表。
  * [OUTPUT]: 提供 j5 日期表、Z5 日历图集与 J5 纸张细节纹理构建器。
- * [POS]: 07-calendar 的贴图资产层；生成 Canvas 与 RenderTarget 输入。
+ * [POS]: 07-calendar 的贴图资产层。中文模式以中文月份与单字星期重排图集文字。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import * as THREE from "three";
 import { ze } from "../../engine/math";
 import { Ln } from "../../engine/fonts";
+import { isZh } from "../../i18n";
+import { ZH_MONTHS, ZH_WEEKDAYS } from "../../i18n/zh-text";
 
 function j5() {
   let i = new Uint8Array(1512),
@@ -44,19 +46,21 @@ function Z5(i) {
   let e = t.getContext("2d");
   ((e.fillStyle = "#000"), e.fillRect(0, 0, Mc, Sc), (e.fillStyle = "#fff"), (e.textBaseline = "alphabetic"));
   let n = { family: "Geist", weight: 500 },
-    o = { family: "Geist", weight: 500 };
+    o = { family: "Geist", weight: 500 },
+    months = isZh() ? ZH_MONTHS : uR,
+    weekdays = isZh() ? ZH_WEEKDAYS : ["M", "T", "W", "F", "S"];
   e.font = Ln(n, 160);
   for (let v = 0; v < 32; v++) e.fillText(String(v), (v % 8) * 256 + 24, Math.floor(v / 8) * 160 + 128);
   e.font = Ln(o, 108);
   let s = [];
-  (uR.forEach((v, m) => {
+  (months.forEach((v, m) => {
     let g = (m % 3) * 682,
       b = 640 + Math.floor(m / 3) * 128;
     (e.fillText(v, g + 20, b + 96), s.push(e.measureText(v).width + 40));
   }),
     (e.font = Ln({ family: "Geist", weight: 500 }, 160)),
     (e.textAlign = "center"),
-    ["M", "T", "W", "F", "S"].forEach((v, m) => e.fillText(v, m * 192 + 96, 1302)),
+    weekdays.forEach((v, m) => e.fillText(v, m * 192 + 96, 1302)),
     (e.textAlign = "left"),
     (e.font = Ln("display", 150)),
     e.fillText("2027", 980, 1302));

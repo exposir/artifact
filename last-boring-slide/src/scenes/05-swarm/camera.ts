@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 three；依赖 engine/math 的插值、缓动与随机函数。
+ * [INPUT]: 依赖 three、engine/math、engine/types、i18n 的 isZh 与场景文本引擎。
  * [OUTPUT]: 提供蜂群相机路径、关键帧插值器与计数文字组件。
- * [POS]: 05-swarm 的相机与读数层，向上支撑场景更新与渲染。
+ * [POS]: 05-swarm 的相机与读数层。中文模式按更短字宽收紧“年。”与数字的间距。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 
@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { Ct, K, bt, kt, ze } from "../../engine/math";
 import { Fe } from "../../engine/gfx";
 import { Ln } from "../../engine/fonts";
+import { isZh } from "../../i18n";
 import { HA, BA, OA, i5, g0, o5, oh, Ev, VA, sh, Ei, s5, a5, vc, Rr, r5 } from "./world";
 import { xc, y0, GA, l5, b0, c5, gc, u5, f5, h5, d5, _v, w0, M0, S0, yc, p5 } from "./render";
 
@@ -209,7 +210,7 @@ export function x5(i, t, e) {
           let N = 1 - kt((Math.abs(C) - 0.25) / 0.6);
           ((R.alpha = N * (L < 6 && L >= b ? (L === b && E[L] > 0 ? 1 : 0) : 1)), L === 6 && (R.blur = 3));
         }),
-        (h.x = t + w + c + l + 34),
+        (h.x = t + w + c + l + (isZh() ? 20 : 34)),
         (h.y = e + 60 + 210 * 1.12 * 0.5 + 210 * 0.35 - 210 * 0.36 * (0.56 + 0.35)),
         h.animate((_, R) => {
           R.dy = (1 - g) * 40;
