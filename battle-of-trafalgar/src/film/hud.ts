@@ -5,24 +5,38 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import { $, clamp, ease, lerp } from "../core/runtime";
+import { isZh, tx } from "../i18n";
 import { ST, cur } from "./choreography";
 
 const elLine = $('#line'), elSmall = $('#small'), elHint = $('#hint'), elLoc = $('#loc'), elClock = $('#clock'), elPips = $('#pips');
 const capState = { tok: 0 };
-function showLine(text) {
+function showLine(text: string) {
+  const txt = tx(text);
   elLine.classList.remove('out');
-  elLine.innerHTML = text.split(' ').map((w, i, a) => `<span class="w" style="transition-delay:${(i * .09).toFixed(2)}s">${w}${i < a.length - 1 ? ' ' : ''}</span>`).join('');
+  if (isZh()) {
+    const chars = Array.from(txt);
+    elLine.innerHTML = chars.map((ch, i) => `<span class="w" style="transition-delay:${(i * .035).toFixed(2)}s">${ch}</span>`).join('');
+  } else {
+    elLine.innerHTML = txt.split(' ').map((w, i, a) => `<span class="w" style="transition-delay:${(i * .09).toFixed(2)}s">${w}${i < a.length - 1 ? ' ' : ''}</span>`).join('');
+  }
   requestAnimationFrame(() => requestAnimationFrame(() => elLine.querySelectorAll('.w').forEach(e => e.classList.add('on'))));
 }
 function setCaption(h?: any, p?: any, delay?: number) {
   const tok = ++capState.tok; elLine.classList.add('out'); elSmall.classList.remove('on');
+  const th = h ? tx(h) : '';
+  const tp = p ? tx(p) : '';
   setTimeout(() => {
     if (tok !== capState.tok) return; elSmall.textContent = '';
-    if (h) showLine(h); else elLine.innerHTML = '';
-    if (p) setTimeout(() => { if (tok !== capState.tok) return; elSmall.textContent = p; elSmall.classList.add('on'); }, h ? h.split(' ').length * 90 + 550 : 0);
+    if (th) showLine(th); else elLine.innerHTML = '';
+    const subDelay = th ? (isZh() ? Array.from(th).length * 35 + 480 : th.split(' ').length * 90 + 550) : 0;
+    if (tp) setTimeout(() => { if (tok !== capState.tok) return; elSmall.textContent = tp; elSmall.classList.add('on'); }, subDelay);
   }, delay == null ? 520 : Math.max(delay, 0));
 }
-const wordsIn = s => s ? s.split(/\s+/).length : 0;
+const wordsIn = (s: string) => {
+  if (!s) return 0;
+  const t = tx(s);
+  return isZh() ? Math.ceil(t.length / 3.2) : t.split(/\s+/).length;
+};
 const readTime = b => clamp((wordsIn(b.h) + wordsIn(b.p)) * .3 + 4.5, 7.5, 24);
 function drawPips() { const sc = cur(), n = sc && sc.beats ? sc.beats.length : 0; elPips.innerHTML = n > 1 ? sc.beats.map((_, i) => `<i class="${i === ST.beat ? 'on' : ''}"></i>`).join('') : ''; }
 function setBeat(b: number, delay?: number, quiet?: boolean) {
@@ -30,8 +44,8 @@ function setBeat(b: number, delay?: number, quiet?: boolean) {
   setCaption(bt.h, bt.p, delay); ST.autoAt = ST.t + (delay == null ? .52 : delay / 1000) + readTime(bt); drawPips();
   if (!quiet && sc.onBeat) sc.onBeat(b);
 }
-function setHint(t) { if (elHint._t === t) return; elHint._t = t; if (t) elHint.textContent = t; elHint.classList.toggle('on', !!t); }
-function setLoc(t) { if (elLoc._t === t) return; elLoc._t = t; elLoc.style.opacity = 0; setTimeout(() => { elLoc.textContent = t; elLoc.style.opacity = t ? 1 : 0; }, 500); }
+function setHint(t: string) { const s = tx(t); if (elHint._t === s) return; elHint._t = s; if (s) elHint.textContent = s; elHint.classList.toggle('on', !!s); }
+function setLoc(t: string) { const s = tx(t); if (elLoc._t === s) return; elLoc._t = s; elLoc.style.opacity = 0; setTimeout(() => { elLoc.textContent = s; elLoc.style.opacity = s ? 1 : 0; }, 500); }
 const clock: Record<string, any> = { cur: 360, from: 360, to: 360, k: 1, live: false, year: false };
 function setClock(str) { const [h, m] = str.split(':').map(Number); clock.from = clock.cur; clock.to = h * 60 + m; clock.k = clock.from === clock.to ? 1 : 0; }
 function setClockLive(v) { clock.live = v; elClock.classList.toggle('live', v); if (v) { elClock.classList.remove('stopped'); const d = new Date(); clock.from = clock.cur; clock.to = d.getHours() * 60 + d.getMinutes(); if (clock.to < clock.from) clock.to += 1440; clock.k = 0; } }
@@ -44,7 +58,7 @@ function tickClock(dt) {
 }
 const ticks = $('#ticks');
 const elCue = $('#cue');
-elCue.textContent = matchMedia('(pointer: coarse)').matches ? 'Tap to continue' : 'Click or press space to continue';
+elCue.textContent = tx(matchMedia('(pointer: coarse)').matches ? 'Tap to continue' : 'Click or press space to continue');
 const cueState = { on: false };
 
 export { capState, clock, cueState, drawPips, elClock, elCue, elLine, elSmall, readTime, setBeat, setCaption, setClock, setClockLive, setHint, setLoc, tickClock, ticks };

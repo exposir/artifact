@@ -9,6 +9,7 @@ import { P, Post, sea } from "../core/environment";
 import { A0, ACH, BUC, RED, RSOV, VIC, shipPt, ships } from "../world/fleet";
 import { MAP, gunG, mapPt, orlG } from "../world/sets";
 import { E, nrm } from "../audio/navalAudio";
+import { tx } from "../i18n";
 
 const ENV = {
   dawn: E({}),
@@ -123,7 +124,7 @@ const FV = (p, l) => { const a = aspect(); return a < .8 ? p : a > 1.4 ? l : ler
 const view: Record<string, any> = { yaw: 0, pitch: 0, shake: 0, orbit: .18, orbitV: 0, down: false };
 function addShake(a) { view.shake = Math.min(1.6, view.shake + a * (REDUCED ? .15 : 1)); }
 const labels = [];
-function mkLabel(html: string, cls: string, fn: any): Record<string, any> { const el = document.createElement('div'); el.className = 'wl ' + (cls || ''); el.innerHTML = html; $('#labels').appendChild(el); const L: Record<string, any> = { el, fn, p: V3(), on: false, ax: 0, ay: 0 }; labels.push(L); return L; }
+function mkLabel(html: string, cls: string, fn: any): Record<string, any> { const el = document.createElement('div'); el.className = 'wl ' + (cls || ''); el.innerHTML = tx(html); $('#labels').appendChild(el); const L: Record<string, any> = { el, fn, p: V3(), on: false, ax: 0, ay: 0 }; labels.push(L); return L; }
 function updateLabels() {
   const w = innerWidth, h = innerHeight;
   for (const L of labels) {

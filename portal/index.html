@@ -786,11 +786,11 @@
           <img id="peek-left-img" src="./thumbs/thumb-boat.jpg" alt="" />
         </div>
 
-        <a class="hero-card" id="hero-link" href="./last-boring-slide-zh/">
-          <img id="hero-img" src="./thumbs/thumb-tower.jpg" alt="最后一页无聊的幻灯片" />
+        <a class="hero-card" id="hero-link" href="./battle-of-trafalgar-zh/">
+          <img id="hero-img" src="./thumbs/thumb-trafalgar.jpg" alt="特拉法尔加海战" />
           <div class="hero-pill-overlay">
             <span class="hero-pill-btn primary" id="hero-cta-label">打开中文版</span>
-            <span class="hero-pill-btn" id="hero-tag-label">1:1 等效全中文 · TS 117 模块</span>
+            <span class="hero-pill-btn" id="hero-tag-label">14 幕 · 60 艘战舰 · Three.js r128</span>
           </div>
         </a>
 
@@ -912,6 +912,53 @@
       </div>
     </section>
 
+    <!-- Collection 2: The Battle of Trafalgar -->
+    <section class="collection-section rail" style="padding-top: 0;">
+      <div class="section-head">
+        <div class="section-kicker">Collection</div>
+        <h2 class="section-title">The Battle of Trafalgar</h2>
+        <p class="section-sub">Two fleets, sixty warships, and one afternoon to decide who ruled the sea — modularized into 13 strict TypeScript files.</p>
+      </div>
+
+      <div class="collection-grid">
+        <a class="col-card dark" href="./battle-of-trafalgar-zh/">
+          <img class="col-bg" src="./thumbs/thumb-trafalgar.jpg" alt="特拉法尔加海战 中文版" />
+          <div class="col-content">
+            <h3>特拉法尔加海战（中文版）</h3>
+            <p>1:1 视觉、60 艘风帆战列舰、程序化海战音景与全量中文字幕、历史地标及 12 面纳尔逊旗语交互。</p>
+            <div class="col-author">
+              <span class="col-avatar">E</span>
+              <span>@exposir · zh-CN</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="col-card split" href="./battle-of-trafalgar/">
+          <div class="col-content">
+            <h3>The Battle of Trafalgar (TS Fork)</h3>
+            <p>1:1 modular TypeScript + Three.js r128 reconstruction (13 TS files, max 359 lines, zero CDN dependencies).</p>
+          </div>
+          <div class="col-inset">
+            <img src="./thumbs/thumb-trafalgar.jpg" alt="The Battle of Trafalgar English" />
+          </div>
+        </a>
+
+        <a class="col-card rose" href="https://github.com/exposir/artifact/tree/main/battle-of-trafalgar" target="_blank" rel="noopener">
+          <div class="rose-thumb">
+            <img src="./thumbs/thumb-boat.jpg" alt="Battle of Trafalgar Source Code" />
+          </div>
+          <div class="col-content">
+            <h3>Source · battle-of-trafalgar</h3>
+            <p>Inspect the procedural ship hull MeshBuilder, Gerstner ocean shaders, cannon particles &amp; WebAudio synthesizer on GitHub.</p>
+            <div class="col-author">
+              <span class="col-avatar">E</span>
+              <span>@exposir · GitHub ↗</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
     <!-- Featured Artifact Split Showcase -->
     <section class="featured-band" aria-label="Featured artifact">
       <div class="featured-info">
@@ -952,14 +999,24 @@
   <script>
     const ARTIFACTS = [
       {
+        id: "battle-of-trafalgar-zh",
+        title: "特拉法尔加海战（中文版）",
+        author: "@exposir",
+        initial: "E",
+        href: "./battle-of-trafalgar-zh/",
+        img: "./thumbs/thumb-trafalgar.jpg",
+        cta: "打开中文版",
+        tag: "14 幕 · 60 艘战舰 · Three.js r128"
+      },
+      {
         id: "battle-of-trafalgar",
-        title: "The Battle of Trafalgar",
+        title: "The Battle of Trafalgar (EN)",
         author: "@exposir",
         initial: "E",
         href: "./battle-of-trafalgar/",
         img: "./thumbs/thumb-trafalgar.jpg",
-        cta: "Open Film",
-        tag: "14 Acts · 60 Warships · Three.js r128"
+        cta: "Open Film (EN)",
+        tag: "Modular TS · Zero CDN"
       },
       {
         id: "last-boring-slide-zh",

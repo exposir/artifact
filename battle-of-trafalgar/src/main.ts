@@ -5,6 +5,7 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import "./styles.css";
+import { isZh, tx } from "./i18n";
 import { $, GLOK, Q, REDUCED, T, U, camera, ease, lerp, renderer, scene, smooth, tickLights } from "./core/runtime";
 import { P, Post, ocean } from "./core/environment";
 import { initFleet, updateFleet } from "./world/fleet";
@@ -92,7 +93,8 @@ function preFrame(dt) {
 const nextFrame = () => new Promise<void>(r => requestAnimationFrame(() => r()));
 async function boot() {
   const bar = $('#bar'), name = $('#stepName'), pct = $('#stepPct'), begin = $('#begin');
-  const fail = msg => { name.textContent = msg; pct.textContent = ''; $('#note').textContent = 'This film needs WebGL. Try a current version of Chrome, Safari or Firefox.'; };
+  if (isZh()) { document.title = '特拉法尔加海战'; }
+  const fail = (msg: string) => { name.textContent = tx(msg); pct.textContent = ''; $('#note').textContent = tx('This film needs WebGL. Try a current version of Chrome, Safari or Firefox.'); };
   if (!GLOK) return fail('This browser could not start 3D graphics');
   const steps: Array<[string, () => any]> = [
     ['Laying down sixty hulls', () => initFleet()],
@@ -106,13 +108,13 @@ async function boot() {
   ];
   try {
     for (let i = 0; i < steps.length; i++) {
-      name.textContent = steps[i][0]; await nextFrame(); await nextFrame();
+      name.textContent = tx(steps[i][0]); await nextFrame(); await nextFrame();
       await steps[i][1]();
       const p = Math.round((i + 1) / steps.length * 100); bar.style.width = p + '%'; pct.textContent = p + '%';
     }
   } catch (err) { console.error(err); return fail('Something failed while building the scene'); }
   const gl = renderer.getContext(); if (gl.isContextLost()) return fail('The graphics context was lost');
-  name.textContent = 'Ready. Best with sound on.'; begin.disabled = false; startPre();
+  name.textContent = tx('Ready. Best with sound on.'); begin.disabled = false; startPre();
   begin.addEventListener('click', () => {
     if (ST.live) return;
     AU.init(); $('#loader').classList.add('gone'); $('#hud').classList.add('on'); ST.live = true; lastT = performance.now();

@@ -9,6 +9,7 @@ import { FX, P, Post, R1 } from "../core/environment";
 import { A0, ACH, NA, NB, RSOV, VIC, _q, shipPt, ships } from "../world/fleet";
 import { GY, HCODE, MARKSMAN, NELSON, OY, PORTS, QD, fans, gd, glyphs, marksmanMesh, musketMesh, nelsonG, orl, placeFans, portX, sig, updateGuns } from "../world/sets";
 import { AU } from "../audio/navalAudio";
+import { ZH_HOIST_WORDS, isZh, tx, txEpilogue } from "../i18n";
 import { ENV, FV, LAY, LX, ST, W1, W2, _t1, addShake, after, aspect, chartCam, cloneEnv, env, lay, lerpEnv, look, lookShip, mapCam, planState, red, snapFrom, vic, view, SCENES } from "./choreography";
 import { elClock, elLine, elSmall, setBeat, setClockLive, setHint, setLoc } from "./hud";
 
@@ -91,8 +92,12 @@ const S5: Record<string, any> = {
     sig.cur = 0; sig.p = 0; sig.hot = 0; this.ph = 'wait'; this.w = 4.2; this.n = 0; this.code = ''; this.fin = false; this.fast = false; this.drag = false;
     const words = this.words.slice(0, 8), L = $('#line'), Sm = $('#small');
     L.classList.remove('out'); Sm.classList.remove('on'); $('#hoist').value = 0;
-    L.innerHTML = words.map((w, i) => `<span class="w ghost" data-h="${i}">${w} </span>`).join('') + '<span style="white-space:nowrap">' + 'duty'.split('').map((c, i) => `<span class="w ghost" data-h="${8 + i}">${c}</span>`).join('') + '<span class="w ghost" data-h="11">.</span></span>';
-    L.style.opacity = 0; after(1.6, () => { L.style.transition = 'opacity 1.5s'; L.style.opacity = 1; Sm.textContent = this.intro; Sm.classList.add('on'); });
+    if (isZh()) {
+      L.innerHTML = ZH_HOIST_WORDS.slice(0, 8).map((w, i) => `<span class="w ghost" data-h="${i}">${w}</span>`).join('') + ' <span style="white-space:nowrap">' + 'DUTY'.split('').map((c, i) => `<span class="w ghost" data-h="${8 + i}">${c}</span>`).join('') + '<span class="w ghost" data-h="11">（职责）。</span></span>';
+    } else {
+      L.innerHTML = words.map((w, i) => `<span class="w ghost" data-h="${i}">${w} </span>`).join('') + '<span style="white-space:nowrap">' + 'duty'.split('').map((c, i) => `<span class="w ghost" data-h="${8 + i}">${c}</span>`).join('') + '<span class="w ghost" data-h="11">.</span></span>';
+    }
+    L.style.opacity = 0; after(1.6, () => { L.style.transition = 'opacity 1.5s'; L.style.opacity = 1; Sm.textContent = tx(this.intro); Sm.classList.add('on'); });
   },
   leave() { $('#line').style.opacity = ''; $('#line').style.transition = ''; },
   /* n hoists have been read: show their words, and fly the last one read with its number */
@@ -100,10 +105,10 @@ const S5: Record<string, any> = {
     n = clamp(n | 0, 0, 12); if (n === this.n) return;
     const was = this.n; this.n = n; this.fast = !!user;
     document.querySelectorAll('#line [data-h]').forEach(e => e.classList.toggle('on', +(e as HTMLElement).dataset.h < n));
-    if (this.fin && n < 12) { this.fin = false; const Sm = $('#small'); Sm.textContent = this.intro; Sm.classList.add('on'); }
+    if (this.fin && n < 12) { this.fin = false; const Sm = $('#small'); Sm.textContent = tx(this.intro); Sm.classList.add('on'); }
     if (n === 0) { sig.cur = 0; sig.p = .3; sig.hot = 0; this.code = ''; this.ph = 'up'; return; }
     const h = n - 1; if (sig.cur !== h) { sig.cur = h; sig.p = .55; }
-    sig.hot = 1; this.code = `<b>${HCODE[h]}</b>${this.words[h]}`; this.ph = 'read'; this.w = user ? .45 : .6;
+    sig.hot = 1; this.code = `<b>${HCODE[h]}</b>${isZh() ? ZH_HOIST_WORDS[h] : this.words[h]}`; this.ph = 'read'; this.w = user ? .45 : .6;
     if (n > was) AU.blip(h);
   },
   advance() { if (this.n < 12) { this.setCount(this.n + 1, true); return true; } return false; },
@@ -117,7 +122,7 @@ const S5: Record<string, any> = {
       sig.p -= dt / (this.fast ? .2 : .42);
       if (sig.p <= 0) {
         sig.p = 0; sig.cur++; this.ph = 'up';
-        if (sig.cur === 12) { this.fin = true; const Sm = $('#small'); Sm.classList.remove('on'); after(.7, () => { if (this.fin) { Sm.textContent = this.outro; Sm.classList.add('on'); } }); ST.autoAt = ST.t + 13; this.code = '<b>16</b>Engage the enemy more closely'; }
+        if (sig.cur === 12) { this.fin = true; const Sm = $('#small'); Sm.classList.remove('on'); after(.7, () => { if (this.fin) { Sm.textContent = tx(this.outro); Sm.classList.add('on'); } }); ST.autoAt = ST.t + 13; this.code = tx('<b>16</b>Engage the enemy more closely'); }
       }
     }
     const el = $('#hoist'); if (!this.drag && +el.value !== this.n) el.value = this.n;
@@ -308,7 +313,7 @@ const S13: Record<string, any> = {
       AU.mix({ sea: .13, wind: .05, hold: .022, high: .014, creak: .3 }, 3);
       const d = new Date(), n = d.getFullYear() - 1805 - ((d.getMonth() < 9 || (d.getMonth() === 9 && d.getDate() < 21)) ? 1 : 0);
       after(3.5, () => { setClockLive(true); setLoc('Now'); AU.bell(((d.getHours() % 4) * 2 + (d.getMinutes() >= 30 ? 1 : 0)) || 8); });
-      after(7.5, () => { elSmall.textContent = `HMS Victory still exists. She is kept at Portsmouth in England and, ${n} years later, is still officially a ship of the Royal Navy.`; elSmall.classList.add('on'); });
+      after(7.5, () => { elSmall.textContent = txEpilogue(n); elSmall.classList.add('on'); });
     }
     if (this.stage === 2) lerpEnv(this.e0, ENV.night, ease((t - this.t2) / 8), env);
   },

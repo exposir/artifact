@@ -119,3 +119,20 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--brass);outline-
 @media (max-width:520px){#ticks{gap:3px}#ticks button{width:9px}#hint{letter-spacing:.14em}}
 @media (max-height:480px){#line{font-size:1.5rem}#hud::after{height:70%}}
 @media (prefers-reduced-motion:reduce){#line .w{transition-duration:.01s}#colon,#mute i b,#cue.on{animation:none}}
+
+html[data-lang="zh"] body,
+html[data-lang="zh"] #small,
+html[data-lang="zh"] #loader .sub,
+html[data-lang="zh"] #note {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+html[data-lang="zh"] #loader h1,
+html[data-lang="zh"] #line {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+}
+html[data-lang="zh"] #loc,
+html[data-lang="zh"] #loader .date,
+html[data-lang="zh"] .ctl,
+html[data-lang="zh"] .wl {
+  letter-spacing: 0.08em;
+}

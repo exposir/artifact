@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>特拉法尔加海战</title>
+    <meta name="description" content="一部关于 1805 年特拉法尔加海战的互动电影：跟随纳尔逊旗舰胜利号斩断法西联合舰队战线。" />
+  </head>
+  <body>
+<canvas id="gl" aria-label="特拉法尔加海战互动电影"></canvas>
+
+<div id="hud">
+  <div id="clock"><div id="time"><span id="hh">06</span><span id="colon">:</span><span id="mm">00</span></div><div id="loc">后甲板</div></div>
+  <button id="mute" type="button" aria-label="声音开关"><i><b></b><b></b><b></b><b></b></i></button>
+  <div id="labels"></div>
+  <div id="cap">
+    <p id="line" aria-live="polite"></p>
+    <p id="small"></p>
+    <div id="more"><div id="pips" aria-hidden="true"></div><span id="cue"></span></div>
+    <div id="ctl" class="ctl"><span id="ctlA" class="hot">传统战法</span><input id="plan" class="rng" type="range" min="0" max="1000" value="0" aria-label="对比传统海战与纳尔逊战法"><span id="ctlB">纳尔逊</span></div>
+    <div id="sigctl" class="ctl"><span>已升旗语</span><input id="hoist" class="rng" type="range" min="0" max="12" step="1" value="0" aria-label="逐步浏览十二面信号旗"><span id="hoistN">0 / 12</span></div>
+    <div id="nav"><button id="back" type="button" aria-label="上一幕" disabled>&#8249;</button><div id="ticks"></div><span id="hint"></span></div>
+  </div>
+</div>
+
+<div id="loader">
+  <div class="date">特拉法尔加角外海 &middot; 1805 年 10 月 21 日</div>
+  <h1>特拉法尔加海战</h1>
+  <p class="sub">两支舰队、六十艘战列舰，一个下午决定谁主宰海洋。一部约六分钟的互动电影，配有声音。</p>
+  <div id="prog"><div id="bar"></div></div>
+  <div id="step"><span id="stepName">正在检测设备</span><span id="stepPct">0%</span></div>
+  <button id="begin" type="button" disabled>开始观看</button>
+  <div id="note">轻点或按空格键继续，滑动或按左方向键返回。</div>
+</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
