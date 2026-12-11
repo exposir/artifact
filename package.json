@@ -1,0 +1,20 @@
+{
+  "name": "last-boring-slide",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Open-source WebGL2 / Three.js interactive presentation engine & 13-scene talk inspired by The Last Boring Slide.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "dependencies": {
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.174.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}

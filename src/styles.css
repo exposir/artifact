@@ -1,0 +1,214 @@
+/* Full-viewport presentation canvas. Minimal presenter chrome on demand. */
+:root {
+  --bg: #ffffff;
+  --ink: #14161c;
+  --panel: rgba(14, 16, 22, 0.92);
+  --text: #f2f4f8;
+  --dim: #9fa7b6;
+  --sel: #2b5cff;
+  color-scheme: dark;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.idle {
+  cursor: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+  touch-action: none;
+  background: #ffffff;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#ui > * {
+  pointer-events: auto;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.notes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px max(24px, env(safe-area-inset-right, 0px))
+    calc(18px + env(safe-area-inset-bottom, 0px))
+    max(24px, env(safe-area-inset-left, 0px));
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 32px;
+  align-items: start;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.notes p {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 17px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.notes .meta {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.over {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 12, 16, 0.96);
+  backdrop-filter: blur(14px);
+  overflow: auto;
+  padding: 40px max(40px, env(safe-area-inset-right, 0px)) 40px max(40px, env(safe-area-inset-left, 0px));
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 22px;
+  align-content: start;
+}
+
+.over button {
+  all: unset;
+  cursor: pointer;
+  display: grid;
+  gap: 8px;
+}
+
+.over .th {
+  aspect-ratio: 16 / 9;
+  background: #1b1e27 center / cover no-repeat;
+  border-radius: 2px;
+  outline: 2px solid rgba(255, 255, 255, 0.08);
+  outline-offset: 2px;
+  overflow: hidden;
+  transition: outline-color 0.15s ease, transform 0.15s ease;
+}
+
+.over .th canvas,
+.over .th img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.over button:hover .th,
+.over button:focus-visible .th,
+.over button[aria-current="true"] .th {
+  outline-color: var(--sel);
+}
+
+.over span {
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.over button[aria-current="true"] span {
+  color: var(--text);
+}
+
+.help {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+  padding: 18px 22px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 5px 22px;
+  max-width: calc(100vw - 48px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.help b {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.help span {
+  color: var(--dim);
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  background: var(--panel);
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  transition: opacity 0.35s ease;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.load {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  color: #404040;
+  display: grid;
+  place-content: center;
+  gap: 14px;
+  font: 18px Arial, Helvetica, sans-serif;
+  transition: opacity 0.3s ease;
+}
+
+.load p {
+  margin: 0;
+  text-align: center;
+}
+
+.load div {
+  width: min(320px, 70vw);
+  height: 14px;
+  border: 1px solid #9a9a9a;
+  background: #eeeeee;
+}
+
+.load i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #3f6fb5;
+  transition: width 0.15s ease-out;
+}
