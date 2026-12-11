@@ -101,12 +101,18 @@ const LANDS: ReadonlyArray<readonly [string, readonly LonLat[]]> = [
 const ROUTE_NODES: ReadonlyArray<readonly [string, number, number]> = [
   ["南京", 118.78, 32.06],
   ["太仓", 121.13, 31.45],
-  ["占城", 109.23, 13.78],
-  ["爪哇", 112.05, -6.9],
-  ["满剌加", 102.25, 2.2],
-  ["古里", 75.78, 11.25],
-  ["忽鲁谟斯", 56.45, 27.1],
-  ["麻林地", 40.12, -3.22],
+  ["长乐", 119.8, 25.4],
+  ["占城", 109.5, 13.2],
+  ["满剌加", 102.25, 1.8],
+  ["苏门答腊", 95.8, 6.2],
+  ["锡兰山", 80.3, 5.4],
+  ["古里", 75.4, 11.25],
+  ["忽鲁谟斯", 56.45, 25.8],
+  ["阿曼外海", 60.2, 21.6],
+  ["祖法儿", 54.4, 16.4],
+  ["阿丹", 45.2, 12.2],
+  ["木骨都束", 46.2, 2.04],
+  ["麻林地", 40.5, -3.22],
 ];
 
 function createLandMesh(points: readonly LonLat[], material: MeshStandardMaterial): Mesh {
@@ -225,9 +231,9 @@ function createRouteSegment(
     mid,
     to.clone().setY(1.1),
   ], false, "centripetal");
-  const geometry = new TubeGeometry(curve, 36, 0.2, 6, false);
+  const geometry = new TubeGeometry(curve, 44, 1.45, 8, false);
   const mesh = new Mesh(geometry, material);
-  mesh.renderOrder = 8;
+  mesh.renderOrder = 12;
   mesh.visible = false;
   mesh.userData.bloom = true;
   return { mesh, segment: { geometry, material, start: 0, end: 0 } };
@@ -281,14 +287,14 @@ export function createMapChart(seaGroup: Group): MapChart {
 
   for (let i = 0; i < routeTotal; i++) {
     const material = new MeshStandardMaterial({
-      color: 0xc89945,
-      emissive: 0xffa52f,
-      emissiveIntensity: 1.5,
-      roughness: 0.28,
-      metalness: 0.36,
+      color: 0xffe49a,
+      emissive: 0xf0a630,
+      emissiveIntensity: 1.9,
+      roughness: 0.25,
+      metalness: 0.2,
       transparent: true,
-      opacity: 0.92,
-      blending: AdditiveBlending,
+      opacity: 0.96,
+      depthTest: false,
       depthWrite: false,
     });
     const { mesh } = createRouteSegment(nodePositions[i], nodePositions[i + 1], i, material);
@@ -300,19 +306,20 @@ export function createMapChart(seaGroup: Group): MapChart {
 
   for (const node of nodePositions) {
     const beacon = new Mesh(
-      new RingGeometry(0.42, 0.7, 24),
+      new RingGeometry(1.5, 3.0, 28),
       new MeshBasicMaterial({
-        color: 0xffc96a,
+        color: 0xffe28a,
         transparent: true,
-        opacity: 0.8,
-        blending: AdditiveBlending,
+        opacity: 0.96,
+        depthTest: false,
         depthWrite: false,
         side: DoubleSide,
       }),
     );
     beacon.rotation.x = -Math.PI * 0.5;
     beacon.position.copy(node);
-    beacon.position.y = 1.36;
+    beacon.position.y = 1.65;
+    beacon.renderOrder = 14;
     beacon.visible = false;
     beacon.userData.bloom = true;
     beacons.push(beacon);

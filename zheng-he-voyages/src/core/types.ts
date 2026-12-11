@@ -161,6 +161,7 @@ export interface WorldSystem {
   updateMap(time: number, chartMode: number, routeProgress: number): void;
   updateHarbor(time: number, visibility: number): void;
   updateAstrolabe(time: number, visibility: number, fingerCount: number): void;
+  updateLighting?(time: number, env: EnvPreset): void;
 }
 
 export interface FilmState {

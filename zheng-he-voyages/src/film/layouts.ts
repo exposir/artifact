@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 core/types 的 ShipState 与 ShipTargetPose，依赖 core/math 的 lerp、smoothstep。
- * [OUTPUT]: 提供 FLEET_LAYOUTS 六套大明舰队阵型目标函数。
- * [POS]: film/ 的舰队空间编排单源，供 controller 逐帧写入船位、航向、帆力、灯火与可见度。
+ * [OUTPUT]: 提供 FLEET_LAYOUTS 六套按舰种（宝船/战座船/马船/粮船）编排的大明水师阵法。
+ * [POS]: film/ 舰队战术阵法单源，由 controller 逐帧驱动 62 艘明代战舰空间列阵。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import type { ShipState, ShipTargetPose } from "../core/types";
@@ -14,78 +14,192 @@ export type FleetLayout = (
   out: ShipTargetPose,
 ) => void;
 
-const grid = (index: number, columns: number): [number, number] => {
-  return [index % columns, Math.floor(index / columns)];
-};
+/** Local slot index within each ship class: treasure=0, horse=1..18, supply=19..36, warship=37..61 */
+function classRank(ship: ShipState): number {
+  if (ship.cls === "treasure") return 0;
+  if (ship.cls === "horse") return ship.index - 1;
+  if (ship.cls === "supply") return ship.index - 19;
+  return ship.index - 37;
+}
 
-const harborStart: FleetLayout = (ship, _t, _arg, out) => {
-  const [col, row] = grid(ship.index, 5);
-  const spread = smoothstep(0, 10, ship.index);
-  out.x = (col - 2) * 15 + Math.sin(ship.seed * 17) * 0.8;
-  out.z = 58 - row * 13 + Math.cos(ship.seed * 31) * 0.5;
-  out.heading = -0.06 + Math.sin(ship.seed * 7) * 0.018;
-  out.sailFill = 0.1 + spread * 0.08;
-  out.lantern = 0.16 + (ship.index % 4) * 0.025;
+/** 龙门出港阵：九桅旗舰居中破浪，前锋战座船八字开道，马船护两翼，粮船殿后 */
+const harborStart: FleetLayout = (ship, t, _arg, out) => {
+  const r = classRank(ship);
+  const drift = Math.sin(t * 0.25 + ship.seed * 9) * 0.6;
+  if (ship.cls === "treasure") {
+    out.x = drift * 0.3;
+    out.z = 36;
+    out.heading = 0;
+    out.sailFill = 0.85;
+    out.lantern = 0.8;
+    out.vis = 1;
+    return;
+  }
+  if (ship.cls === "warship") {
+    const side = r % 2 === 0 ? -1 : 1;
+    const rank = Math.floor(r / 2);
+    out.x = side * (26 + rank * 14) + drift;
+    out.z = 74 - rank * 15;
+    out.heading = -side * 0.06;
+    out.sailFill = 0.78;
+    out.lantern = 0.65;
+    out.vis = 1;
+    return;
+  }
+  if (ship.cls === "horse") {
+    const side = r % 2 === 0 ? -1 : 1;
+    const rank = Math.floor(r / 2);
+    out.x = side * (36 + rank * 16) + drift;
+    out.z = 20 - rank * 22;
+    out.heading = -side * 0.03;
+    out.sailFill = 0.82;
+    out.lantern = 0.72;
+    out.vis = 1;
+    return;
+  }
+  // supply rear column
+  const col = r % 3;
+  const row = Math.floor(r / 3);
+  out.x = (col - 1) * 28 + drift;
+  out.z = -38 - row * 26;
+  out.heading = 0.01;
+  out.sailFill = 0.72;
+  out.lantern = 0.6;
   out.vis = 1;
 };
 
+/** 大明五军飞雁巨阵：中军旗舰坐镇阵眼、前锋战座船锐利楔阵、两翼马船飞雁展开、后卫粮船弧形护辎 */
 const grandColumn: FleetLayout = (ship, t, _arg, out) => {
-  const [col, row] = grid(ship.index, 5);
-  const swell = Math.sin(t * 0.28 + ship.seed * 11) * 0.38;
-  out.x = (col - 2) * 18 + swell;
-  out.z = 72 - row * 23;
-  out.heading = 0.025 + Math.sin(ship.seed * 5.3) * 0.016;
-  out.sailFill = 0.62 + Math.sin(ship.seed * 23) * 0.11;
-  out.lantern = 0.22;
+  const r = classRank(ship);
+  const sway = Math.sin(t * 0.22 + ship.seed * 11) * 0.8;
+  if (ship.cls === "treasure") {
+    out.x = sway * 0.2;
+    out.z = 42;
+    out.heading = 0;
+    out.sailFill = 1.0;
+    out.lantern = 0.75;
+    out.vis = 1;
+    return;
+  }
+  if (ship.cls === "warship") {
+    // Sharp V-wedge vanguard slicing ahead of the flagship
+    if (r === 0) {
+      out.x = sway * 0.3;
+      out.z = 114;
+      out.heading = 0;
+    } else {
+      const k = r - 1;
+      const side = k % 2 === 0 ? -1 : 1;
+      const tier = Math.floor(k / 2);
+      out.x = side * (16 + tier * 15) + sway;
+      out.z = 98 - tier * 14;
+      out.heading = -side * 0.05;
+    }
+    out.sailFill = 0.92;
+    out.lantern = 0.55;
+    out.vis = 1;
+    return;
+  }
+  if (ship.cls === "horse") {
+    // Swept-back Flying Goose twin wings (左翼/右翼雁行)
+    const side = r % 2 === 0 ? -1 : 1;
+    const rank = Math.floor(r / 2);
+    out.x = side * (44 + rank * 22) + sway;
+    out.z = 34 - rank * 20;
+    out.heading = -side * 0.04;
+    out.sailFill = 0.95;
+    out.lantern = 0.65;
+    out.vis = 1;
+    return;
+  }
+  // Rear crescent supply arc (后卫弧形护辎阵)
+  const arcT = (r / 17) * 2 - 1;
+  const angle = arcT * 1.05;
+  const rad = 115 + (r % 2) * 28;
+  out.x = Math.sin(angle) * rad + sway;
+  out.z = 22 - Math.cos(angle) * rad;
+  out.heading = -arcT * 0.08;
+  out.sailFill = 0.86;
+  out.lantern = 0.6;
   out.vis = 1;
 };
 
+/** 交互阵法对比：0=单舟散列远航 -> 1=大明六十二艘五军飞雁巨阵展开 */
 const formationMorph: FleetLayout = (ship, t, arg, out) => {
   const k = smoothstep(0, 1, arg);
-  const [col, row] = grid(ship.index, 5);
-  const fleetX = (col - 2) * 20;
-  const fleetZ = 68 - row * 22;
-  const solo = ship.index === 0 ? 1 : 0;
-  out.x = lerp(0, fleetX, k) + Math.sin(t * 0.22 + ship.seed * 9) * 0.24 * k;
-  out.z = lerp(12, fleetZ, k);
-  out.heading = lerp(0.12, 0.018, k);
-  out.sailFill = lerp(0.48, 0.7, k);
-  out.lantern = lerp(0.18, 0.28, k);
-  out.vis = solo > 0 ? 1 : smoothstep(0.08, 0.58, k);
+  const target: ShipTargetPose = { x: 0, z: 0, heading: 0, sailFill: 1, lantern: 0.5, vis: 1 };
+  grandColumn(ship, t, arg, target);
+
+  // Sparse single-column western/ordinary convoy when slider = 0
+  const soloX = (ship.index % 3 - 1) * 18;
+  const soloZ = 30 - ship.index * 16;
+  const isHero = ship.index === 0;
+  out.x = lerp(isHero ? 0 : soloX, target.x, k);
+  out.z = lerp(isHero ? 36 : soloZ, target.z, k);
+  out.heading = lerp(0.08, target.heading, k);
+  out.sailFill = lerp(0.65, target.sailFill, k);
+  out.lantern = lerp(0.4, target.lantern, k);
+  out.vis = isHero ? 1 : smoothstep(0.04 + (ship.index % 8) * 0.04, 0.45 + (ship.index % 8) * 0.05, k);
 };
 
+/** 印度洋季风暴雨：疏朗抗风错落纵阵，破浪斜切涌浪 */
 const monsoonLine: FleetLayout = (ship, t, _arg, out) => {
-  const [col, row] = grid(ship.index, 4);
-  const roll = Math.sin(t * 0.84 + ship.seed * 15);
-  out.x = (col - 1.5) * 12.5 + row * 4.2 + roll * 0.55;
-  out.z = 54 - row * 16.5;
-  out.heading = -0.34 + Math.cos(ship.seed * 8) * 0.035;
-  out.sailFill = 0.34 + (row % 3) * 0.035;
-  out.lantern = 0.34 + (ship.index % 5) * 0.018;
+  const r = classRank(ship);
+  const heaveX = Math.sin(t * 0.72 + ship.seed * 13) * 1.4;
+  if (ship.cls === "treasure") {
+    out.x = heaveX * 0.4;
+    out.z = 36;
+    out.heading = -0.28;
+    out.sailFill = 0.52;
+    out.lantern = 0.95;
+    out.vis = 1;
+    return;
+  }
+  const col = (ship.index % 4) - 1.5;
+  const row = Math.floor(ship.index / 4);
+  out.x = col * 32 + row * 7.5 + heaveX;
+  out.z = 68 - row * 28 + (r % 2) * 6;
+  out.heading = -0.32 + Math.cos(ship.seed * 8) * 0.06;
+  out.sailFill = 0.46;
+  out.lantern = 0.85;
   out.vis = 1;
 };
 
+/** 满剌加 / 古里泊港：优雅偃月港湾锚阵，船首迎潮、宫灯连成水上金廊 */
 const portAnchor: FleetLayout = (ship, t, _arg, out) => {
-  const rank = Math.floor(ship.index / 31);
-  const local = ship.index % 31;
-  const angle = -1.06 + (local / 30) * 2.12;
-  const radius = 46 + rank * 17;
-  const breath = Math.sin(t * 0.16 + ship.seed * 6) * 0.35;
+  const breath = Math.sin(t * 0.16 + ship.seed * 6) * 0.45;
+  if (ship.cls === "treasure") {
+    out.x = 0;
+    out.z = 38;
+    out.heading = 0.15;
+    out.sailFill = 0.28;
+    out.lantern = 1.0;
+    out.vis = 1;
+    return;
+  }
+  const idx = ship.index - 1;
+  const ring = Math.floor(idx / 24);
+  const local = idx % 24;
+  const countInRing = ring === 0 ? 24 : ring === 1 ? 24 : 13;
+  const u = (local / Math.max(1, countInRing - 1)) * 2 - 1;
+  const angle = u * 1.18;
+  const radius = 64 + ring * 34;
   out.x = Math.sin(angle) * (radius + breath);
-  out.z = Math.cos(angle) * (radius + breath) - 6;
-  out.heading = Math.PI - angle;
-  out.sailFill = 0.18 + rank * 0.04;
-  out.lantern = 0.48 + (local % 6) * 0.04;
+  out.z = 60 - Math.cos(angle) * (radius + breath);
+  out.heading = angle * 0.75;
+  out.sailFill = 0.25;
+  out.lantern = 0.92;
   out.vis = 1;
 };
 
+/** 沧海孤舟：唯余九桅旗舰静航于星海之间 */
 const loneHorizon: FleetLayout = (ship, t, _arg, out) => {
   const lead = ship.index === 0;
-  out.x = lead ? Math.sin(t * 0.12) * 0.3 : 0;
-  out.z = lead ? 18 : -120;
-  out.heading = -0.04;
-  out.sailFill = lead ? 0.58 : 0;
-  out.lantern = lead ? 0.2 : 0;
+  out.x = lead ? Math.sin(t * 0.1) * 0.4 : 0;
+  out.z = lead ? 12 : -260;
+  out.heading = 0.08;
+  out.sailFill = lead ? 0.72 : 0;
+  out.lantern = lead ? 0.92 : 0;
   out.vis = lead ? 1 : 0;
 };
 

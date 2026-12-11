@@ -27,6 +27,7 @@ import {
 import type { ShipClass, ShipState, WorldSystem } from "../core/types";
 import { mulberry32, waveHeight } from "../core/math";
 import { buildMingShip, shipDimensions } from "./shipBuilder";
+import { createShipMaterials } from "./shipShader";
 import { createMapChart } from "./mapChart";
 import type { MapChart } from "./mapChart";
 import { createAstrolabeGroup, createHarborGroup } from "./props";
@@ -47,42 +48,7 @@ const scratchQuaternion = new Quaternion();
 const scratchPosition = new Vector3();
 const scratchScale = new Vector3();
 
-function createShipMaterials(): [MeshStandardMaterial, MeshStandardMaterial, MeshStandardMaterial] {
-  const hull = new MeshStandardMaterial({
-    color: 0xffffff,
-    vertexColors: true,
-    emissive: 0x240b06,
-    emissiveIntensity: 0.35,
-    roughness: 0.36,
-    metalness: 0.3,
-    side: DoubleSide,
-  });
-  hull.name = "ming-lacquer-gold-pbr";
-  const sail = new MeshStandardMaterial({
-    color: 0xffffff,
-    vertexColors: true,
-    emissive: 0x7c2c12,
-    emissiveIntensity: 0.52,
-    roughness: 0.68,
-    metalness: 0.02,
-    side: DoubleSide,
-  });
-  sail.name = "junk-hard-sail-bamboo-pbr";
-  const glow = new MeshStandardMaterial({
-    color: 0xffb75e,
-    emissive: 0xff741c,
-    emissiveIntensity: 3.1,
-    roughness: 0.3,
-    metalness: 0.08,
-    vertexColors: true,
-    side: DoubleSide,
-    transparent: false,
-    toneMapped: false,
-  });
-  glow.name = "palace-lanterns-emissive";
-  glow.userData.bloom = true;
-  return [hull, sail, glow];
-}
+
 
 function escortFormation(cls: EscortClass, index: number): { x: number; z: number; heading: number } {
   if (cls === "warship") {
@@ -184,7 +150,8 @@ export function createWorldSystem(scene: Scene, seaGroup: Group): WorldSystem {
     }
   }
 
-  const [hullMaterial, sailMaterial, glowMaterial] = createShipMaterials();
+  const shipMats = createShipMaterials();
+  const { hull: hullMaterial, sail: sailMaterial, glow: glowMaterial } = shipMats;
   const shipRoot = new Group();
   shipRoot.name = "ming-treasure-fleet";
   seaGroup.add(shipRoot);
@@ -265,6 +232,10 @@ export function createWorldSystem(scene: Scene, seaGroup: Group): WorldSystem {
   };
 
   const updateFleet = (time: number, swell: number, chop: number, chartMode: number): void => {
+    const show3dShips = chartMode < 0.35;
+    shipRoot.visible = show3dShips;
+    foam.visible = show3dShips;
+    if (!show3dShips) return;
     for (const ship of ships) {
       const dimensions = shipDimensions(ship.cls);
       const forwardX = Math.sin(ship.heading);
@@ -363,5 +334,6 @@ export function createWorldSystem(scene: Scene, seaGroup: Group): WorldSystem {
     updateMap,
     updateHarbor,
     updateAstrolabe,
+    updateLighting: (t, e) => shipMats.update(t, e),
   };
 }

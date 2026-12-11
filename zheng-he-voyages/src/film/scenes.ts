@@ -94,14 +94,14 @@ export const SCENES: SceneDef[] = [
       const k = easeInOutQuint(clamp(t / 24, 0, 1));
       setCam(
         out,
-        lerp(-62, -8, k),
-        lerp(104, 68, k),
-        lerp(126, 64, k),
-        lerp(-12, 0, k),
-        lerp(2, 0, k),
-        lerp(42, -6, k),
-        36,
-        lerp(-0.045, 0.018, k),
+        lerp(115, 22, k),
+        lerp(235, 295, k),
+        lerp(62, 118, k),
+        lerp(102, 16, k),
+        0,
+        lerp(-35, -4, k),
+        40,
+        0,
       );
     },
   },
@@ -146,17 +146,17 @@ export const SCENES: SceneDef[] = [
     ],
     cam: (t, out, ctx) => {
       const lead = ctx.world.flagship;
-      const push = clamp(t / 18, 0, 1);
+      const push = clamp(t / 20, 0, 1);
       setCam(
         out,
-        lerp(-46, -24, push) + Math.sin(t * 0.12) * 2.0,
-        lerp(12, 18, push),
-        lerp(84, 58, push),
-        lead.x * 0.34,
-        5,
-        lerp(34, 8, push),
-        lerp(38, 43, push),
-        Math.sin(t * 0.1) * 0.018,
+        lead.x - lerp(44, 34, push) + Math.sin(t * 0.1) * 2.0,
+        lerp(9.5, 13.5, push),
+        lead.z + lerp(44, 34, push),
+        lead.x + 12,
+        13.5,
+        lead.z - 22,
+        lerp(38, 42, push),
+        Math.sin(t * 0.09) * 0.012,
       );
     },
   },
@@ -211,17 +211,16 @@ export const SCENES: SceneDef[] = [
     ],
     cam: (t, out, ctx) => {
       const k = smoothstep(0, 1, ctx.state.sliderVal);
-      const sweep = Math.sin(t * 0.11) * 0.08;
       setCam(
         out,
-        lerp(-42, -18, k) + Math.sin(sweep) * 10,
-        lerp(13, 24, k),
-        lerp(68, 112, k),
-        lerp(2, -3, k),
-        lerp(4, 7, k),
-        lerp(14, 18, k),
-        lerp(42, 35, k),
-        lerp(0.025, -0.04, k),
+        lerp(-48, -28, k) + Math.sin(t * 0.1) * 8,
+        lerp(36, 138, k),
+        lerp(92, 186, k),
+        0,
+        4,
+        lerp(24, 6, k),
+        lerp(42, 44, k),
+        0,
       );
     },
   },
@@ -266,17 +265,17 @@ export const SCENES: SceneDef[] = [
     ],
     cam: (t, out, ctx) => {
       const lead = ctx.world.flagship;
-      const drift = Math.sin(t * 0.07) * 4;
+      const drift = Math.sin(t * 0.08) * 3.5;
       setCam(
         out,
-        lead.x - 30 + drift,
-        8.5 + Math.sin(t * 0.2) * 0.8,
-        lead.z - 46,
-        lead.x + 2,
-        9,
-        lead.z + 28,
-        48,
-        0.055,
+        lead.x - 34 + drift,
+        10.5 + Math.sin(t * 0.18) * 0.7,
+        lead.z + 38,
+        lead.x + 14,
+        12.5,
+        lead.z - 18,
+        42,
+        0.015,
       );
     },
   },
@@ -336,14 +335,14 @@ export const SCENES: SceneDef[] = [
       const lift = smoothstep(1, 12, fingers);
       setCam(
         out,
-        g.x - 13 + Math.sin(t * 0.09) * 1.4,
-        g.y + lerp(3.5, 10.5, lift),
-        g.z - 15,
-        g.x,
-        g.y + lerp(5.2, 12.8, lift),
-        g.z + 3,
-        40,
-        -0.012,
+        g.x - 1.8 + Math.sin(t * 0.12) * 0.45,
+        g.y - 1.2 - lift * 0.8,
+        g.z + 11.5,
+        g.x + 0.4,
+        g.y + 0.8 + lift * 2.8,
+        g.z - 35,
+        42,
+        0,
       );
     },
   },
@@ -671,14 +670,14 @@ export const SCENES: SceneDef[] = [
       const k = easeInOutQuint(clamp(t / 28, 0, 1));
       setCam(
         out,
-        lerp(72, 18, k),
-        lerp(118, 82, k),
-        lerp(122, 58, k),
-        lerp(25, 0, k),
+        lerp(18, -14, k),
+        lerp(330, 305, k),
+        lerp(135, 105, k),
+        lerp(8, -12, k),
         0,
-        lerp(8, -8, k),
-        34,
-        lerp(0.05, -0.015, k),
+        lerp(-4, 4, k),
+        42,
+        0,
       );
     },
     enter: (ctx) => {

@@ -267,8 +267,8 @@ function createAstrolabeLabel(): { sprite: Sprite; redraw: (altitude: number) =>
     toneMapped: false,
   });
   const sprite = new Sprite(material);
-  sprite.scale.set(5.4, 1.35, 1);
-  sprite.position.set(0, -4.1, 0.35);
+  sprite.scale.set(4.5, 1.12, 1);
+  sprite.position.set(0, 3.65, 0.35);
   const redraw = (altitude: number): void => {
     const context = canvas.getContext("2d");
     if (!context) return;
@@ -287,8 +287,8 @@ function createAstrolabeLabel(): { sprite: Sprite; redraw: (altitude: number) =>
 export function createAstrolabeGroup(scene: Scene): AstrolabeSystem {
   const group = new Group();
   group.name = "ming-astrolabe";
-  group.position.set(9.2, 4.8, 10.5);
-  group.rotation.set(-0.08, -0.36, 0.08);
+  group.position.set(0.8, 13.5, -16.5);
+  group.rotation.set(0.06, -0.18, 0.0);
   group.visible = false;
 
   const ebonyBoard = new MeshBuilder();

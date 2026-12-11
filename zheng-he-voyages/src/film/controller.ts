@@ -398,15 +398,16 @@ export function createFilmController(
     state.harborVis = lerp(state.harborVis, harborTarget, dt > 0 ? damp(2.4, dt) : 1);
     state.astrolabeVis = lerp(state.astrolabeVis, astroTarget, dt > 0 ? damp(2.6, dt) : 1);
     if (scene.id === "voyage-map") {
-      state.routeProgress = smoothstep(0, 18, state.t);
+      state.routeProgress = clamp(0.42 + smoothstep(0, 8, state.t) * 0.58, 0, 1);
     } else if (scene.id === "chart-intro") {
-      state.routeProgress = 0.02;
+      state.routeProgress = clamp(0.18 + smoothstep(0, 12, state.t) * 0.38, 0, 0.56);
     } else {
       state.routeProgress = clamp((state.sceneIndex + state.transK) / (SCENES.length - 1), 0, 1);
     }
 
     scene.update?.(state.t, dt, context);
     applyFleet(dt);
+    world.updateLighting?.(filmTime, env);
     world.updateFleet(filmTime, env.swell, env.chop, env.chartMode);
     world.updateMap(filmTime, env.chartMode, state.routeProgress);
     world.updateHarbor(filmTime, state.harborVis);
