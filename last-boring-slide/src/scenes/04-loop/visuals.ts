@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 three；依赖 engine/math 的插值、缓动与随机函数；依赖 engine/fonts 的字体族。
- * [OUTPUT]: 提供螺旋画布着色器、海报数据与六边形几何构建器。
+ * [OUTPUT]: 提供螺旋画布着色器、海报数据契约与六边形几何构建器。
  * [POS]: 04-loop 的海报视觉层，向上支撑场景装配与动画。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
@@ -8,6 +8,22 @@
 import * as THREE from "three";
 import { Ct, Fn, K, bt } from "../../engine/math";
 import { Ln } from "../../engine/fonts";
+
+type PosterColor = "RED" | "BLU" | "YEL" | "MNT" | "PNK" | "ULT" | "BLK" | "PAP" | "ORG" | "GRN";
+
+export interface LoopPoster {
+  child: [number, number, number, number];
+  mean: [number, number, number];
+  bleed?: number;
+  glsl: string;
+  tag?: {
+    c: [number, number];
+    bg: PosterColor;
+    fg: PosterColor;
+  };
+  penrose?: boolean;
+}
+
 export var m0 = `precision highp float; precision highp int; in vec2 vP; out vec4 o; uniform float uT,uPx,uK,uV; uniform vec4 uChild; uniform vec3 uMean;
 const float PI=3.14159265,TAU=6.28318531;
 const vec3 RED=vec3(.937,.255,.161),BLU=vec3(.09,.58,.87),YEL=vec3(1.,.765,.07),MNT=vec3(.58,.86,.74),PNK=vec3(.975,.725,.655),ULT=vec3(.16,.175,.64),BLK=vec3(.085,.078,.07),PAP=vec3(.957,.937,.885),ORG=vec3(1.,.49,.13),GRN=vec3(.05,.47,.36);
@@ -33,7 +49,7 @@ vec3 tooth(vec3 c,vec2 p){float l=log2(uPx*1.7),i=floor(l),f=l-i,s=exp2(-i);floa
 `,
   jy =
     "void main(){vec3 c=poster(vP);c=tooth(c,vP);c=mix(c,uMean,smoothstep(.5,1.7,uPx));o=vec4(clamp(c,0.,1.),1.);}";
-export var Pa = [
+export var Pa: LoopPoster[] = [
     {
       child: [9.4, -3.62, 0.27, 0],
       mean: [0.86, 0.55, 0.1],

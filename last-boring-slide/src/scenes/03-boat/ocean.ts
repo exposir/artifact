@@ -139,7 +139,7 @@ export var l0 = class {
         for (let s = 0; s < 3; s++) this.p[n * 3 + s] = this.q[n * 3 + s] = K(t[s], e[s], o);
       }
     }
-    step(t, e, n, o, s) {
+    step(t, e, n, o, s?) {
       if (t <= 0) return;
       let { p: a, q: r, n: l, pitch: c } = this,
         u = l + 1,

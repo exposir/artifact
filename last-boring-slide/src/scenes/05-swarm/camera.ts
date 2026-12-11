@@ -11,13 +11,16 @@ import { Fe } from "../../engine/gfx";
 import { Ln } from "../../engine/fonts";
 import { HA, BA, OA, i5, g0, o5, oh, Ev, VA, sh, Ei, s5, a5, vc, Rr, r5 } from "./world";
 import { xc, y0, GA, l5, b0, c5, gc, u5, f5, h5, d5, _v, w0, M0, S0, yc, p5 } from "./render";
+
+type CameraKey = [number, THREE.Vector3, THREE.Vector3, number, number];
+
 export var Ts = (i, t, e) => new THREE.Vector3(i, t, e),
   _i = (i, t, e) => {
     let [n, o] = Ev(i, e);
     return Ts(n, t, o);
   },
   is = { x: 0, y: 0.66, z: 0 },
-  Ao = [
+  Ao: CameraKey[] = [
     [0, Ts(26, 92, 262), Ts(0, 0, -78), 37, 0],
     [0.9, _i(13, 48, 168), _i(0, 4, -30), 42, 0.03],
     [1.75, _i(4.6, 9.5, 74), _i(0.5, 5, -40), 50, -0.05],
@@ -29,7 +32,7 @@ export var Ts = (i, t, e) => new THREE.Vector3(i, t, e),
     [6.4, _i(31, 27, -54), _i(-20, 11.5, -150), 43, 0],
     [7, _i(33, 28.5, -51), _i(-21, 11.5, -150), 43, 0],
   ],
-  E0 = (i, t) => {
+  E0 = (i: number, t: 1 | 2 | 3 | 4): number | THREE.Vector3 => {
     let e = Ao[Math.max(0, i - 1)],
       n = Ao[Math.min(Ao.length - 1, i + 1)],
       o = n[0] - e[0] || 1;
@@ -38,13 +41,19 @@ export var Ts = (i, t, e) => new THREE.Vector3(i, t, e),
         ? 0
         : Ts(0, 0, 0)
       : typeof e[t] == "number"
-        ? (n[t] - e[t]) / o
-        : n[t]
+        ? (n[t] as number) - (e[t] as number)
+        : (n[t] as THREE.Vector3)
             .clone()
-            .sub(e[t])
+            .sub(e[t] as THREE.Vector3)
             .multiplyScalar(1 / o);
   },
-  m5 = Ao.map((i, t) => [0, E0(t, 1), E0(t, 2), E0(t, 3), E0(t, 4)]);
+  m5: CameraKey[] = Ao.map((i, t): CameraKey => [
+    0,
+    E0(t, 1) as THREE.Vector3,
+    E0(t, 2) as THREE.Vector3,
+    E0(t, 3) as number,
+    E0(t, 4) as number,
+  ]);
 export function qA(i, t) {
   i = Ct(i, 0, 7);
   let e = 0;
@@ -66,11 +75,12 @@ export function qA(i, t) {
     [2, t.t],
   ])
     v.set(0, 0, 0)
-      .addScaledVector(n[x], c)
-      .addScaledVector(d[x], u)
-      .addScaledVector(o[x], f)
-      .addScaledVector(p[x], h);
-  ((t.fov = n[3] * c + d[3] * u + o[3] * f + p[3] * h), (t.roll = n[4] * c + d[4] * u + o[4] * f + p[4] * h));
+      .addScaledVector(n[x] as THREE.Vector3, c)
+      .addScaledVector(d[x] as THREE.Vector3, u)
+      .addScaledVector(o[x] as THREE.Vector3, f)
+      .addScaledVector(p[x] as THREE.Vector3, h);
+  ((t.fov = (n[3] as number) * c + (d[3] as number) * u + (o[3] as number) * f + (p[3] as number) * h),
+    (t.roll = (n[4] as number) * c + (d[4] as number) * u + (o[4] as number) * f + (p[4] as number) * h));
 }
 export var Tv = (i, t, e, n, o) =>
     o.set(i.x + Math.sin(e) * Math.cos(t) * n, i.y + Math.sin(t) * n, i.z + Math.cos(e) * Math.cos(t) * n),

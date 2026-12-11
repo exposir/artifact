@@ -18,7 +18,7 @@ export function G5() {
     t = [],
     e = new THREE.Color(),
     n = ["#f2eee5", "#e9e3d7", "#dfd8ca", "#d3cabb", "#efe9de", "#e4dccd", "#cfc5b6", "#e9d9c4"],
-    o = (p, x, v, m, g, b, y) => t.push([p, x, v, m, g, b, y || n[(i() * n.length) | 0], i()]),
+    o = (p, x, v, m, g, b, y?) => t.push([p, x, v, m, g, b, y || n[(i() * n.length) | 0], i()]),
     s = (p, x, v) =>
       p > 1800 + v ? !0 : p < 0 ? Math.abs(x) > 14 + v || p < -30 : Math.abs(x) > 0.4 * p + 7 + v,
     a = (p, x) =>
