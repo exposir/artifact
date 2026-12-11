@@ -1,7 +1,14 @@
-import { Ct, K, Te, bt } from "../engine/math.js";
-import { Qn, Wf } from "../shared/officeKit.js";
+/**
+ * [INPUT]: 依赖 engine/math、shared/officeKit 与 engine/types 的场景契约。
+ * [OUTPUT]: 提供 qb 与语义别名 sceneQuestions。
+ * [POS]: scenes 根目录的问答场景；完成标题、输入与最后一度倾斜。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
+import { Ct, K, Te, bt } from "../engine/math";
+import { Qn, Wf } from "../shared/officeKit";
+import type { SceneDef } from "../engine/types";
 
-var qb = {
+export const qb: SceneDef = {
   id: "questions",
   title: "Any questions?",
   enterWith: "portal-out",
@@ -65,7 +72,8 @@ var qb = {
         (T && !y[E] && R.dt > 0 && R.dir > 0 && _(), (y[E] = T));
       },
       M = 0,
-      w = 1;
+      w = 1,
+      tl: number | undefined;
     return {
       enter() {
         ((y = {}), (b = ""));
@@ -124,10 +132,10 @@ var qb = {
             -M,
           );
         }
-        this.tl = Y;
+        tl = Y;
       },
       render(E, T) {
-        if (this.tl <= 0) {
+        if (tl <= 0) {
           (s.render(E), a.render(E));
           return;
         }
@@ -141,5 +149,4 @@ var qb = {
     };
   },
 };
-
-export { qb };
+export { qb as sceneQuestions };

@@ -1,6 +1,13 @@
+/**
+ * [INPUT]: 依赖 three、engine/math、engine/gfx 的 Fe/Sn 与 engine/types 的场景契约。
+ * [OUTPUT]: 提供 Gb 与语义别名 scenePile。
+ * [POS]: scenes 根目录的堆叠场景；以单一曲线展示所有章节的尺度关系。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
 import * as THREE from "three";
-import { Ct, K, Te, bt, kt, ze } from "../engine/math.js";
-import { Fe, Sn } from "../engine/gfx.js";
+import { Ct, K, Te, bt, kt, ze } from "../engine/math";
+import { Fe, Sn } from "../engine/gfx";
+import type { SceneDef } from "../engine/types";
 
 var Eh = [
     "office",
@@ -72,7 +79,7 @@ var QR = (i) => {
     "November",
     "December",
   ],
-  Gb = {
+  Gb: SceneDef = {
     id: "pile",
     title: "You are here",
     enterWith: "portal-in",
@@ -211,7 +218,8 @@ the flat part.`,
         G = new i.SelectBox({ handle: 9 });
       o.add(C, A, N, G);
       let B = new THREE.TextureLoader(),
-        ot = !1;
+        ot = !1,
+        pk: number | undefined;
       function ut() {
         for (let U of p) {
           let j = i.snapshots[U.id];
@@ -371,8 +379,8 @@ the flat part.`,
           ((l.u.uTime.value = U.t),
             l.u.uC.value.copy(a.position),
             l.u.uInv.value.copy(a.projectionMatrix).multiply(k.copy(a.matrixWorld).invert()).invert());
-          let O = Math.abs(W - (this.pk ?? W)) / Math.max(0.001, U.dt);
-          ((this.pk = W), i.audio.param("speed", Ct(O * 2.4)));
+          let O = Math.abs(W - (pk ?? W)) / Math.max(0.001, U.dt);
+          ((pk = W), i.audio.param("speed", Ct(O * 2.4)));
         },
         render(U, j) {
           (l.render(n, !0),
@@ -391,4 +399,4 @@ the flat part.`,
     },
   };
 
-export { Gb };
+export { Gb, Gb as scenePile };
