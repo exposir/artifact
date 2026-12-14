@@ -49,7 +49,7 @@ function initLabels() {
 
   // Act 7: 12-Finger Qianxingban Star-Board Code Readout
   L = mkLabel("", "code", (p: any, l: any) => {
-    if (!(cur() === S5 && ST.k >= .95 && ((sig.hot > .02 && sig.cur < 12) || S5.ph === "fly" || S5.ph === "done") && S5.n > 0)) return false;
+    if (!(cur() === S5 && ST.k >= .95 && S5.n > 0 && S5.ph !== "wait")) return false;
     if (l.html !== S5.code) { l.html = S5.code; l.el.innerHTML = S5.code; }
     p.copy(sig.pos).applyMatrix4(vicG.matrix); p.y += .35;
   }); L.ax = -50; L.ay = -100;

@@ -56,7 +56,7 @@ const CASES = [
   { name: "05-act4-fuchuan", act: 4, frames: 260 },
   { name: "06-act5-hold", act: 5, frames: 280 },
   { name: "07-act6-palembang", act: 6, frames: 280, beat: 1 },
-  { name: "08-act7-qianxing", act: 7, frames: 240, slider: { id: "hoist", value: "7" } },
+  { name: "08-act7-qianxing", act: 7, frames: 240, slider: { id: "hoist", value: "10" } },
   { name: "09-act8-malacca", act: 8, frames: 280 },
   { name: "10-act9-calicut", act: 9, frames: 280 },
   { name: "11-act10-africa", act: 10, frames: 260 },
@@ -188,8 +188,15 @@ async function runEdition(url, prefix, capturePng) {
         shiftPx = Math.abs(topAfter - topBefore);
       }
 
+      let hoistLit = [], hoistDim = [];
+      if (spec.act === 7) {
+        hoistLit = [...document.querySelectorAll("#line [data-at].on")].map((e) => Number(e.dataset.at));
+        hoistDim = [...document.querySelectorAll("#line [data-at]:not(.on)")].map((e) => Number(e.dataset.at));
+      }
       return {
         name: spec.name,
+        hoistLit,
+        hoistDim,
         clock: (document.getElementById("hh")?.textContent || "") + ":" + (document.getElementById("mm")?.textContent || ""),
         yearMode: document.getElementById("clock")?.classList.contains("year") || false,
         liveMode: document.getElementById("clock")?.classList.contains("live") || false,
@@ -258,6 +265,14 @@ try {
   const shifted = [...zh.acts, ...en.acts].filter((a) => (a.shiftPx || 0) > 0.01);
   console.log(`Caption layout shift max: ${Math.max(0, ...[...zh.acts, ...en.acts].map((a) => a.shiftPx || 0)).toFixed(3)}px`);
   if (shifted.length) { console.error('Layout shift detected:', shifted); process.exit(1); }
+  for (const ed of [zh, en]) {
+    const q = ed.acts.find((a) => a.name === "08-act7-qianxing");
+    if (!q || JSON.stringify(q.hoistLit) !== "[0,1,4,7,9]" || JSON.stringify(q.hoistDim) !== "[11,12]" || q.visibleLabels.length !== 1) {
+      console.error("Hoist text/finger desync:", q);
+      process.exit(1);
+    }
+  }
+  console.log("Qianxing hoist=10 sync verified: lit=[0,1,4,7,9], dim=[11,12]");
   if (zh.errs.length || en.errs.length || zhMissing.length || enCjkLeak.length) process.exit(1);
   console.log("\nALL 16 VISUAL CHECKPOINTS + BILINGUAL ZH/EN AUDITS PASSED WITH 0 ERRORS.");
 } finally {

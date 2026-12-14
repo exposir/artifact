@@ -1,22 +1,17 @@
 /**
  * [INPUT]: 无外部依赖；依据《明实录》《瀛涯胜览》《天妃灵应之记》碑与《武备志·郑和航海图·过洋牵星图》校勘中英双语文案。
- * [OUTPUT]: 提供 ZH_MAP 精确双语词典、ZH_HOIST_WORDS 过洋牵星词组、ZH_STAR_PORTS 十二指实测针路表与 zhEpilogue 终幕文案。
+ * [OUTPUT]: 提供 ZH_MAP 精确双语词典、ZH_HOIST_CLAUSES 过洋牵星指高阈值分句、ZH_STAR_PORTS 十二指实测针路表与 zhEpilogue 终幕文案。
  * [POS]: i18n/ 中文语言资源与史实校勘真源，被 i18n/index.ts 消费。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
-export const ZH_HOIST_WORDS: string[] = [
-  "牵",
-  "木",
-  "为",
-  "尺，",
-  "仰",
-  "测",
-  "北",
-  "辰：",
-  "一指龙涎，",
-  "四指小葛兰，",
-  "七指丁得把昔，",
-  "十一指沙姑马。",
+export const ZH_HOIST_CLAUSES: ReadonlyArray<readonly [number, string]> = [
+  [0, "牵木为尺，仰测北辰："],
+  [1, "一指龙涎，"],
+  [4, "四指小葛兰，"],
+  [7, "七指丁得把昔，"],
+  [9, "九指葛儿得风，"],
+  [11, "十一指沙姑马，"],
+  [12, "十二指北望忽鲁谟斯。"],
 ];
 
 // 严格按《武备志·过洋牵星图》（1 指 ≈ 1°36′）实测高度序列校订（忽鲁谟斯原图载十四指，超出十二块主方板）

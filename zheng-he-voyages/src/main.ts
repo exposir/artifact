@@ -16,6 +16,8 @@ import { cueState, elCue, setBeat, tickClock, ticks } from "./film/hud";
 import { IX, S5, S6, S9, S_MAP } from "./film/scenes";
 import { beginScene, go, initLabels, next, prevScene } from "./film/controller";
 
+const CINEMA = new URLSearchParams(location.search).has("cinema");
+if (CINEMA) document.documentElement.classList.add("cinema");
 let lastT = 0, ft = 0, fn = 0, good = 0, cool = 0, maxScale = Q.scale;
 const _qo = new T.Quaternion(), _eo = new T.Euler();
 
@@ -112,7 +114,7 @@ function frame(now: number) {
 
   // Adaptive resolution governor
   ft += raw; fn++; cool -= raw;
-  if (fn >= 40) {
+  if (!CINEMA && fn >= 40) {
     const avg = (ft / fn) * 1000; ft = 0; fn = 0;
     if (avg > 23 && Post.scale > .5 && cool <= 0) { maxScale = Math.max(.5, Post.scale * .86); Post.scale = maxScale; good = 0; cool = 2; }
     else if (avg < 17.6 && Post.scale < Q.scale) { if (++good >= 8 && cool <= -14) { Post.scale = Math.min(Q.scale, Post.scale * 1.12); good = 0; cool = 2; } }
@@ -211,11 +213,15 @@ async function boot() {
 
   // Expose lightweight debug & URL jump hook (?act=N)
   (window as any).__voyage = {
+    launch: () => launch(0),
+    cueAct: (i: number) => { if (!ST.live) launch(i); else go(i); },
     go: (i: number) => { if (!ST.live) launch(i); else { go(i); ST.k = 1; if (ST.veil && !ST.swapped) { ST.swapped = true; beginScene(cur(), true); } } },
-    setBeat: (b: number) => setBeat(b, 0),
+    setBeat: (b: number, delay = 0) => setBeat(b, delay),
+    lockAuto: () => { ST.idle = 0; ST.autoAt = 1e9; },
+    addOrbit: (d: number) => { view.orbit += d; },
     next,
     prev: prevScene,
-    info: () => ({ act: ST.i, total: SCENES.length, beat: ST.beat, loc: cur()?.loc, time: ST.t })
+    info: () => ({ act: ST.i, total: SCENES.length, beat: ST.beat, swapped: ST.swapped, veil: ST.veil, k: ST.k, loc: cur()?.loc, time: ST.t })
   };
 
   const actParam = new URLSearchParams(location.search).get("act");

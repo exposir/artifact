@@ -9,7 +9,7 @@ import { FX, P, Post, R1 } from "../core/environment";
 import { A0, CHEN, NB, PIR_BURN, _q, shipPt, ships } from "../world/fleet";
 import { FD, GY, MAP, OY, QD, STAR_CODES, ZHENG, fans, glyphs, orl, placeFans, sig, steleMesh, zhengG } from "../world/sets";
 import { AU } from "../audio/navalAudio";
-import { EN_STAR_PORTS, ZH_HOIST_WORDS, ZH_STAR_PORTS, isZh, tx, txEpilogue } from "../i18n";
+import { EN_STAR_PORTS, ZH_HOIST_CLAUSES, ZH_STAR_PORTS, isZh, tx, txEpilogue } from "../i18n";
 import { ENV, FV, LAY, SCENES, ST, W1, W2, _t1, addShake, after, aspect, chartCam, cloneEnv, env, lay, lerpEnv, look, lookShip, mapCam, planState, red, snapFrom, vic, view } from "./choreography";
 import { elClock, elSmall, setBeat, setClockLive, setHint, setLoc } from "./hud";
 
@@ -238,59 +238,99 @@ const S5: Record<string, any> = {
   intro: "Crossing the open Indian Ocean west of Sumatra—what pilots called ‘Guoyang’—sailors steered by a 24-azimuth water compass and twelve graduated ebony squares: the Qianxingban. Held at arm’s length between sea horizon and Polaris, each ‘finger’ equalled roughly 1°36′ of stellar altitude, fixing latitude across open water.",
   outro: "The four surviving Star-Sighting Charts in the Wubei Zhi record exact altitudes: one finger off Pulau Weh, seven fingers departing India’s Deogarh, eleven fingers (17°36′) at Oman’s Ras ash-Shajar, and fourteen fingers entering Hormuz—pairing Polaris in the north with the Southern Cross (‘Lantern Star’) near the equator.",
   mix: { wind: .08, sea: .14, drone: .06, hold: .06, high: .022, creak: .4 },
-  words: ["Ebony", "against", "the", "North", "Star:", "one", "finger", "Pulau Weh,", "seven", "Deogarh,", "eleven", "Oman."],
+  keys: [1, 4, 7, 9, 11, 12],
+  clauses: [
+    [0, "Ebony against Polaris: "],
+    [1, "one finger Pulau Weh, "],
+    [4, "four Quilon, "],
+    [7, "seven Deogarh, "],
+    [9, "nine Guardafui, "],
+    [11, "eleven Oman, "],
+    [12, "twelve toward Hormuz."]
+  ],
+  syncLine(n: number, done = false) {
+    let activeAt = 0;
+    const nodes = document.querySelectorAll<HTMLElement>("#line [data-at]");
+    nodes.forEach((e) => {
+      const at = +(e.dataset.at || 0);
+      if (at > 0 && at <= n && at > activeAt) activeAt = at;
+    });
+    nodes.forEach((e) => {
+      const at = +(e.dataset.at || 0);
+      e.classList.toggle("on", at <= n);
+      e.classList.toggle("cur", !done && n > 0 && at === activeAt);
+    });
+  },
   enter() {
     sig.cur = 0; sig.p = 0; sig.hot = 0;
-    this.ph = "wait"; this.w = 3.8; this.n = 0; this.code = ""; this.fin = false; this.fast = false; this.drag = false;
+    this.ph = "wait"; this.w = 1.55; this.n = 0; this.code = ""; this.fin = false; this.fast = false; this.drag = false;
     const L = $("#line"), Sm = $("#small");
     L.classList.remove("out"); Sm.classList.remove("on"); Sm.classList.add("out"); $("#hoist").value = 0;
     Sm.style.minHeight = "";
     Sm.textContent = tx(this.outro); const hOut = Sm.offsetHeight;
     Sm.textContent = tx(this.intro); const hIn = Sm.offsetHeight;
     Sm.style.minHeight = Math.max(hIn, hOut) + "px";
-    if (isZh()) {
-      L.innerHTML = ZH_HOIST_WORDS.map((w, i) => `<span class="w ghost" data-h="${i}">${w}</span>`).join("");
-    } else {
-      L.innerHTML = this.words.map((w: string, i: number) => `<span class="w ghost" data-h="${i}">${w}${i < 11 ? " " : ""}</span>`).join("");
-    }
+    const cls: ReadonlyArray<readonly [number, string]> = isZh() ? ZH_HOIST_CLAUSES : this.clauses;
+    L.innerHTML = cls.map(([at, w]) => `<span class="w ghost${at === 0 ? " on" : ""}" data-at="${at}">${w}</span>`).join("");
     L.style.opacity = 0;
-    after(1.4, () => { L.style.transition = "opacity 1.5s"; L.style.opacity = 1; Sm.classList.remove("out"); requestAnimationFrame(() => Sm.classList.add("on")); });
+    after(1.05, () => { L.style.transition = "opacity 1.25s"; L.style.opacity = 1; Sm.classList.remove("out"); requestAnimationFrame(() => Sm.classList.add("on")); });
   },
   leave() { $("#line").style.opacity = ""; $("#line").style.transition = ""; $("#small").style.minHeight = ""; },
   setCount(n: number, user: boolean) {
     n = clamp(n | 0, 0, 12); if (n === this.n) return;
     const was = this.n; this.n = n; this.fast = !!user;
-    document.querySelectorAll("#line [data-h]").forEach((e) => e.classList.toggle("on", +(e as HTMLElement).dataset.h < n));
+    this.syncLine(n, false);
     if (this.fin && n < 12) { this.fin = false; const Sm = $("#small"); Sm.textContent = tx(this.intro); Sm.classList.remove("out"); Sm.classList.add("on"); }
     if (n === 0) { sig.cur = 0; sig.p = .25; sig.hot = 0; this.code = ""; this.ph = "up"; return; }
     const h = n - 1;
-    if (sig.cur !== h) { sig.cur = h; sig.p = .45; }
+    sig.cur = h;
+    sig.p = user ? 1 : Math.max(sig.p, .82);
     sig.hot = 1;
     this.code = `<b>${STAR_CODES[h]}</b>${isZh() ? ZH_STAR_PORTS[h] : EN_STAR_PORTS[h]}`;
-    this.ph = "read"; this.w = user ? .45 : .65;
+    const isKey = (this.keys as number[]).includes(n);
+    this.ph = "read";
+    this.w = user ? 3.5 : (isKey ? 1.18 : .46);
     if (n > was) AU.blip(h);
   },
   advance() { if (this.n < 12) { this.setCount(this.n + 1, true); return true; } return false; },
   update(t: number, dt: number) {
-    sig.hot = Math.max(0, sig.hot - dt * .85);
+    sig.hot = Math.max(0, sig.hot - dt * .95);
     shipPt(vic, 34, FD + 2.2, 0, W1);
     setLamp(W1.x, W1.y, W1.z, .32, .20, .09, 5.5);
-    if (this.ph === "wait") { this.w -= dt; if (this.w <= 0) this.ph = "up"; }
-    else if (this.ph === "up") { sig.p = Math.min(1, sig.p + dt / (this.fast ? .22 : .65)); if (sig.p >= 1) { this.ph = "fly"; this.w = 0; this.fast = false; } }
-    else if (this.ph === "fly") { this.w += dt; if (sig.cur < 12 && this.n < 12 && ST.idle > 1 && this.w > (this.n ? .75 : 4.2)) this.setCount(this.n + 1, false); }
-    else if (this.ph === "read") { sig.p = Math.min(1, sig.p + dt / .2); this.w -= dt; if (this.w <= 0 && !this.drag) this.ph = "down"; }
-    else if (this.ph === "down") {
-      sig.p -= dt / (this.fast ? .2 : .4);
-      if (sig.p <= 0) {
-        if (sig.cur >= 11) {
+    if (this.ph === "wait") {
+      this.w -= dt;
+      if (this.w <= 0) this.ph = "up";
+    } else if (this.ph === "up") {
+      const nextKey = (this.keys as number[]).includes(this.n + 1);
+      sig.p = Math.min(1, sig.p + dt / (this.fast ? .16 : (nextKey ? .38 : .22)));
+      if (sig.p >= 1) {
+        this.fast = false;
+        if (this.n < 12) this.setCount(this.n + 1, false);
+        else this.ph = "done";
+      }
+    } else if (this.ph === "read") {
+      sig.p = Math.min(1, sig.p + dt / .16);
+      this.w -= dt;
+      if (this.w <= 0 && !this.drag) {
+        if (this.n >= 12) {
           sig.p = 1; this.ph = "done"; this.fin = true;
+          this.syncLine(12, true);
           const Sm = $("#small"); Sm.classList.remove("on");
-          after(.7, () => { if (this.fin) { Sm.textContent = tx(this.outro); Sm.classList.remove("out"); requestAnimationFrame(() => Sm.classList.add("on")); } });
-          ST.autoAt = ST.t + 13;
+          after(.55, () => { if (this.fin) { Sm.textContent = tx(this.outro); Sm.classList.remove("out"); requestAnimationFrame(() => Sm.classList.add("on")); } });
+          ST.autoAt = ST.t + 11;
           this.code = tx("<b>19°12′</b>12 fingers · North Arabian Sea (14 at Hormuz)");
         } else {
-          sig.p = 0; sig.cur++; this.ph = "up";
+          this.ph = "swap";
         }
+      }
+    } else if (this.ph === "swap") {
+      const nextKey = (this.keys as number[]).includes(this.n + 1);
+      const floorP = nextKey ? .22 : .64;
+      sig.p -= dt / (this.fast ? .12 : (nextKey ? .26 : .14));
+      if (sig.p <= floorP) {
+        sig.p = floorP;
+        sig.cur = Math.min(11, this.n);
+        this.ph = "up";
       }
     }
     const el = $("#hoist"); if (!this.drag && +el.value !== this.n) el.value = this.n;
