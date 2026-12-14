@@ -27,6 +27,8 @@ const WORKERS = Number(getArg("--workers", "6"));
 const BGM_PATH = getArg("--bgm", "/Users/expo/Downloads/video.mp4");
 const OUT_PATH = getArg("--out", IS_EN ? "/Users/expo/Downloads/zheng-he-voyages-en-4k.mp4" : "/Users/expo/Downloads/zheng-he-voyages-4k.mp4");
 const TEST_FRAMES = Number(getArg("--test-frames", "0"));
+const CUES_FILE = getArg("--cues", "");
+const AUDIO_READY = getArg("--audio", "");
 
 const DIST_DIR = path.resolve(process.cwd(), "dist");
 const TMP_DIR = "/tmp/zhenghe-4k-render";
@@ -34,18 +36,23 @@ const FFMPEG_BIN = fs.existsSync("/opt/homebrew/bin/ffmpeg") ? "/opt/homebrew/bi
 const FFPROBE_BIN = fs.existsSync("/opt/homebrew/bin/ffprobe") ? "/opt/homebrew/bin/ffprobe" : "ffprobe";
 fs.mkdirSync(TMP_DIR, { recursive: true });
 
-// Probe exact soundtrack duration
-let durationSec = 177.6;
-if (fs.existsSync(BGM_PATH)) {
+// Load custom voice-driven cue sheet if provided, else probe BGM duration
+let customSpec = null;
+if (CUES_FILE && fs.existsSync(CUES_FILE)) {
+  customSpec = JSON.parse(fs.readFileSync(CUES_FILE, "utf8"));
+}
+let durationSec = customSpec ? customSpec.totalDuration : 177.6;
+const audioSrc = AUDIO_READY || BGM_PATH;
+if (!customSpec && fs.existsSync(audioSrc)) {
   const probeOut = execFileSync(FFPROBE_BIN, [
     "-v", "error", "-show_entries", "format=duration",
-    "-of", "default=noprint_wrappers=1:nokey=1", BGM_PATH
+    "-of", "default=noprint_wrappers=1:nokey=1", audioSrc
   ], { encoding: "utf8" }).trim();
   const parsed = parseFloat(probeOut);
   if (Number.isFinite(parsed) && parsed > 10) durationSec = parsed;
 }
 const TOTAL_FRAMES = TEST_FRAMES > 0 ? TEST_FRAMES : Math.round(durationSec * FPS);
-const scaleT = durationSec / 177.6;
+const scaleT = customSpec ? 1.0 : (durationSec / 177.6);
 
 // Master 14-Act Cue Sheet calibrated to 177.60s ("Across the Parting Sea")
 const BASE_CUES = [
@@ -78,7 +85,8 @@ const BASE_CUES = [
   { t: 158.4, type: "beat", b: 1 },                  // Act 12 Beat 1 (Chronicles & Wubei Zhi)
   { t: 164.2, type: "act", a: 13, veilBeat0: true }, // Act 13 (S13 Starlit Epilogue) Beat 0
   { t: 171.2, type: "beat", b: 1 }                   // Act 13 Beat 1 (621-year reflection)
-].map((c) => ({ ...c, frame: Math.round(c.t * scaleT * FPS) }));
+];
+const ACTIVE_CUES = (customSpec ? customSpec.cues : BASE_CUES).map((c) => ({ ...c, frame: Math.round(c.t * scaleT * FPS) }));
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -218,7 +226,13 @@ function buildPrelude(fps, cues, totalFrames) {
           V.cueAct(c.a);
           pendingVeilAct = c.veilBeat0 ? c.a : -1;
         } else if (c.type === "beat") {
-          V.setBeat(c.b, 120);
+          V.setBeat(c.b, 100);
+        } else if (c.type === "hoistLock") {
+          V.setHoistLock(true);
+        } else if (c.type === "hoist") {
+          V.setHoist(c.n);
+        } else if (c.type === "hoistOutro") {
+          V.finishHoist();
         }
       }
       window.__tickRaw();
@@ -342,7 +356,7 @@ function renderSegment(workerId, startFrame, endFrame, port, prelude) {
 const tStart = Date.now();
 console.log(`Rendering 4K (3840x2160 @ ${FPS}fps) | frames=${TOTAL_FRAMES} (${(TOTAL_FRAMES / FPS).toFixed(2)}s) | workers=${WORKERS} | lang=${IS_EN ? "en" : "zh"}`);
 const srv = await startDistServer();
-const prelude = buildPrelude(FPS, BASE_CUES, TOTAL_FRAMES);
+const prelude = buildPrelude(FPS, ACTIVE_CUES, TOTAL_FRAMES);
 
 try {
   const actualWorkers = Math.min(WORKERS, TOTAL_FRAMES);
@@ -360,8 +374,8 @@ try {
   fs.writeFileSync(concatTxt, results.map((r) => `file '${r.segMp4}'`).join("\n") + "\n");
 
   const muxArgs = ["-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", concatTxt];
-  if (fs.existsSync(BGM_PATH)) {
-    muxArgs.push("-i", BGM_PATH, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest");
+  if (fs.existsSync(audioSrc)) {
+    muxArgs.push("-i", audioSrc, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest");
   } else {
     muxArgs.push("-c:v", "copy");
   }

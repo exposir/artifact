@@ -219,6 +219,14 @@ async function boot() {
     setBeat: (b: number, delay = 0) => setBeat(b, delay),
     lockAuto: () => { ST.idle = 0; ST.autoAt = 1e9; },
     addOrbit: (d: number) => { view.orbit += d; },
+    setHoistLock: (v: boolean) => { S5.drag = v; },
+    setHoist: (n: number) => { S5.setCount(n, true); },
+    finishHoist: () => {
+      S5.fin = true; S5.ph = "done"; S5.syncLine(12, true);
+      const Sm = $("#small"); Sm.classList.remove("on");
+      setTimeout(() => { Sm.textContent = tx(S5.outro); Sm.classList.remove("out"); requestAnimationFrame(() => Sm.classList.add("on")); }, 200);
+      S5.code = tx("<b>19°12′</b>12 fingers · North Arabian Sea (14 at Hormuz)");
+    },
     next,
     prev: prevScene,
     info: () => ({ act: ST.i, total: SCENES.length, beat: ST.beat, swapped: ST.swapped, veil: ST.veil, k: ST.k, loc: cur()?.loc, time: ST.t })

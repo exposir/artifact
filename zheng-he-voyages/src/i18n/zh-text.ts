@@ -116,7 +116,7 @@ export const ZH_MAP: Record<string, string> = {
 
   // Act 0: S_MAP (Macro Historical Opening)
   "On 11 July 1405—eighty-seven years before Columbus—the Yongle Emperor ordered a vast Ming armada to the Western Ocean.":
-    "永乐三年六月十五（1405 年 7 月 11 日）——哥伦布横渡大西洋八十七年前，明成祖朱棣颁诏遣使“下西洋”。",
+    "永乐三年六月十五——哥伦布横渡大西洋八十七年前，明成祖朱棣颁诏遣使“下西洋”。",
   "Per the Ming Veritable Records, sixty-two great treasure ships formed the core of over two hundred vessels carrying 27,800 men. Built at Nanjing’s Treasure Shipyard, they assembled at Liujiagang and waited at Changle’s Wuhumen for the winter northeast monsoon.":
     "据《明太宗实录》与长乐《天妃灵应之记》碑，船队含大号宝船六十二艘（全队逾二百艘）、官兵两万七千八百余人；于南京宝船厂建成出龙江关，至太仓刘家港集结，再赴福建长乐太平港伺冬季东北季风，由闽江口五虎门放洋。",
   "Across twenty-eight years, seven imperial expeditions sailed clear across the Indian Ocean.":
@@ -180,7 +180,7 @@ export const ZH_MAP: Record<string, string> = {
 
   // Act 6: S_STRAIT (1407 Battle of Palembang)
   "On the first voyage home in 1407, pirate chief Chen Zuyi plotted a night ambush at Palembang.":
-    "永乐五年（1407）首航返程途经三佛齐旧港（今苏门答腊巨港），盘踞海峡的陈祖义诈降潜谋夜袭。",
+    "永乐五年首航返程途经三佛齐旧港，盘踞海峡的陈祖义诈降潜谋夜袭。",
   "Originally from Chaozhou in Guangdong, Chen had seized old Srivijaya’s strait and raided envoys. Warned secretly by local overseas-Chinese leader Shi Jinqing, Zheng He prepared his warships for a counterstrike.":
     "原籍广东潮州的陈祖义聚众劫掠过往贡使商舶。郑和获当地广东侨领施进卿密报，当即严阵设伏、将计就计。",
   "Using windward fire attacks and bronze Wankouchong cannon, Zheng He burned ten pirate ships and captured seven.":
@@ -206,7 +206,7 @@ export const ZH_MAP: Record<string, string> = {
 
   // Act 9: S9 (Calicut 1407 Stele & Clapped-Hand Trade)
   "At Calicut on India’s Malabar Coast—terminus of the first three voyages’ main trunk—Zheng He erected a commemorative pavilion stele in 1407.":
-    "在首航终点、印度马拉巴尔海岸香料之都西洋古里，郑和于永乐五年（1407）立起纪念碑亭。",
+    "在首航终点、印度马拉巴尔海岸香料之都西洋古里，郑和于永乐五年立起纪念碑亭。",
   "Recorded by interpreter Ma Huan in Yingyai Shenglan, its inscription read: ‘More than a hundred thousand li from China, people and things flourish alike in shared peaceful harmony (Xi-Hao-Tong-Feng), carved in stone forever.’":
     "据通事马欢《瀛涯胜览》记载，碑文镌刻：“其国去中国十万余里，民物咸若，熙皞同风，刻石于兹，永示万世。”使团颁赐银印冠服，不筑炮台、不占寸土。",
   "Wholesale trade at Calicut was sealed not by coercion, but by a public clasp of hands.":
@@ -216,13 +216,13 @@ export const ZH_MAP: Record<string, string> = {
 
   // Act 10: S11 (1414–1419 Bengal/Malindi Qilin & East Africa)
   "In 1414 Bengal re-gifted an African giraffe to Nanjing; in 1415 envoys from Malindi brought another directly from East Africa.":
-    "永乐十二年（1414）榜葛剌率先转献非洲长颈鹿，次年东非麻林国遣使直贡京师——明人视其为瑞兽“麒麟”。",
+    "永乐十二年榜葛剌率先转献非洲长颈鹿，次年东非麻林国遣使直贡京师——明人视其为瑞兽“麒麟”。",
   "Known in Arabic as zarāfah and in Somali as giri—sounding close to Qilin—these embassies prompted Zheng He’s fifth (1417–1419) and sixth (1421–1422) voyages to escort envoys all the way to the Swahili coast.":
     "长颈鹿阿拉伯语称“祖剌法”，索马里语“Giri”恰与汉字“麒麟”谐音。为护送各国使臣归国，第五次（1417—1419）与第六次（1421—1422）下西洋分舰队横越阿拉伯海，直抵东非海岸。",
   "Ming squadrons anchored off Mogadishu, Barawa, Malindi and Mombasa, more than six thousand nautical miles from Nanjing.":
-    "大明红帆先后泊靠木骨都束（摩加迪沙）、卜剌哇、麻林地与慢八撒（蒙巴萨），距南京逾六千海里。",
+    "大明红帆先后泊靠木骨都束、卜剌哇、麻林地与慢八撒，距南京逾六千海里。",
   "Ambassadors from over thirty kingdoms took voluntary passage aboard the treasure ships to China, while Ming celadon and blue-and-white shards entered East African pillar tombs and museum collections.":
-    "二十八年间三十余国使节乃至国王自愿搭乘宝船访华；肯尼亚与坦桑尼亚海岸遗址出土的大明龙泉青瓷与永宣青花，至今见证着这段和平航程。",
+    "自摩加迪沙至蒙巴萨，三十余国使节乃至国王自愿搭乘宝船访华；东非海岸出土的大明龙泉青瓷与永宣青花，至今见证着这段和平航程。",
 
   // Act 11: S12 (Monsoon Peril)
   "Across twenty-eight years, open-ocean monsoons and tropical disease took a heavy toll on the crews.":
@@ -232,7 +232,7 @@ export const ZH_MAP: Record<string, string> = {
 
   // Act 12: S10 (1421–1433 Final Voyage & Cabin Archives)
   "After the Ming capital moved north to Beijing in 1421, court policy shifted toward northern frontier defense.":
-    "永乐十九年（1421）正式迁都北京后，帝国战略重心北移长城边防，财政与朝议渐次转向停罢远航。",
+    "永乐十九年正式迁都北京后，帝国战略重心北移长城边防，财政与朝议渐次转向停罢远航。",
   "The Hongxi Emperor suspended expeditions in 1424. Six years later, the Xuande Emperor commissioned sixty-year-old Zheng He for one final seventh voyage (1430–1433)—and in early 1433, returning from Calicut, Zheng He died at sea at age sixty-two.":
     "1424 年仁宗即位诏停宝船；宣德五年（1430）宣宗特命六十岁的郑和第七次奉使西洋。宣德八年（1433）春返航古里途中，六十二岁的郑和病逝船上，副使王景弘率队于七月归抵太仓，南京牛首山赐建衣冠墓。",
   "No eighth treasure armada ever sailed; later in the Chenghua era, officials hid the court’s voyage dossiers.":
