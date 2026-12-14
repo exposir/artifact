@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 无外部依赖；仅提供纯静态中英对照纪录片文案与地理术语映射表。
- * [OUTPUT]: 提供 ZH_MAP 精确双语词典、ZH_HOIST_WORDS 过洋牵星词组、ZH_STAR_PORTS 十二指星高针路表与 zhEpilogue 终幕文案。
- * [POS]: i18n/ 中文语言资源真源，被 i18n/index.ts 消费。
+ * [INPUT]: 无外部依赖；依据《明实录》《瀛涯胜览》《天妃灵应之记》碑与《武备志·郑和航海图·过洋牵星图》校勘中英双语文案。
+ * [OUTPUT]: 提供 ZH_MAP 精确双语词典、ZH_HOIST_WORDS 过洋牵星词组、ZH_STAR_PORTS 十二指实测针路表与 zhEpilogue 终幕文案。
+ * [POS]: i18n/ 中文语言资源与史实校勘真源，被 i18n/index.ts 消费。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 export const ZH_HOIST_WORDS: string[] = [
@@ -13,57 +13,58 @@ export const ZH_HOIST_WORDS: string[] = [
   "测",
   "北",
   "辰：",
-  "一指满剌加，",
-  "四指锡兰，",
-  "七指古里，",
-  "十二指归明。",
+  "一指龙涎，",
+  "四指小葛兰，",
+  "七指丁得把昔，",
+  "十一指沙姑马。",
 ];
 
+// 严格按《武备志·过洋牵星图》（1 指 ≈ 1°36′）实测高度序列校订（忽鲁谟斯原图载十四指，超出十二块主方板）
 export const ZH_STAR_PORTS: string[] = [
-  "一指 · 渤泥与赤道北洋",
-  "二指 · 满剌加海峡",
-  "三指 · 苏门答腊龙涎屿",
-  "四指 · 锡兰山南岸",
-  "五指 · 翠蓝屿（尼科巴）",
-  "六指 · 小葛兰（奎隆）",
-  "七指 · 西洋古里大港",
-  "八指 · 阿丹与红海口",
-  "九指 · 占城新州港",
-  "十指 · 佐法儿香料岸",
-  "十一指 · 忽鲁谟斯海峡",
-  "十二指 · 福建长乐归航",
+  "一指 · 南巫里洋龙涎屿（《牵星图》一指平水）",
+  "二指 · 官屿溜（马尔代夫北礁航道）",
+  "三指 · 锡兰山别罗里（横渡孟加拉湾收港）",
+  "四指 · 小葛兰与柯枝（印度西南马拉巴尔岸）",
+  "五指 · 西洋古里外海（卡利卡特香料锚地）",
+  "六指 · 木骨都束北洋（东非赤道以北针路）",
+  "七指 · 丁得把昔（《牵星图》七指平水开洋处）",
+  "八指 · 阿丹红海口（北纬 12°48′ 实测吻合）",
+  "九指 · 葛儿得风（《航海图》九指收索马里东角）",
+  "十指 · 佐法儿乳香岸（阿拉伯海南岸）",
+  "十一指 · 阿曼沙姑马山（《牵星图》17°36′ 平水）",
+  "十二指 · 忽鲁谟斯南门户（至忽鲁谟斯加小牌达十四指）",
 ];
 
 export const EN_STAR_PORTS: string[] = [
-  "1 finger · Borneo Equatorial Sea",
-  "2 fingers · Strait of Malacca",
-  "3 fingers · Samudera, Pulau Weh",
-  "4 fingers · Southern Ceylon",
-  "5 fingers · Nicobar Islands",
-  "6 fingers · Quilon, Malabar",
-  "7 fingers · Calicut Anchorage",
-  "8 fingers · Aden, Red Sea Mouth",
-  "9 fingers · Vijaya, Champa",
-  "10 fingers · Dhofar, Arabia",
-  "11 fingers · Strait of Hormuz",
-  "12 fingers · Changle, Homeward China",
+  "1 finger · Lambri & Pulau Weh (Chart: 1 finger)",
+  "2 fingers · Guanyuliu (Northern Maldives)",
+  "3 fingers · Beruwala, Ceylon",
+  "4 fingers · Quilon & Cochin, Malabar",
+  "5 fingers · Calicut Roadstead",
+  "6 fingers · Sea North of Mogadishu",
+  "7 fingers · Deogarh (Chart: 7 fingers departure)",
+  "8 fingers · Aden, Mouth of the Red Sea",
+  "9 fingers · Cape Guardafui (Chart: 9 fingers)",
+  "10 fingers · Dhofar Frankincense Coast",
+  "11 fingers · Oman Ras ash-Shajar (Chart: 17°36′)",
+  "12 fingers · Approach to Hormuz (14 fingers at port)",
 ];
 
 export const ZH_MAP: Record<string, string> = {
   // Locations (#loc)
   "Liujiagang Anchorage": "太仓刘家港",
-  "From the Yangtze to East Africa": "东亚至东非万里海疆",
-  "Aboard the Flagship, Liujiagang": "太仓刘家港 · 九桅帅船尾楼",
-  "Above the Treasure Fleet": "宝船编队正上空",
-  "Scale and Formation": "舰队尺度与五军阵法",
-  "Ahead of the Ming Armada": "大明船队右前方 · 东海",
-  "Below the Waterline · Bulkhead Hold": "水线以下 · 十三道水密隔舱",
-  "Palembang Strait, Sumatra": "旧港海峡（今苏门答腊巨港）",
-  "Foredeck Star Platform": "印度洋 · 宝船前甲板观星台",
+  "From the Yangtze to East Africa": "自南京宝船厂至东非海岸",
+  "Aboard the Flagship, Liujiagang": "太仓刘家港 · 帅船尾楼",
+  "Above the Treasure Fleet": "混合编队正上空",
+  "Scale and Formation": "宝船尺度考辨与编队分工",
+  "Ahead of the Ming Armada": "大明船队右前方 · 东海至南海",
+  "Below the Waterline · Bulkhead Hold": "水线以下 · 水密隔舱货舱",
+  "Palembang Strait, Sumatra": "三佛齐旧港（今苏门答腊巨港）",
+  "Foredeck Star Platform": "阿拉伯海 · 前甲板过洋牵星",
   "Malacca Depot Anchorage": "满剌加官厂锚地",
-  "Off Calicut, Malabar Coast": "西洋古里港（今印度卡利卡特）",
-  "Off Malindi, East Africa": "东非麻林迪与木骨都束外海",
-  "Night Gale, Indian Ocean": "印度洋 · 季风黑夜惊涛",
+  "Off Calicut, Malabar Coast": "西洋古里国（今印度科泽科德）",
+  "Off Malindi, East Africa": "东非木骨都束至麻林地外海",
+  "Night Gale, Indian Ocean": "孟加拉湾至阿拉伯海 · 季风惊涛",
   "The Admiral’s Cabin, 1433": "宣德八年 · 宝船官舱灯下",
   "Now": "此刻",
 
@@ -73,15 +74,15 @@ export const ZH_MAP: Record<string, string> = {
   "Drag to orbit": "拖动旋转环视锚地",
   "Tap to continue": "轻点继续",
   "Click or press space to continue": "点击或按空格键继续",
-  "<b>24°30′</b>12 fingers · Homeward to China": "<b>24°30′</b>十二指 · 福建长乐归航",
+  "<b>19°12′</b>12 fingers · North Arabian Sea (14 at Hormuz)": "<b>19°12′</b>十二指 · 忽鲁谟斯南门户（入港十四指）",
 
   // Boot & Loader steps
   "Checking your device": "正在检测设备",
-  "Laying keels at Longjiang Shipyard": "铺设南京龙江船厂六十二道龙骨",
-  "Stepping nine masts & bamboo sails": "竖立九桅并张挂竹篾朱砂硬帆",
-  "Sealing thirteen watertight bulkheads": "封固十三道水密隔舱与甘泉水柜",
-  "Lighting the Admiral’s chart cabin": "点亮尾楼官舱宫灯与二十四山罗盘",
-  "Drawing the Nanjing-to-Africa sea chart": "绘测《郑和航海图》万里亚非针路",
+  "Laying keels at Nanjing Treasure Shipyard": "于南京宝船厂铺设巨舶龙骨",
+  "Stepping masts & bamboo lug sails": "竖立多桅并张挂竹篾硬帆",
+  "Sealing watertight bulkheads": "桐油麻丝封固水密隔舱与水柜",
+  "Lighting the Admiral’s chart cabin": "点亮尾楼官舱宫灯与二十四山水罗盘",
+  "Drawing the Mao Kun sea chart": "绘测《武备志·郑和航海图》亚非针路",
   "Raising the monsoon swell": "掀起南海与印度洋季风涌浪",
   "Warming the shaders": "预热海洋与辉光着色器",
   "Tuning bronze bells & pentatonic strings": "调律铜锣编钟与五声音景",
@@ -93,7 +94,7 @@ export const ZH_MAP: Record<string, string> = {
 
   // World Labels (controller.ts)
   "Ming China": "大明",
-  "Nanjing · Liujiagang": "南京 · 刘家港",
+  "Nanjing · Liujiagang": "南京宝船厂 · 刘家港",
   "Champa": "占城",
   "Palembang": "旧港",
   "Malacca": "满剌加",
@@ -101,158 +102,158 @@ export const ZH_MAP: Record<string, string> = {
   "Calicut": "古里",
   "Hormuz": "忽鲁谟斯",
   "Aden": "阿丹",
-  "Malindi · East Africa": "麻林迪 · 东非",
-  "The Ming Treasure Armada": "大明宝船主力编队",
-  "<b>62</b>Nine-masted & large treasure ships": "<b>62</b>大号宝船主力（全队逾二百艘）",
-  "<b>27,800</b>Sailors, envoys, physicians & troops": "<b>27,800</b>随航水手、使臣、医官与军士",
-  "Monsoon &rarr;": "东北季风 &rarr;",
+  "Malindi · East Africa": "麻林地 · 慢八撒",
+  "The Ming Treasure Armada": "大明下西洋主力舟师",
+  "<b>62</b>Large treasure ships (over 200 vessels in all)": "<b>62</b>《明实录》载首航大号宝船（全队逾二百艘）",
+  "<b>27,800</b>Officials, navigators, troops & artisans": "<b>27,800</b>官校、旗军、火长、通事、医士与工匠",
+  "NE Monsoon &rarr;": "冬季东北季风 &rarr;",
   "<b>3</b>Columbus’s squadron, 1492 (87 men)": "<b>3</b>1492 哥伦布船队（仅 87 人）",
-  "Santa María · ~26m (ghost: Zheng He flagship)": "圣玛丽亚号约 26 米（虚影为郑和帅船）",
-  "Central Flagship · Nine masts": "中军九桅帅船 · 施令全军",
-  "Five-division ‘Flying Geese’ cruising array": "五军飞雁阵 · 前哨护卫两翼策应",
-  "<b>24</b>Grain & freshwater ships": "<b>24</b>粮船与水船 · 海上自给数月",
-  "Chen Zuyi’s pirate ambush (15 ships)": "陈祖义海盗伏击圈（十五艘贼船）",
-  "Windward bronze cannon & fire-arrows": "大明顺风火攻与碗口铜铳射界",
-  "Zheng He’s Flagship": "郑和九桅帅船",
-  "Malacca fortified supply depot": "满剌加官厂 · 两洋转运中枢",
-  "Supply & horse ships at anchor": "锚泊补给的马船与粮船编队",
-  "Stele of Calicut · ‘100,000 li from China’": "古里镇国碑 · “去中国十万余里”",
+  "Santa María · ~26m (ghost: ~70m Ming treasure ship)": "圣玛丽亚号约 26 米（虚影为考证主力宝船尺度）",
+  "Central Flagship · Multi-masted Baochuan": "中军帅船 · 多桅大号宝船",
+  "Escort warships & horse transports on flanks": "两翼战座船与马船护卫编队",
+  "<b>24</b>Grain & freshwater supply ships": "<b>24</b>粮船与水船 · 远洋自给补给",
+  "Chen Zuyi’s pirate fleet (17+ vessels)": "陈祖义旧港船队（焚十艘、获七艘）",
+  "Windward fire attack & bronze Wankouchong": "大明顺风火攻与碗口铜铳射界",
+  "Zheng He’s Flagship": "郑和帅船（内官监正使座船）",
+  "Malacca fortified Guanchang depot": "满剌加官厂 · 候风转运木城",
+  "Supply & horse ships awaiting the monsoon": "驻泊候风的马船与粮船支队",
+  "Calicut Stele (1407) · ‘100,000 li from China’": "永乐五年古里碑亭 · “去中国十万余里”",
 
   // Act 0: S_MAP (Macro Historical Opening)
-  "In July 1405, eighty-seven years before Columbus crossed the Atlantic, a fleet of unprecedented scale left the Yangtze River.":
-    "1405 年七月，在哥伦布横渡大西洋整整八十七年前，一支规模空前的舰队驶出了长江口。",
-  "Ordered by the Yongle Emperor of Ming China, more than two hundred ocean ships—led by sixty-two giant ‘treasure ships’—carried 27,800 men out into the South China Sea.":
-    "奉大明永乐皇帝朱棣诏令，由六十二艘巨型“宝船”领衔的二百余艘海船，载着两万七千八百余人，浩荡驶入南海。",
-  "For twenty-eight years, seven Ming armadas sailed clear across the Indian Ocean.":
-    "此后二十八年间，大明船队七度远航，横跨整片印度洋。",
-  "They called at Champa, Java and Malacca, crossed the Bay of Bengal to Ceylon and Calicut in India, reached Hormuz in the Persian Gulf and Aden on the Red Sea, and sailed down the Swahili coast of East Africa.":
-    "他们经占城、爪哇与满剌加，横越孟加拉湾抵锡兰山与印度古里，远达波斯湾忽鲁谟斯、红海口阿丹，更沿东非海岸南下木骨都束与麻林迪。",
-  "They were not looking for colonies. They came to proclaim a dynasty and bind an ocean in trade.":
-    "他们并非为侵占殖民地而来，而是为宣示国威、打通航路，将半个地球连入朝贡与贸易网络。",
-  "Three years of shipbuilding at Nanjing’s Longjiang yards had turned timeless Chinese river and coastal craft into a self-sustaining city on water.":
-    "南京龙江船厂三年的昼夜营造，将中国宋元以来的造船技艺推至巅峰，锻造出一座能在重洋之上自给数月的海上都城。",
+  "On 11 July 1405—eighty-seven years before Columbus—the Yongle Emperor ordered a vast Ming armada to the Western Ocean.":
+    "永乐三年六月十五（1405 年 7 月 11 日）——哥伦布横渡大西洋八十七年前，明成祖朱棣颁诏遣使“下西洋”。",
+  "Per the Ming Veritable Records, sixty-two great treasure ships formed the core of over two hundred vessels carrying 27,800 men. Built at Nanjing’s Treasure Shipyard, they assembled at Liujiagang and waited at Changle’s Wuhumen for the winter northeast monsoon.":
+    "据《明太宗实录》与长乐《天妃灵应之记》碑，船队含大号宝船六十二艘（全队逾二百艘）、官兵两万七千八百余人；于南京宝船厂建成出龙江关，至太仓刘家港集结，再赴福建长乐太平港伺冬季东北季风，由闽江口五虎门放洋。",
+  "Across twenty-eight years, seven imperial expeditions sailed clear across the Indian Ocean.":
+    "此后二十八年间，大明舟师七度奉使，航迹横贯南海与整片印度洋。",
+  "Crossing the ‘Western Ocean’—Ming geography’s term for waters west of Sumatra—they visited over thirty polities from Champa, Java and Malacca to Ceylon, Calicut, Hormuz, Aden and the Swahili coast of East Africa.":
+    "明人以苏门答腊北端以西的大洋为“西洋”。船队先后造访占城、爪哇、满剌加、锡兰山、古里、波斯湾忽鲁谟斯、红海口阿丹，远达东非木骨都束、卜剌哇与麻林地等三十余国。",
+  "As Zheng He’s own Changle inscription stated, their mission was ‘to proclaim virtue and treat distant peoples with kindness.’":
+    "如郑和亲立《天妃灵应之记》碑所言，远航旨在“赍币往赉之，所以宣德化而柔远人也”。",
+  "They established no settler colonies, instead binding Asia and East Africa into an unprecedented network of state diplomacy, navigation charts and regulated maritime trade.":
+    "船队未在海外建立任何殖民领地，而是以朝贡册封、官方互市与精准针路，将东亚至东非连入空前辽阔的海洋秩序。",
 
-  // Act 1: S_DAWN (Liujiagang Dawn)
-  "At dawn at Liujiagang, red bamboo sails rose like a wall along the estuary.":
-    "太仓刘家港拂晓，朱砂染就的竹篾硬帆在江海交汇处如城垣般升起。",
-  "This is the view from the high stern pavilion of the flagship. Ahead stretched dozens of multi-masted hulls painted in vermilion lacquer and white lime putty below the waterline.":
-    "这是九桅帅船高耸尾楼上的视角。前方数十艘多桅巨舶排开，上施朱漆彩绘，水线以下涂满防虫防腐的雪白蛎灰。",
-  "In command stood Zheng He, a thirty-four-year-old court eunuch from landlocked Yunnan.":
-    "伫立帅台统领全军的，是年仅三十四岁的内官监太监——郑和。",
-  "Born Ma He to a Muslim family in the southwest mountains, he had been captured as a boy during the Ming unification wars, rose as a trusted battlefield commander under Prince Zhu Di, and was chosen for his intellect, stature and authority.":
-    "他本姓马，生于云南内陆回族世家，幼年随明军平滇入宫，在靖难之役中立下战功。朱棣登基后赐姓“郑”，倚其胆略与智识统率下西洋大军。",
-  "On board were navigators, shipwrights, physicians, Arabic interpreters and chroniclers.":
-    "随舰同行的不仅有精锐官兵，更有火长罗盘师、船匠、医官、通晓阿拉伯语的通事与纪行文人。",
-  "When the bronze departure gong sounded on 11 July 1405, the fleet rode the summer tide out of the Yangtze and turned south on the coastal needle-route.":
-    "永乐三年六月十五（公历 7 月 11 日），启航铜锣轰然鸣响，船队乘江潮出吴淞口，循罗盘针路向南破浪而去。",
+  // Act 1: S_DAWN (Liujiagang Assembly)
+  "At Liujiagang on the Yangtze estuary, crimson-and-ochre bamboo sails gathered for sacrifice to Tianfei, Goddess of the Sea.":
+    "太仓刘家港江海交汇处，朱漆巨舶列阵江面，祭告海神天妃后扬帆南下候风。",
+  "Viewed from the high stern pavilion of the flagship, dozens of multi-masted Fuchuan hulls rode the tide—coated below the waterline in white tung-oil lime putty against shipworms.":
+    "自帅船高耸尾楼远眺，数十艘多桅巨舶排开，船壳上施朱墨油漆，水线以下涂满桐油调和的雪白蛎灰以防海虫蛀蚀。",
+  "In command stood Grand Eunuch Zheng He—wearing the inner-court Sanshan cap and imperial woven-gold python robe.":
+    "伫立帅台的正使，是头戴内臣三山帽、身着钦赐大红织金蟒衣与白玉带的内官监太监郑和。",
+  "Born Ma He in 1371 to a Muslim family in Yunnan—whose father and grandfather had both made the pilgrimage to Mecca—he entered Prince Zhu Di’s household as a boy captive, distinguished himself in battle, and earned the surname Zheng in 1404.":
+    "他生于 1371 年云南昆阳回族世家，祖与父皆曾远赴天方（麦加）朝觐；幼年于明军平滇时入燕王府，在靖难之役立功，永乐二年获朱棣亲书赐姓“郑”。",
+  "Beside soldiers sailed navigators (Huozhang), shipwrights, physicians and Arabic interpreters.":
+    "随舰除都指挥、千百户官军外，更配有掌罗盘牵星的“火长”、船匠、医士，以及马欢、费信、巩珍等通晓番语的通事与书手。",
+  "Riding the river tide out of Liujiagang, the fleet coasted south to Changle in Fujian—waiting for winter’s northeast gale to push them toward Champa.":
+    "船队乘潮驶出刘家港转赴福建长乐驻泊，待冬月东北季风劲吹，便自五虎门十昼夜直抵占城新州港。",
 
-  // Act 2: S_CHART (Above the Armada)
-  "From above, the fleet was organized not as a single line, but as a floating province.":
-    "从高空俯瞰，这支舰队并非单列航行的船队，而是一座严密分工的移动行省。",
-  "Nine-masted treasure ships carried envoys, silk and imperial edicts at the center. Around them sailed eight-masted horse ships, seven-masted grain ships, dedicated freshwater tankers and fast patrol warships.":
-    "九桅宝船居中装载诏书、丝绸与使团；四周环卫着八桅马船、七桅粮船、专职储运淡水的甘泉水船，以及机动巡弋的战座船。",
+  // Act 2: S_CHART (Mixed Fleet Organization)
+  "From above, the expedition was organized not as uniform warships, but as a specialized mixed armada.":
+    "从高空俯瞰，下西洋舟师并非单一战舰，而是一支多船型严密分工的混合特混舰队。",
+  "Large multi-masted treasure ships carried envoys, imperial edicts, silk and porcelain at the core, escorted by fast horse transports, grain carriers, freshwater ships and patrol warships.":
+    "大号宝船居中搭载使团、诏敕与丝瓷重礼；外围协同编组马船（兼运战马与大宗物资）、粮船、专储淡水的甘泉水船，以及机动护航的战座船。",
 
-  // Act 3: S3 (Scale & Formation Slider)
-  "A European discovery squadron of that century could fit inside a single wing of the Ming anchorage.":
-    "同一世纪欧洲探险家的整支船队，大小仅相当于大明锚地的一隅。",
-  "When Christopher Columbus crossed the Atlantic in 1492, he had three small ships and eighty-seven men; his flagship Santa María was about twenty-six metres long. Drag the slider to unfold the Ming fleet beside them.":
-    "1492 年哥伦布横渡大西洋时仅有三艘小帆船与 87 名船员，旗舰“圣玛丽亚号”长约 26 米。拖动下方滑块，即可在同一尺度下展开大明船队。",
-  "Zheng He’s fleet sailed in a five-division ‘Flying Geese’ formation built to endure months without land.":
-    "郑和船队以“五军飞雁阵”编组远航，足以在不见陆地的重洋上维持数月。",
-  "Vanguard warships scouted shoals ahead, flank divisions screened against pirates, and supply tankers transferred fresh water and grain by boat—allowing 27,800 people to cross open oceans together.":
-    "前锋战船探查暗礁，左右两翼护卫侧舷，后队粮船与水船随时以小舟驳运补给——两万七千八百人由此得以整建制横渡大洋。",
+  // Act 3: S3 (Scale Historiography & Formation Slider)
+  "Even by conservative naval-engineering estimates, a Ming treasure ship dwarfed fifteenth-century European explorers.":
+    "即便按当代船舶工程最审慎的考证尺度，大明宝船仍远超十五世纪欧洲探险帆船。",
+  "Columbus crossed the Atlantic in 1492 with three small vessels and 87 men; Santa María was roughly 26 metres long. While the History of Ming records 44-zhang (~130m) hulls, modern shipwright scholarship places main ocean treasure ships around 60 to 75 metres—still several times Santa María’s displacement.":
+    "1492 年哥伦布横渡大西洋仅率三艘小船与 87 人，旗舰“圣玛丽亚号”长约 26 米。《明史》记宝船“修四十四丈”，现代造船史学界考证主力远洋宝船实长约 60 至 75 米——排水量仍达哥伦布旗舰的数倍至十余倍。",
+  "Coordinated by flags, gongs and night lanterns, the fleet sustained 27,800 people across open oceans.":
+    "昼凭旗帜铜锣、夜借桅顶灯笼号令，庞大混合船队得以在重洋之上协同航行。",
+  "Fast vanguard ships sounded reefs ahead while supply vessels ferried grain and fresh water—allowing main squadrons and detached sub-fleets (Fenzong) to link dozens of Indian Ocean ports.":
+    "前哨快船探水测礁，粮船与水船保障数月远航补给；主力与“分棕”支队在各枢纽港分合穿插，织就横跨两洋的航网。",
 
-  // Act 4: S_CATCH (Fuchuan & Bamboo Sails)
-  "How did wooden ships of such size survive the open ocean without snapping or stalling?":
-    "如此庞大的木质巨舶，如何在重洋涌浪中既不折断、又不失速？",
-  "Unlike square canvas sails that collapse when wind shifts, Chinese lug sails were stiffened with horizontal bamboo battens. Even torn or reefed half-way down, every panel still caught quartering winds like a wing.":
-    "不同于风向稍偏便易失风的西洋横帆，中式硬帆以十几道横贯竹篾撑起扇面，多股缭绳精准控角；即便狂风中降下半帆或局部破损，依然能兜风前行。",
-  "The deeper secret lay out of sight, beneath the waterline.":
-    "而真正令巨船屹立不沉的秘密，藏在水线以下的船腹深处。",
-  "High flaring Fuchuan bows split head seas while stern axial rudders could be raised in shallow straits or lowered deep in blue water for stability.":
-    "昂首方艏劈开迎面巨浪，船尾巨型升降木柁在浅滩收起、在深海下放稳向；船壳内部则采用了领先西方数百年的一项关键结构。",
+  // Act 4: S_CATCH (Fuchuan & Bamboo Lug Sails)
+  "Chinese ocean junks combined deep-V Fuchuan hulls with bamboo-battened lug sails.":
+    "中国远洋巨舶之所以能驾驭季风重洋，仰仗深底福船船型与竹篾硬帆。",
+  "Stiffened by horizontal bamboo ribs and controlled by multi-strand sheet fans, balanced lug sails stayed taut across quartering winds, could be reefed section by section in squalls, and kept pulling even if torn.":
+    "十几道横贯竹篾将帆面撑作立体翼面，辅以船尾多股缭绳精准控角；遇骤风可逐节降帆减压，纵使局部破损仍能受风推进。",
+  "At the stern hung a massive axial rudder that could be raised in shoals or lowered deep at sea.":
+    "船尾悬设巨型升降木柁，入浅滩海峡提柁防触，出深洋大浪下放稳向；南京宝船厂遗址曾出土长达十一米的明代巨型舵杆。",
+  "And inside the hull lay a structural invention Western shipbuilding would not adopt for centuries.":
+    "而在水线以下的船壳内部，更藏着领先西方造船界数百年的一项核心结构发明。",
 
   // Act 5: S_HOLD (Watertight Bulkheads)
-  "Inside the hull, thirteen transverse bulkheads divided the ship into watertight compartments.":
-    "走进底舱，十三道厚实的横隔板将船体分隔为彼此独立的水密隔舱。",
-  "Perfected by Chinese shipwrights since the Tang and Song dynasties, caulked nanmu bulkheads meant that if a reef breached one hold, seawater stayed trapped there while the ship sailed on—and each wall braced the wide hull like iron ribs.":
-    "这项自唐宋成熟的造船绝技以桐油麻丝严密封缝：一旦某舱触礁进水，海水被锁死于单舱之内，整船依然不沉；横隔板更如巨肋般撑起宽阔船身。",
-  "Stacked between the ribs rode the currency of Ming diplomacy.":
-    "隔舱之间层层码放的，是大明通好万国的信物与补给。",
-  "Kiln-fresh blue-and-white porcelain from Jingdezhen, bolts of Jiangnan silk, tea, ironware and sealed cisterns of fresh river water filled the holds—soon to be traded for Malabar pepper, frankincense and cobalt.":
-    "景德镇新烧的青花大瓷瓮、江南织锦、茶叶铁器与密封甘泉水柜充盈舱底——它们将在西洋各港换回胡椒、乳香、龙涎香与苏麻离青钴料。",
+  "Transverse nanmu bulkheads divided the lower hull into independent watertight compartments.":
+    "厚实的横隔板将底舱分隔为十余道彼此独立的水密隔舱。",
+  "Documented in Chinese wrecks from Quanzhou to Penglai and noted by Marco Polo, caulked bulkheads trapped flooding inside a single breached bay while acting as transverse ribs that stiffened the broad hull.":
+    "这项为泉州宋船等考古实证并令马可·波罗赞叹的工艺，以桐油蛎灰麻丝严密封缝：单舱触礁进水绝不漫延全船，横隔板更如巨肋般赋予宽阔船体极高抗扭强度。",
+  "Stowed between the bulkheads rode imperial gifts and trade goods bound for thirty kingdoms.":
+    "隔舱之间层层码放的，是大明颁赐诸国与官方互市的信物与货殖。",
+  "Blue-and-white Jingdezhen porcelain, Jiangnan silks, tea, ironware and copper coin strings ballasted the keel—to return laden with Malabar pepper, incense, sappanwood and imported cobalt pigment.":
+    "景德镇官民窑青花瓷器、江南丝绸织锦、铜钱铁器与密封淡水柜压稳底舱；返航时则满载西洋胡椒、苏木、乳香、龙涎香与烧制永宣青花的“苏麻离青”钴料。",
 
   // Act 6: S_STRAIT (1407 Battle of Palembang)
-  "Zheng He sought peaceful trade, yet his armada carried bronze cannon—and in 1407 had to use them.":
-    "郑和奉行和平通商，但船队并非没有锋芒——永乐五年（1407），铜铳在旧港海峡轰然开火。",
-  "On the first voyage home through Sumatra’s Palembang Strait, pirate warlord Chen Zuyi—who had plundered passing ships for years—feigned surrender while massing fifteen vessels to ambush the treasure fleet at night.":
-    "首航返程途经苏门答腊旧港（今巨港）时，盘踞海峡劫掠商旅多年的海盗首领陈祖义诈降，暗中集结十五艘贼船企图夜袭宝船编队。",
-  "Warned in advance, Zheng He launched a windward fire attack that shattered the pirate fleet.":
-    "郑和获当地华人施进卿密报，将计就计，乘夜风发起顺风火攻与铜铳齐射。",
-  "Fire-arrows and bronze breech-loading cannon ignited ten pirate hulls in the narrow strait, killing over five thousand raiders and taking Chen Zuyi alive back to Nanjing. For decades afterward, the strait stayed open to every merchant sail.":
-    "火箭、火罐与碗口铜铳在狭窄水道中引燃十余艘贼船，歼敌五千余人，生擒陈祖义押解回京。此后数十年间，南洋咽喉水道商旅畅行无阻。",
+  "On the first voyage home in 1407, pirate chief Chen Zuyi plotted a night ambush at Palembang.":
+    "永乐五年（1407）首航返程途经三佛齐旧港（今苏门答腊巨港），盘踞海峡的陈祖义诈降潜谋夜袭。",
+  "Originally from Chaozhou in Guangdong, Chen had seized old Srivijaya’s strait and raided envoys. Warned secretly by local overseas-Chinese leader Shi Jinqing, Zheng He prepared his warships for a counterstrike.":
+    "原籍广东潮州的陈祖义聚众劫掠过往贡使商舶。郑和获当地广东侨领施进卿密报，当即严阵设伏、将计就计。",
+  "Using windward fire attacks and bronze Wankouchong cannon, Zheng He burned ten pirate ships and captured seven.":
+    "明军乘风纵火并齐射碗口铜铳，据《明太宗实录》载：“杀贼党五千余人，烧贼船十艘，获其七艘，生擒陈祖义等三人。”",
+  "Chen Zuyi was brought back to Nanjing for execution, and the Ming court established the Old Port Pacification Commission under Shi Jinqing—securing the southern sea passage between the oceans.":
+    "陈祖义押回南京伏诛，明廷随即在当地设“旧港宣慰使司”，命施进卿为宣慰使，彻底肃清了连通南海与印度洋的咽喉水道。",
 
-  // Act 7: S5 (Interactive 12-Finger Qianxingban)
-  "Once beyond Sumatra into the open Indian Ocean, coastlines vanished. Navigators steered by a magnetic water compass by day and twelve small squares of ebony by night: the Qianxingban, or star-board. Hold a board at arm’s length between horizon and the North Star—each ‘finger’ of width fixed a known latitude.":
-    "驶出苏门答腊进入浩瀚印度洋后，陆影尽失。火长白昼凭二十四山水罗盘定向，入夜则举起十二块大小递进的乌木方板——“牵星板”。将木板下缘平贴海平线、上缘切齐北辰星，指距高低便精确锁定了船队所在的纬度。",
-  "At twelve fingers Polaris stood high outside Fujian; by one finger near Borneo it barely cleared the waves. Combined with measured watch-incense speed, Ming pilots hit Ceylon and East Africa across thousands of miles of open water.":
-    "十二指对应福建长乐外海的高悬北辰，南下至渤泥赤道边缘则仅余一指贴浪。凭借“过洋牵星”与更香计程，大明舟师在万里重洋上分毫不差地直抵锡兰与东非。",
+  // Act 7: S5 (Interactive 12-Finger Guoyang Qianxing)
+  "Crossing the open Indian Ocean west of Sumatra—what pilots called ‘Guoyang’—sailors steered by a 24-azimuth water compass and twelve graduated ebony squares: the Qianxingban. Held at arm’s length between sea horizon and Polaris, each ‘finger’ equalled roughly 1°36′ of stellar altitude, fixing latitude across open water.":
+    "自苏门答腊龙涎屿西出浩瀚印度洋，舟师称为“过洋”。白昼凭二十四山水罗盘定向，入夜则手执十二块大小递进的乌木方板“牵星板”（另附象牙四角小牌），下缘平贴水天线、上缘切齐北辰星：一指约合 1°36′，指距高低即锁定船队所在纬度。",
+  "The four surviving Star-Sighting Charts in the Wubei Zhi record exact altitudes: one finger off Pulau Weh, seven fingers departing India’s Deogarh, eleven fingers (17°36′) at Oman’s Ras ash-Shajar, and fourteen fingers entering Hormuz—pairing Polaris in the north with the Southern Cross (‘Lantern Star’) near the equator.":
+    "《武备志》所存四幅《过洋牵星图》保留了实测真值：龙涎屿北辰一指平水，印度丁得把昔开洋七指，阿曼沙姑马山十一指（17°36′），至波斯湾口忽鲁谟斯达十四指；近赤道处更以北辰与南天十字架（灯笼骨星）南北互校，精准横渡阿拉伯海。",
 
-  // Act 8: S8 (Malacca Anchorage Orbit)
-  "At the narrow waist of Malacca, Zheng He built a fortified wooden depot—the Guanchang.":
-    "在扼守两洋咽喉的满剌加，郑和立起木城栅栏与仓廪，设立“官厂”中枢。",
-  "Because ships had to wait months for the seasonal monsoon winds to reverse, Malacca became the armada’s central storehouse and assembly point, helping a young port kingdom grow into Southeast Asia’s greatest emporium.":
-    "远洋帆船必须随半年一换的季风往返，满剌加官厂由此成为大明船队囤积钱粮、修缮船只与分遣支队的基地，也助推这座新兴港国崛起为东南亚头号商埠。",
-  "Under lantern light in one bay lay ships from China, Java, India and Arabia.":
-    "暮色宫灯之下，中国宝船、爪哇木舟与阿拉伯三角帆共泊一湾。",
-  "Detachments waited here for detachments returning from Bengal or Siam before re-forming the grand fleet for the long leap west across the Bay of Bengal.":
-    "各路分棕支队在此汇合休整，静候东北季风起时，再度结阵横越孟加拉湾直趋西洋。",
+  // Act 8: S8 (Malacca Guanchang Depot)
+  "At Malacca’s narrow strait, Zheng He erected a palisaded timber depot—the Guanchang.":
+    "在扼守两洋通道的满剌加，郑和筑起重栅木城与四角更楼，设立“官厂”基地。",
+  "Because Indian Ocean voyages were governed by semi-annual monsoon reversals, Malacca served as the fleet’s central storehouse for grain, treasure and ship repairs—and Ming recognition elevated Malacca into Southeast Asia’s premier sultanate port.":
+    "因远洋帆船须随半年一换的冬夏季风往返，满剌加官厂成为船队屯储钱粮、修船候风与会合分棕支队的总站；大明的册封庇护亦助推满剌加崛起为东南亚头号国际商港。",
+  "In one lantern-lit roadstead anchored Chinese treasure junks, Javanese coasters and Indian Ocean dhows.":
+    "暮色宫灯映照的海湾内，大明宝船、南洋木舶与西印度洋三角帆商船共泊一处。",
+  "Sub-fleets returning from Siam or Bengal reassembled here before riding the northeast monsoon west toward Ceylon and India.":
+    "分遣往暹罗、榜葛剌的支队在此归队合棕，待东北季风起时再度扬帆西越孟加拉湾。",
 
-  // Act 9: S9 (Calicut Diplomatic Trade)
-  "Ten days west of Ceylon lay Calicut, the great pepper capital of India’s Malabar Coast—and the destination of every first voyage.":
-    "自锡兰山乘风西行十昼夜，便抵印度马拉巴尔海岸的香料之都——西洋古里。",
-  "Here Zheng He erected a stone pavilion stele inscribed: ‘More than a hundred thousand li from China, the peoples share one harmony.’ Ming envoys bestowed official seals without seizing a fort or taxing a harbour.":
-    "郑和在此立起镇国碑亭，镌刻“其国去中国十万余里，民物咸若，熙嗥同风”。大明使团颁赐印诰冠服，却不筑一堡、不夺寸土、不征港税。",
-  "Trade at Calicut was settled not by cannon, but by a clasp of hands.":
-    "在古里海岸，巨额贸易不是靠火炮强迫，而是以“击掌”一锤定音。",
-  "As chronicler Ma Huan recorded on deck, local brokers and Ming officials calculated silk and pepper prices down to the finest fraction in front of witnesses, clapped hands once, and never broke the price afterward.":
-    "随航通事马欢在《瀛涯胜览》中亲历记载：大明官员与当地哲地商人当众议定丝绸、青花瓷与胡椒比价，毫厘算清后彼此击掌为誓，此后任凭市价涨跌，绝不悔改。",
+  // Act 9: S9 (Calicut 1407 Stele & Clapped-Hand Trade)
+  "At Calicut on India’s Malabar Coast—terminus of the first three voyages’ main trunk—Zheng He erected a commemorative pavilion stele in 1407.":
+    "在首航终点、印度马拉巴尔海岸香料之都西洋古里，郑和于永乐五年（1407）立起纪念碑亭。",
+  "Recorded by interpreter Ma Huan in Yingyai Shenglan, its inscription read: ‘More than a hundred thousand li from China, people and things flourish alike in shared peaceful harmony (Xi-Hao-Tong-Feng), carved in stone forever.’":
+    "据通事马欢《瀛涯胜览》记载，碑文镌刻：“其国去中国十万余里，民物咸若，熙皞同风，刻石于兹，永示万世。”使团颁赐银印冠服，不筑炮台、不占寸土。",
+  "Wholesale trade at Calicut was sealed not by coercion, but by a public clasp of hands.":
+    "古里海岸的大宗官方互市不靠武力胁迫，而是以当众“击掌”一锤定音。",
+  "Two local Chetty brokers boarded to appraise every silk bolt and porcelain crate with Ming officials, reckoned pepper and gem prices on fingers and abacus before witnesses, clapped hands once, and never altered the bargain regardless of market swings.":
+    "当地哲地巨商登船与明朝官员逐件验看丝锦瓷器，当众折算胡椒与宝石比价，毫厘议定后双方击掌立约，此后任凭市价涨跌，绝无悔改。",
 
-  // Act 10: S11 (East Africa & Malindi)
-  "From the fourth voyage onward, the red sails pushed past Arabia to the Swahili cities of East Africa.":
-    "自第四次下西洋起，朱砂红帆越过阿拉伯海，直抵东非斯瓦希里诸城邦。",
-  "Crossing more than six thousand nautical miles from Nanjing, Ming squadrons anchored off Mogadishu, Barawa and Malindi—trading porcelain shards that still wash onto Kenyan beaches six centuries later.":
-    "跨越距南京逾六千海里的重洋，大明分舰队先后泊靠木骨都束（摩加迪沙）、卜剌哇与麻林迪——六百年后的今天，肯尼亚海滩仍能拾到当年的大明青花瓷片。",
-  "From Malindi came ambassadors bearing a gentle, towering creature China called the Qilin.":
-    "麻林迪使臣随宝船东来，献上一头温顺高耸的异兽——明人惊呼其为瑞兽“麒麟”。",
-  "It was an African giraffe—whose Somali name ‘giri’ sounded uncannily like Qilin, the mythical beast of peace. Envoys from more than thirty kingdoms travelled voluntary passage aboard the treasure ships to Nanjing and Beijing.":
-    "那其实是非洲长颈鹿，索马里语读音“Giri”恰与汉字“麒麟”相谐。二十八年间，三十余国使臣与国王自愿搭乘宝船访华，创下古代世界最辽阔的和平外交盛景。",
+  // Act 10: S11 (1414–1419 Bengal/Malindi Qilin & East Africa)
+  "In 1414 Bengal re-gifted an African giraffe to Nanjing; in 1415 envoys from Malindi brought another directly from East Africa.":
+    "永乐十二年（1414）榜葛剌率先转献非洲长颈鹿，次年东非麻林国遣使直贡京师——明人视其为瑞兽“麒麟”。",
+  "Known in Arabic as zarāfah and in Somali as giri—sounding close to Qilin—these embassies prompted Zheng He’s fifth (1417–1419) and sixth (1421–1422) voyages to escort envoys all the way to the Swahili coast.":
+    "长颈鹿阿拉伯语称“祖剌法”，索马里语“Giri”恰与汉字“麒麟”谐音。为护送各国使臣归国，第五次（1417—1419）与第六次（1421—1422）下西洋分舰队横越阿拉伯海，直抵东非海岸。",
+  "Ming squadrons anchored off Mogadishu, Barawa, Malindi and Mombasa, more than six thousand nautical miles from Nanjing.":
+    "大明红帆先后泊靠木骨都束（摩加迪沙）、卜剌哇、麻林地与慢八撒（蒙巴萨），距南京逾六千海里。",
+  "Ambassadors from over thirty kingdoms took voluntary passage aboard the treasure ships to China, while Ming celadon and blue-and-white shards entered East African pillar tombs and museum collections.":
+    "二十八年间三十余国使节乃至国王自愿搭乘宝船访华；肯尼亚与坦桑尼亚海岸遗址出土的大明龙泉青瓷与永宣青花，至今见证着这段和平航程。",
 
-  // Act 11: S12 (Monsoon Gale)
-  "Yet twenty-eight years across two oceans exacted a relentless human price.":
-    "然而二十八载两洋往返，沧海从未停止索取生命的代价。",
-  "Caught between shifting monsoons in the Bay of Bengal and Arabian Sea, mountain swells snapped hardwood spars and lightning split the dark; thousands of sailors were buried in foreign ports from Champa to Ceylon, never seeing the Yangtze again.":
-    "在孟加拉湾与阿拉伯海交替肆虐的季风风暴中，如山涌浪折断硬木桅桁，闪电撕裂夜空；数以千计的大明水手病逝或殉职异乡，长眠于占城至锡兰的海岸，再未见故国江潮。",
+  // Act 11: S12 (Monsoon Peril)
+  "Across twenty-eight years, open-ocean monsoons and tropical disease took a heavy toll on the crews.":
+    "然而二十八载重洋往返，狂暴季风与热带疾疫亦令无数舟师官兵长眠大海。",
+  "Caught in seasonal cyclones between Ceylon and Arabia, giant waves battered hulls and lightning split the dark; thousands of Ming sailors died on duty and were buried in overseas ports from Champa and Malacca to Calicut.":
+    "在孟加拉湾与阿拉伯海的风暴巨浪中，桅折帆裂、雷电交加；数以千计的大明水手与军士殉职或病殁异域，葬于占城、满剌加至古里的海岸，再未归还故土。",
 
-  // Act 12: S10 (1433 Admiral's Cabin)
-  "In 1433, on the homeward leg of his seventh voyage, sixty-two-year-old Zheng He died at sea off Calicut.":
-    "宣德八年（1433），第七次下西洋返航途中，六十二岁的郑和在古里外海病逝于宝船之上。",
-  "His body was committed to the Indian Ocean he had crossed for nearly three decades, while Deputy Commander Wang Jinghong brought the great fleet home to Liujiagang that July—and a symbolic tomb was laid on Niushou Hill outside Nanjing.":
-    "这位驰骋沧海近三十载的统帅魂归印度洋，副使王景弘于当年七月率船队安返太仓刘家港，南京牛首山南麓只留下一座衣冠冢。",
-  "When the seventh fleet dropped anchor, Ming China turned inward—and never sent another.":
-    "第七次船队落锚之后，大明朝廷将目光转向北方长城，再未派出一支远洋宝船队。",
-  "With the capital moved north to Beijing to face Mongol cavalry and treasury costs rising, court scholars halted ocean expeditions. The giant hulls rotted at Nanjing, leaving Ma Huan’s accounts and the twenty-foot ‘Zheng He Sea Chart’ glowing in quiet archives.":
-    "迁都北京防御北方边患与国库重负令朝臣决意罢止下西洋。巨型宝船在南京船坞渐次朽坏，唯有马欢《瀛涯胜览》与长卷《郑和航海图》在尘封档册中静静留存。",
+  // Act 12: S10 (1421–1433 Final Voyage & Cabin Archives)
+  "After the Ming capital moved north to Beijing in 1421, court policy shifted toward northern frontier defense.":
+    "永乐十九年（1421）正式迁都北京后，帝国战略重心北移长城边防，财政与朝议渐次转向停罢远航。",
+  "The Hongxi Emperor suspended expeditions in 1424. Six years later, the Xuande Emperor commissioned sixty-year-old Zheng He for one final seventh voyage (1430–1433)—and in early 1433, returning from Calicut, Zheng He died at sea at age sixty-two.":
+    "1424 年仁宗即位诏停宝船；宣德五年（1430）宣宗特命六十岁的郑和第七次奉使西洋。宣德八年（1433）春返航古里途中，六十二岁的郑和病逝船上，副使王景弘率队于七月归抵太仓，南京牛首山赐建衣冠墓。",
+  "No eighth treasure armada ever sailed; later in the Chenghua era, officials hid the court’s voyage dossiers.":
+    "第七次船队归国后再无第八次远航；成化年间兵部官员刘大夏更藏毁下西洋旧档，以阻重开耗费巨万的远征。",
+  "Yet the knowledge survived: Ma Huan, Fei Xin and Gong Zhen published eyewitness chronicles, and Mao Yuanyi preserved the twenty-foot ‘Zheng He Sea Chart’ and four Star-Sighting diagrams in his 1621 Wubei Zhi.":
+    "所幸航海真知并未湮灭：马欢《瀛涯胜览》、费信《星槎胜览》、巩珍《西洋番国志》流传于世，茅元仪更在 1621 年《武备志》中完整保存了二十尺《郑和航海图》与四幅《过洋牵星图》。",
 
   // Act 13: S13 (Epilogue)
-  "Sixty-five years after the last treasure ship came home, three small Portuguese vessels rounded Africa into the same Indian Ocean.":
-    "最后一艘大明宝船归港六十五年后，达·伽马的三艘葡萄牙帆船绕过好望角，驶入了同一片印度洋。",
-  "Where Zheng He had come with 27,800 men, stone steles and clapped-hand trade, European empires arrived with fortresses and permanent naval monopoly—remaking the modern world along sea lanes Ming pilots had already charted.":
-    "在郑和曾率两万七千余人立碑通商、击掌定价的航路上，欧洲殖民帝国筑起炮台、垄断海权，改写了近代世界格局——而那些针路与季风，大明舟师早已绘入海图。",
-  "History turned on a choice: China had the ships to rule every ocean, and chose instead to furl its sails.":
-    "历史在此悄然分岔：大明曾拥有纵横四海的巨舰，最终却选择收起风帆。",
+  "Sixty-five years after the seventh fleet returned, Vasco da Gama’s three Portuguese ships rounded Africa into Calicut.":
+    "宣德八年最后一支宝船队归港六十五年后，达·伽马率三艘葡萄牙帆船绕过好望角，驶抵同一座古里港。",
+  "Guided across the Arabian Sea by local Indian Ocean pilots along monsoon lanes Ming navigators had charted decades earlier, European powers came with permanent forts and naval monopoly—opening an age of global maritime empires.":
+    "借印度洋引水人指点、循大明舟师早已绘入《牵星图》的季风航路横渡阿拉伯海后，欧洲列强以殖民炮台与武装垄断控制海权，开启了近代全球海洋帝国时代。",
+  "History turned on a strategic choice: fifteenth-century China possessed the ships and astronomy to span every ocean, and chose instead to guard its continental frontier.":
+    "历史在此分岔：十五世纪的中国曾拥有跨越重洋的巨舶与牵星术，最终却基于大陆帝国的边防与财政抉择，主动收起了远洋风帆。",
 };
 
 export function zhEpilogue(years: number): string {
-  return `当年南京龙江宝船厂的遗址与水池至今仍静卧长江之畔。距永乐三年刘家港万帆初启已过去 ${years} 年，那幅长逾二十尺的《郑和航海图》，依然记录着人类首次和平跨越重洋的航迹。`;
+  return `当年南京鼓楼中保村的明代宝船厂遗址与作塘水池至今仍静卧长江夹江之畔。距永乐三年奉诏造船启航已过去 ${years} 年，《武备志》中的《郑和航海图》与长乐《天妃灵应之记》石碑，依然镌刻着那段和平横渡重洋的真实航迹。`;
 }

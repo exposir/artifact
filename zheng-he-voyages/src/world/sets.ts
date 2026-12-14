@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 core/runtime、core/environment 的 sea 与 world/fleet 的宝船几何与舰队坐标。
  * [OUTPUT]: 提供旗舰尾楼甲板、过洋牵星板、旧港火攻战术扇区、水密隔舱、官舱海图室与亚非针路古海图（initDeck/initSignal/initFans/initGlyphs/initGunDeck/initOrlop/initMap）。
- * [POS]: world/ 电影置景层，构建露天帅台、牵星观星台、水密隔舱、烛光官舱与万里海图等全部近景与宏观舞台。
+ * [POS]: world/ 电影置景层，构建露天帅台与三山帽蟒衣内官人物、十二指乌木牵星台、水密隔舱、烛光官舱与万里海图等全部近景与宏观舞台。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import type * as THREE from "three";
@@ -71,22 +71,33 @@ function figure(b: MB, m: THREE.Matrix4, o?: Record<string, any>) {
     b.box(.04, ty + .02, -.29, .16, .58, .15);
   }
   b.col(skin[0], skin[1], skin[2]); b.box(.02, ty + .47, 0, .21, .25, .21);
-  // Ming Wushamao official hat, bamboo conical hat, or headscarf
+  // Ming headwear: Sanshanmao (三山帽 for Inner-Court Eunuch Commanders), Wushamao (乌纱帽 for outer civil officials), or bamboo/cloth cap
   b.col(hat[0], hat[1], hat[2]);
-  if (o.official) {
+  if (o.sanshan) {
+    // Rounded front lacquer-gauze cap + rear three-peaked ridge (无展角三山帽)
+    b.box(.03, ty + .62, 0, .20, .13, .22);
+    b.box(-.05, ty + .68, 0, .07, .22, .10);
+    b.box(-.05, ty + .65, .09, .07, .16, .07);
+    b.box(-.05, ty + .65, -.09, .07, .16, .07);
+  } else if (o.official) {
     b.box(.01, ty + .64, 0, .22, .17, .23);
-    b.box(-.05, ty + .63, 0, .06, .045, .56); // wushamao wings
+    b.box(-.05, ty + .63, 0, .06, .045, .56);
   } else if (o.bambooHat) {
     b.cyl([.02, ty + .59, 0], [.02, ty + .72, 0], .34, .04, 8, 0, true);
   } else {
     b.box(.02, ty + .62, 0, .23, .11, .23);
   }
-  // Embroidered golden rank badge (补子) & jade belt
-  if (o.badge) {
-    b.col(.88, .68, .24, 3.5, 2);
-    b.box(.15, ty + .12, 0, .02, .18, .18);
-    b.col(.82, .78, .65, .8);
-    b.box(.01, ty - .12, 0, .30, .045, .48);
+  // Imperial gift woven-gold Mangyi python pattern (赐织金蟒衣) & white jade belt (白玉腰带)
+  if (o.mang) {
+    b.col(.88, .68, .24, 3.2, 2);
+    b.box(.15, ty + .14, .04, .02, .22, .24);
+    b.box(.05, ty + .27, .22, .16, .08, .08);
+    b.box(.05, ty + .27, -.22, .16, .08, .08);
+    b.col(.88, .86, .80, .9);
+    b.box(.01, ty - .11, 0, .31, .05, .49);
+  } else if (o.badge) {
+    b.col(.84, .64, .22, 2.2, 2);
+    b.box(.15, ty + .12, 0, .02, .16, .16);
   }
   b.m = null;
 }
@@ -190,8 +201,8 @@ function initDeck() {
   // Admiral Zheng He & Deputy Wang Jinghong on the Quarterdeck
   zhengG = new T.Group(); zhengG.position.copy(ZHENG); vicG.add(zhengG);
   const zb = new MB();
-  figure(zb, TR(0, 0, 0, -.18, 0, 0, 1.08), { coat: [.58, .09, .06], official: 1, badge: 1, stride: 1, legs: [.18, .16, .16] });
-  figure(zb, TR(-.75, 0, -1.15, .08, 0, 0, 1.01), { coat: [.12, .18, .36], official: 1, badge: 1, legs: [.22, .20, .20] });
+  figure(zb, TR(0, 0, 0, -.18, 0, 0, 1.08), { coat: [.58, .09, .06], sanshan: 1, mang: 1, stride: 1, legs: [.18, .16, .16] });
+  figure(zb, TR(-.75, 0, -1.15, .08, 0, 0, 1.01), { coat: [.48, .11, .07], sanshan: 1, mang: 1, legs: [.22, .20, .20] });
   const zMesh = new T.Mesh(zb.build(), propMat); zMesh.frustumCulled = false; zhengG.add(zMesh);
 
   // Chen Zuyi's pirate deck crew & fire braziers on redG
@@ -204,7 +215,7 @@ function initDeck() {
 }
 
 // 12-Plate Ebony Qianxingban (过洋牵星板十二指北辰测高器)
-const STAR_CODES = ["1°36′", "3°12′", "4°48′", "6°24′", "8°00′", "9°36′", "11°12′", "12°48′", "14°24′", "16°00′", "19°15′", "24°30′"];
+const STAR_CODES = ["1°36′", "3°12′", "4°48′", "6°24′", "8°00′", "9°36′", "11°12′", "12°48′", "14°24′", "16°00′", "17°36′", "19°12′"];
 const sig = { cur: 0, p: 0, hot: 0, pos: V3(), HX: 33.8, HZ: .2, BASE: FD + 1.48 };
 
 function initSignal() {
@@ -497,7 +508,7 @@ function initOrlop() {
 
   // Chronicler Ma Huan (马欢) & navigator standing vigil beside the chart table
   b.m = null;
-  figure(b, TR(-.35, OY, -3.18, 0, -.12, 0, 1.04), { coat: [.46, .09, .06], official: 1, badge: 1, legs: [.18, .16, .16] });
+  figure(b, TR(-.35, OY, -3.18, 0, -.12, 0, 1.04), { coat: [.48, .09, .06], sanshan: 1, mang: 1, legs: [.18, .16, .16] });
   figure(b, TR(-2.15, OY, -1.95, Math.PI * .36, -.16, 0, .99), { coat: [.12, .18, .32], official: 1 });
   figure(b, TR(1.85, OY, -2.15, -Math.PI * .42, -.15, 0, 1.0), { coat: [.28, .24, .18], kneel: 1 });
   orlG.add(new T.Mesh(b.build(), propMat));

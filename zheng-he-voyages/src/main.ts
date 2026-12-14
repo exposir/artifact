@@ -149,11 +149,11 @@ async function boot() {
   if (!GLOK) return fail("This browser could not start 3D graphics");
 
   const steps: Array<[string, () => any]> = [
-    ["Laying keels at Longjiang Shipyard", () => initFleet()],
-    ["Stepping nine masts & bamboo sails", () => { initDeck(); initSignal(); }],
-    ["Sealing thirteen watertight bulkheads", () => initGunDeck()],
+    ["Laying keels at Nanjing Treasure Shipyard", () => initFleet()],
+    ["Stepping masts & bamboo lug sails", () => { initDeck(); initSignal(); }],
+    ["Sealing watertight bulkheads", () => initGunDeck()],
     ["Lighting the Admiral’s chart cabin", () => initOrlop()],
-    ["Drawing the Nanjing-to-Africa sea chart", () => {
+    ["Drawing the Mao Kun sea chart", () => {
       initMap(); initGlyphs(); initFans(); initLabels();
       for (let i = 0; i < SCENES.length; i++) {
         const b = document.createElement("button");

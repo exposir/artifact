@@ -97,8 +97,10 @@ function mingArmadaSlot(i: number, o: Record<string, any>, t: number, speed = PA
     o.h = (hf(i + 23) - .5) * .07;
     return o;
   }
-  // Outer patrol screen junks (A0..A0+14 acting as Ming outer screen when not pirates)
-  const a = i - A0, side = a % 2 ? 1 : -1, row = a >> 1;
+  // Outer patrol screen junks (A0..A0+14 = 15 ships, so 47 + 15 = exact 62 Ming hulls; extra 2 pirate slots hidden outside Palembang)
+  const a = i - A0;
+  if (a >= 15) { o.vis = 0; o.x = -9000; o.z = 0; return o; }
+  const side = a % 2 ? 1 : -1, row = a >> 1;
   o.nation = 1;
   o.x = 560 - row * 260 + speed * t;
   o.z = side * (860 + (row % 2) * 150);
@@ -146,15 +148,15 @@ const LAY: Record<string, any> = {
   strait(i: number, o: Record<string, any>, t: number, late?: number) {
     std(i, o);
     if (i >= A0) {
-      // Chen Zuyi's 15 pirate warships blocking Palembang Strait ahead
-      const a = i - A0, row = (a / 5) | 0, col = (a % 5) - 2;
-      o.nation = 2;
-      o.x = LX + 340 + row * 135 + (hf(a + 3) - .5) * 55 - t * .5;
-      o.z = col * 155 + (hf(a + 9) - .5) * 45;
+      // Chen Zuyi's 17 pirate warships at Palembang Strait (Ming Shilu: 10 burned, 7 captured)
+      const a = i - A0, row = (a / 6) | 0, col = (a % 6) - 2.5;
+      o.nation = 2; o.vis = 1;
+      o.x = LX + 330 + row * 135 + (hf(a + 3) - .5) * 52 - t * .5;
+      o.z = col * 138 + (hf(a + 9) - .5) * 42;
       o.h = Math.PI + (hf(a + 17) - .5) * .45;
       if (late) {
-        o.dmg = .45 + hf(a) * .3;
-        if (a % 2 === 0 || i === CHEN || i === PIR_BURN) { o.burn = 1; o.m1 = .24; o.m2 = .35; }
+        o.dmg = a < 10 ? .55 + hf(a) * .25 : .25;
+        if (a < 10) { o.burn = 1; o.m1 = .24; o.m2 = .35; } // exact 10 burned, 7 captured!
       }
       return o;
     }

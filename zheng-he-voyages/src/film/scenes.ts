@@ -1,16 +1,16 @@
 /**
  * [INPUT]: 依赖 core/*、world/*、audio/navalAudio、i18n、film/choreography 与 film/hud。
- * [OUTPUT]: 注册全部 14 幕《郑和下西洋》纪录片互动剧本至 SCENES，导出 S_MAP..S13、stormCam 与场景索引函数 IX。
- * [POS]: film/ 剧本定义层，编排从永乐海图、刘家港启航、五军阵法、水密隔舱、旧港火攻、过洋牵星到宣德归航的完整叙事。
+ * [OUTPUT]: 注册全部 14 幕经《明实录》《瀛涯胜览》《天妃灵应之记》与《武备志·过洋牵星图》校勘的纪录片剧本至 SCENES，导出 S_MAP..S13 与 IX。
+ * [POS]: film/ 剧本定义层，编排从永乐三年奉诏、刘家港集结候风、宝船尺度考辨、水密隔舱、旧港之战、过洋牵星到宣德归航的完整史实叙事。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
-import { $, REDUCED, U, camera, clamp, ease, flash, lerp, sat, setLamp, smooth, waveH } from "../core/runtime";
+import { $, REDUCED, U, camera, clamp, ease, lerp, sat, setLamp, waveH } from "../core/runtime";
 import { FX, P, Post, R1 } from "../core/environment";
 import { A0, CHEN, NB, PIR_BURN, _q, shipPt, ships } from "../world/fleet";
 import { FD, GY, MAP, OY, QD, STAR_CODES, ZHENG, fans, glyphs, orl, placeFans, sig, steleMesh, zhengG } from "../world/sets";
 import { AU } from "../audio/navalAudio";
 import { EN_STAR_PORTS, ZH_HOIST_WORDS, ZH_STAR_PORTS, isZh, tx, txEpilogue } from "../i18n";
-import { ENV, FV, LAY, LX, SCENES, ST, W1, W2, _t1, addShake, after, aspect, chartCam, cloneEnv, env, lay, lerpEnv, look, lookShip, mapCam, planState, red, snapFrom, vic, view } from "./choreography";
+import { ENV, FV, LAY, SCENES, ST, W1, W2, _t1, addShake, after, aspect, chartCam, cloneEnv, env, lay, lerpEnv, look, lookShip, mapCam, planState, red, snapFrom, vic, view } from "./choreography";
 import { elClock, elSmall, setBeat, setClockLive, setHint, setLoc } from "./hud";
 
 const S_MAP: Record<string, any> = {
@@ -18,16 +18,16 @@ const S_MAP: Record<string, any> = {
   mix: { wind: .11, drone: .07, high: .012, pluck: .45 },
   beats: [
     {
-      h: "In July 1405, eighty-seven years before Columbus crossed the Atlantic, a fleet of unprecedented scale left the Yangtze River.",
-      p: "Ordered by the Yongle Emperor of Ming China, more than two hundred ocean ships—led by sixty-two giant ‘treasure ships’—carried 27,800 men out into the South China Sea."
+      h: "On 11 July 1405—eighty-seven years before Columbus—the Yongle Emperor ordered a vast Ming armada to the Western Ocean.",
+      p: "Per the Ming Veritable Records, sixty-two great treasure ships formed the core of over two hundred vessels carrying 27,800 men. Built at Nanjing’s Treasure Shipyard, they assembled at Liujiagang and waited at Changle’s Wuhumen for the winter northeast monsoon."
     },
     {
-      h: "For twenty-eight years, seven Ming armadas sailed clear across the Indian Ocean.",
-      p: "They called at Champa, Java and Malacca, crossed the Bay of Bengal to Ceylon and Calicut in India, reached Hormuz in the Persian Gulf and Aden on the Red Sea, and sailed down the Swahili coast of East Africa."
+      h: "Across twenty-eight years, seven imperial expeditions sailed clear across the Indian Ocean.",
+      p: "Crossing the ‘Western Ocean’—Ming geography’s term for waters west of Sumatra—they visited over thirty polities from Champa, Java and Malacca to Ceylon, Calicut, Hormuz, Aden and the Swahili coast of East Africa."
     },
     {
-      h: "They were not looking for colonies. They came to proclaim a dynasty and bind an ocean in trade.",
-      p: "Three years of shipbuilding at Nanjing’s Longjiang yards had turned timeless Chinese river and coastal craft into a self-sustaining city on water."
+      h: "As Zheng He’s own Changle inscription stated, their mission was ‘to proclaim virtue and treat distant peoples with kindness.’",
+      p: "They established no settler colonies, instead binding Asia and East Africa into an unprecedented network of state diplomacy, navigation charts and regulated maritime trade."
     }
   ],
   enter() { glyphs.ghost = 0; glyphs.dim.fill(0); MAP.routeK = .15; },
@@ -44,16 +44,16 @@ const S_DAWN: Record<string, any> = {
   mix: { wind: .12, sea: .20, drone: .06, creak: .65, pluck: .35 },
   beats: [
     {
-      h: "At dawn at Liujiagang, red bamboo sails rose like a wall along the estuary.",
-      p: "This is the view from the high stern pavilion of the flagship. Ahead stretched dozens of multi-masted hulls painted in vermilion lacquer and white lime putty below the waterline."
+      h: "At Liujiagang on the Yangtze estuary, crimson-and-ochre bamboo sails gathered for sacrifice to Tianfei, Goddess of the Sea.",
+      p: "Viewed from the high stern pavilion of the flagship, dozens of multi-masted Fuchuan hulls rode the tide—coated below the waterline in white tung-oil lime putty against shipworms."
     },
     {
-      h: "In command stood Zheng He, a thirty-four-year-old court eunuch from landlocked Yunnan.",
-      p: "Born Ma He to a Muslim family in the southwest mountains, he had been captured as a boy during the Ming unification wars, rose as a trusted battlefield commander under Prince Zhu Di, and was chosen for his intellect, stature and authority."
+      h: "In command stood Grand Eunuch Zheng He—wearing the inner-court Sanshan cap and imperial woven-gold python robe.",
+      p: "Born Ma He in 1371 to a Muslim family in Yunnan—whose father and grandfather had both made the pilgrimage to Mecca—he entered Prince Zhu Di’s household as a boy captive, distinguished himself in battle, and earned the surname Zheng in 1404."
     },
     {
-      h: "On board were navigators, shipwrights, physicians, Arabic interpreters and chroniclers.",
-      p: "When the bronze departure gong sounded on 11 July 1405, the fleet rode the summer tide out of the Yangtze and turned south on the coastal needle-route."
+      h: "Beside soldiers sailed navigators (Huozhang), shipwrights, physicians and Arabic interpreters.",
+      p: "Riding the river tide out of Liujiagang, the fleet coasted south to Changle in Fujian—waiting for winter’s northeast gale to push them toward Champa."
     }
   ],
   enter() { zhengG.position.copy(ZHENG); after(4.6, () => AU.gong(.82)); },
@@ -70,8 +70,8 @@ const S_CHART: Record<string, any> = {
   mix: { wind: .18, sea: .05, drone: .09, high: .012, pluck: .4 },
   beats: [
     {
-      h: "From above, the fleet was organized not as a single line, but as a floating province.",
-      p: "Nine-masted treasure ships carried envoys, silk and imperial edicts at the center. Around them sailed eight-masted horse ships, seven-masted grain ships, dedicated freshwater tankers and fast patrol warships."
+      h: "From above, the expedition was organized not as uniform warships, but as a specialized mixed armada.",
+      p: "Large multi-masted treasure ships carried envoys, imperial edicts, silk and porcelain at the core, escorted by fast horse transports, grain carriers, freshwater ships and patrol warships."
     }
   ],
   enter() { planState.s = 1; glyphs.ghost = 0; glyphs.dim.fill(0); },
@@ -84,12 +84,12 @@ const S3: Record<string, any> = {
   mix: { wind: .16, sea: .04, drone: .1, hold: .03, drum: 2.8, drumVol: .28 }, slider: true, hint: "Drag to compare fleets",
   beats: [
     {
-      h: "A European discovery squadron of that century could fit inside a single wing of the Ming anchorage.",
-      p: "When Christopher Columbus crossed the Atlantic in 1492, he had three small ships and eighty-seven men; his flagship Santa María was about twenty-six metres long. Drag the slider to unfold the Ming fleet beside them."
+      h: "Even by conservative naval-engineering estimates, a Ming treasure ship dwarfed fifteenth-century European explorers.",
+      p: "Columbus crossed the Atlantic in 1492 with three small vessels and 87 men; Santa María was roughly 26 metres long. While the History of Ming records 44-zhang (~130m) hulls, modern shipwright scholarship places main ocean treasure ships around 60 to 75 metres—still several times Santa María’s displacement."
     },
     {
-      h: "Zheng He’s fleet sailed in a five-division ‘Flying Geese’ formation built to endure months without land.",
-      p: "Vanguard warships scouted shoals ahead, flank divisions screened against pirates, and supply tankers transferred fresh water and grain by boat—allowing 27,800 people to cross open oceans together."
+      h: "Coordinated by flags, gongs and night lanterns, the fleet sustained 27,800 people across open oceans.",
+      p: "Fast vanguard ships sounded reefs ahead while supply vessels ferried grain and fresh water—allowing main squadrons and detached sub-fleets (Fenzong) to link dozens of Indian Ocean ports."
     }
   ],
   enter() { planState.s = 0; this.tg = 0; this.drag = false; $("#plan").value = 0; glyphs.ghost = 1; glyphs.dim.fill(0); },
@@ -116,12 +116,12 @@ const S_CATCH: Record<string, any> = {
   mix: { wind: .22, sea: .28, drone: .08, hold: .04, creak: .7, pluck: .5 },
   beats: [
     {
-      h: "How did wooden ships of such size survive the open ocean without snapping or stalling?",
-      p: "Unlike square canvas sails that collapse when wind shifts, Chinese lug sails were stiffened with horizontal bamboo battens. Even torn or reefed half-way down, every panel still caught quartering winds like a wing."
+      h: "Chinese ocean junks combined deep-V Fuchuan hulls with bamboo-battened lug sails.",
+      p: "Stiffened by horizontal bamboo ribs and controlled by multi-strand sheet fans, balanced lug sails stayed taut across quartering winds, could be reefed section by section in squalls, and kept pulling even if torn."
     },
     {
-      h: "The deeper secret lay out of sight, beneath the waterline.",
-      p: "High flaring Fuchuan bows split head seas while stern axial rudders could be raised in shallow straits or lowered deep in blue water for stability."
+      h: "At the stern hung a massive axial rudder that could be raised in shoals or lowered deep at sea.",
+      p: "And inside the hull lay a structural invention Western shipbuilding would not adopt for centuries."
     }
   ],
   enter() { this.ns = 0; },
@@ -145,12 +145,12 @@ const S_HOLD: Record<string, any> = {
   mix: { sea: .08, drone: .08, hold: .05, creak: .85 },
   beats: [
     {
-      h: "Inside the hull, thirteen transverse bulkheads divided the ship into watertight compartments.",
-      p: "Perfected by Chinese shipwrights since the Tang and Song dynasties, caulked nanmu bulkheads meant that if a reef breached one hold, seawater stayed trapped there while the ship sailed on—and each wall braced the wide hull like iron ribs."
+      h: "Transverse nanmu bulkheads divided the lower hull into independent watertight compartments.",
+      p: "Documented in Chinese wrecks from Quanzhou to Penglai and noted by Marco Polo, caulked bulkheads trapped flooding inside a single breached bay while acting as transverse ribs that stiffened the broad hull."
     },
     {
-      h: "Stacked between the ribs rode the currency of Ming diplomacy.",
-      p: "Kiln-fresh blue-and-white porcelain from Jingdezhen, bolts of Jiangnan silk, tea, ironware and sealed cisterns of fresh river water filled the holds—soon to be traded for Malabar pepper, frankincense and cobalt."
+      h: "Stowed between the bulkheads rode imperial gifts and trade goods bound for thirty kingdoms.",
+      p: "Blue-and-white Jingdezhen porcelain, Jiangnan silks, tea, ironware and copper coin strings ballasted the keel—to return laden with Malabar pepper, incense, sappanwood and imported cobalt pigment."
     }
   ],
   enter() {
@@ -177,12 +177,12 @@ const S6: Record<string, any> = {
   mix: { wind: .15, sea: .18, drone: .12, tense: .14, roar: .08, drum: 1.8, drumVol: .46, creak: .55 },
   beats: [
     {
-      h: "Zheng He sought peaceful trade, yet his armada carried bronze cannon—and in 1407 had to use them.",
-      p: "On the first voyage home through Sumatra’s Palembang Strait, pirate warlord Chen Zuyi—who had plundered passing ships for years—feigned surrender while massing fifteen vessels to ambush the treasure fleet at night."
+      h: "On the first voyage home in 1407, pirate chief Chen Zuyi plotted a night ambush at Palembang.",
+      p: "Originally from Chaozhou in Guangdong, Chen had seized old Srivijaya’s strait and raided envoys. Warned secretly by local overseas-Chinese leader Shi Jinqing, Zheng He prepared his warships for a counterstrike."
     },
     {
-      h: "Warned in advance, Zheng He launched a windward fire attack that shattered the pirate fleet.",
-      p: "Fire-arrows and bronze breech-loading cannon ignited ten pirate hulls in the narrow strait, killing over five thousand raiders and taking Chen Zuyi alive back to Nanjing. For decades afterward, the strait stayed open to every merchant sail."
+      h: "Using windward fire attacks and bronze Wankouchong cannon, Zheng He burned ten pirate ships and captured seven.",
+      p: "Chen Zuyi was brought back to Nanjing for execution, and the Ming court established the Old Port Pacification Commission under Shi Jinqing—securing the southern sea passage between the oceans."
     }
   ],
   enter() { this.nf = 1.6; this.burning = false; lay.arg = 0; fans.k.value = 0; },
@@ -215,7 +215,7 @@ const S6: Record<string, any> = {
     if (this.nf < 0 && ST.k > .55 && (this.burning || t > 4.5)) {
       this.nf = this.burning ? R1(.28, .7) : R1(.8, 1.5);
       const src = ships[(Math.random() * 5) | 0];
-      const dst = ships[A0 + ((Math.random() * 12) | 0)];
+      const dst = ships[A0 + ((Math.random() * 14) | 0)];
       FX.shot(src.x + 18, 10, src.z + R1(-8, 8), 1, R1(-.15, .15), 1.35);
       AU.cannon(.32, .55);
       after(.75, () => {
@@ -235,10 +235,10 @@ SCENES.push(S6);
 
 const S5: Record<string, any> = {
   time: "00:30", loc: "Foredeck Star Platform", env: "star", set: "sea", lay: "cruise", arg: 40, auto: 78, trans: 4.2, custom: true, hint: "Tap, or drag to sight Polaris",
-  intro: "Once beyond Sumatra into the open Indian Ocean, coastlines vanished. Navigators steered by a magnetic water compass by day and twelve small squares of ebony by night: the Qianxingban, or star-board. Hold a board at arm’s length between horizon and the North Star—each ‘finger’ of width fixed a known latitude.",
-  outro: "At twelve fingers Polaris stood high outside Fujian; by one finger near Borneo it barely cleared the waves. Combined with measured watch-incense speed, Ming pilots hit Ceylon and East Africa across thousands of miles of open water.",
+  intro: "Crossing the open Indian Ocean west of Sumatra—what pilots called ‘Guoyang’—sailors steered by a 24-azimuth water compass and twelve graduated ebony squares: the Qianxingban. Held at arm’s length between sea horizon and Polaris, each ‘finger’ equalled roughly 1°36′ of stellar altitude, fixing latitude across open water.",
+  outro: "The four surviving Star-Sighting Charts in the Wubei Zhi record exact altitudes: one finger off Pulau Weh, seven fingers departing India’s Deogarh, eleven fingers (17°36′) at Oman’s Ras ash-Shajar, and fourteen fingers entering Hormuz—pairing Polaris in the north with the Southern Cross (‘Lantern Star’) near the equator.",
   mix: { wind: .08, sea: .14, drone: .06, hold: .06, high: .022, creak: .4 },
-  words: ["Hold", "ebony", "to", "the", "North", "Star:", "one", "finger", "Malacca,", "seven", "Calicut,", "twelve home."],
+  words: ["Ebony", "against", "the", "North", "Star:", "one", "finger", "Pulau Weh,", "seven", "Deogarh,", "eleven", "Oman."],
   enter() {
     sig.cur = 0; sig.p = 0; sig.hot = 0;
     this.ph = "wait"; this.w = 3.8; this.n = 0; this.code = ""; this.fin = false; this.fast = false; this.drag = false;
@@ -287,7 +287,7 @@ const S5: Record<string, any> = {
           const Sm = $("#small"); Sm.classList.remove("on");
           after(.7, () => { if (this.fin) { Sm.textContent = tx(this.outro); Sm.classList.remove("out"); requestAnimationFrame(() => Sm.classList.add("on")); } });
           ST.autoAt = ST.t + 13;
-          this.code = tx("<b>24°30′</b>12 fingers · Homeward to China");
+          this.code = tx("<b>19°12′</b>12 fingers · North Arabian Sea (14 at Hormuz)");
         } else {
           sig.p = 0; sig.cur++; this.ph = "up";
         }
@@ -309,12 +309,12 @@ const S8: Record<string, any> = {
   mix: { wind: .10, sea: .14, drone: .08, hold: .045, creak: .35, pluck: .55 },
   beats: [
     {
-      h: "At the narrow waist of Malacca, Zheng He built a fortified wooden depot—the Guanchang.",
-      p: "Because ships had to wait months for the seasonal monsoon winds to reverse, Malacca became the armada’s central storehouse and assembly point, helping a young port kingdom grow into Southeast Asia’s greatest emporium."
+      h: "At Malacca’s narrow strait, Zheng He erected a palisaded timber depot—the Guanchang.",
+      p: "Because Indian Ocean voyages were governed by semi-annual monsoon reversals, Malacca served as the fleet’s central storehouse for grain, treasure and ship repairs—and Ming recognition elevated Malacca into Southeast Asia’s premier sultanate port."
     },
     {
-      h: "Under lantern light in one bay lay ships from China, Java, India and Arabia.",
-      p: "Detachments waited here for detachments returning from Bengal or Siam before re-forming the grand fleet for the long leap west across the Bay of Bengal."
+      h: "In one lantern-lit roadstead anchored Chinese treasure junks, Javanese coasters and Indian Ocean dhows.",
+      p: "Sub-fleets returning from Siam or Bengal reassembled here before riding the northeast monsoon west toward Ceylon and India."
     }
   ],
   enter() {
@@ -339,16 +339,16 @@ const S8: Record<string, any> = {
 SCENES.push(S8);
 
 const S9: Record<string, any> = {
-  time: "12:00", year: "1411", loc: "Off Calicut, Malabar Coast", env: "calicut", set: "sea", lay: "calicut", trans: 4.2, textAt: 2.4,
+  time: "12:00", year: "1407", loc: "Off Calicut, Malabar Coast", env: "calicut", set: "sea", lay: "calicut", trans: 4.2, textAt: 2.4,
   mix: { wind: .11, sea: .16, drone: .07, hold: .04, creak: .4, pluck: .6 },
   beats: [
     {
-      h: "Ten days west of Ceylon lay Calicut, the great pepper capital of India’s Malabar Coast—and the destination of every first voyage.",
-      p: "Here Zheng He erected a stone pavilion stele inscribed: ‘More than a hundred thousand li from China, the peoples share one harmony.’ Ming envoys bestowed official seals without seizing a fort or taxing a harbour."
+      h: "At Calicut on India’s Malabar Coast—terminus of the first three voyages’ main trunk—Zheng He erected a commemorative pavilion stele in 1407.",
+      p: "Recorded by interpreter Ma Huan in Yingyai Shenglan, its inscription read: ‘More than a hundred thousand li from China, people and things flourish alike in shared peaceful harmony (Xi-Hao-Tong-Feng), carved in stone forever.’"
     },
     {
-      h: "Trade at Calicut was settled not by cannon, but by a clasp of hands.",
-      p: "As chronicler Ma Huan recorded on deck, local brokers and Ming officials calculated silk and pepper prices down to the finest fraction in front of witnesses, clapped hands once, and never broke the price afterward."
+      h: "Wholesale trade at Calicut was sealed not by coercion, but by a public clasp of hands.",
+      p: "Two local Chetty brokers boarded to appraise every silk bolt and porcelain crate with Ming officials, reckoned pepper and gem prices on fingers and abacus before witnesses, clapped hands once, and never altered the bargain regardless of market swings."
     }
   ],
   enter() { steleMesh.visible = true; after(3.2, () => AU.bell(2)); },
@@ -370,12 +370,12 @@ const S11: Record<string, any> = {
   mix: { wind: .16, sea: .22, drone: .09, hold: .05, high: .015, creak: .4, pluck: .45 },
   beats: [
     {
-      h: "From the fourth voyage onward, the red sails pushed past Arabia to the Swahili cities of East Africa.",
-      p: "Crossing more than six thousand nautical miles from Nanjing, Ming squadrons anchored off Mogadishu, Barawa and Malindi—trading porcelain shards that still wash onto Kenyan beaches six centuries later."
+      h: "In 1414 Bengal re-gifted an African giraffe to Nanjing; in 1415 envoys from Malindi brought another directly from East Africa.",
+      p: "Known in Arabic as zarāfah and in Somali as giri—sounding close to Qilin—these embassies prompted Zheng He’s fifth (1417–1419) and sixth (1421–1422) voyages to escort envoys all the way to the Swahili coast."
     },
     {
-      h: "From Malindi came ambassadors bearing a gentle, towering creature China called the Qilin.",
-      p: "It was an African giraffe—whose Somali name ‘giri’ sounded uncannily like Qilin, the mythical beast of peace. Envoys from more than thirty kingdoms travelled voluntary passage aboard the treasure ships to Nanjing and Beijing."
+      h: "Ming squadrons anchored off Mogadishu, Barawa, Malindi and Mombasa, more than six thousand nautical miles from Nanjing.",
+      p: "Ambassadors from over thirty kingdoms took voluntary passage aboard the treasure ships to China, while Ming celadon and blue-and-white shards entered East African pillar tombs and museum collections."
     }
   ],
   cam(t: number, P2: any) {
@@ -397,8 +397,8 @@ const S12: Record<string, any> = {
   mix: { wind: .52, howl: .07, sea: .44, rain: .10, drone: .08, tense: .09, creak: 1.25 },
   beats: [
     {
-      h: "Yet twenty-eight years across two oceans exacted a relentless human price.",
-      p: "Caught between shifting monsoons in the Bay of Bengal and Arabian Sea, mountain swells snapped hardwood spars and lightning split the dark; thousands of sailors were buried in foreign ports from Champa to Ceylon, never seeing the Yangtze again."
+      h: "Across twenty-eight years, open-ocean monsoons and tropical disease took a heavy toll on the crews.",
+      p: "Caught in seasonal cyclones between Ceylon and Arabia, giant waves battered hulls and lightning split the dark; thousands of Ming sailors died on duty and were buried in overseas ports from Champa and Malacca to Calicut."
     }
   ],
   enter() { this.nl = 2.8; this.lt = 0; this.ns = 0; },
@@ -429,12 +429,12 @@ const S10: Record<string, any> = {
   mix: { hold: .075, drone: .045, sea: .04, creak: .38, pluck: .28 },
   beats: [
     {
-      h: "In 1433, on the homeward leg of his seventh voyage, sixty-two-year-old Zheng He died at sea off Calicut.",
-      p: "His body was committed to the Indian Ocean he had crossed for nearly three decades, while Deputy Commander Wang Jinghong brought the great fleet home to Liujiagang that July—and a symbolic tomb was laid on Niushou Hill outside Nanjing."
+      h: "After the Ming capital moved north to Beijing in 1421, court policy shifted toward northern frontier defense.",
+      p: "The Hongxi Emperor suspended expeditions in 1424. Six years later, the Xuande Emperor commissioned sixty-year-old Zheng He for one final seventh voyage (1430–1433)—and in early 1433, returning from Calicut, Zheng He died at sea at age sixty-two."
     },
     {
-      h: "When the seventh fleet dropped anchor, Ming China turned inward—and never sent another.",
-      p: "With the capital moved north to Beijing to face Mongol cavalry and treasury costs rising, court scholars halted ocean expeditions. The giant hulls rotted at Nanjing, leaving Ma Huan’s accounts and the twenty-foot ‘Zheng He Sea Chart’ glowing in quiet archives."
+      h: "No eighth treasure armada ever sailed; later in the Chenghua era, officials hid the court’s voyage dossiers.",
+      p: "Yet the knowledge survived: Ma Huan, Fei Xin and Gong Zhen published eyewitness chronicles, and Mao Yuanyi preserved the twenty-foot ‘Zheng He Sea Chart’ and four Star-Sighting diagrams in his 1621 Wubei Zhi."
     }
   ],
   swells: [3.2, 6.8, 10.5, 15.2, 20.5],
@@ -473,11 +473,11 @@ const S13: Record<string, any> = {
   mix: { drone: .03, hold: .02 },
   beats: [
     {
-      h: "Sixty-five years after the last treasure ship came home, three small Portuguese vessels rounded Africa into the same Indian Ocean.",
-      p: "Where Zheng He had come with 27,800 men, stone steles and clapped-hand trade, European empires arrived with fortresses and permanent naval monopoly—remaking the modern world along sea lanes Ming pilots had already charted."
+      h: "Sixty-five years after the seventh fleet returned, Vasco da Gama’s three Portuguese ships rounded Africa into Calicut.",
+      p: "Guided across the Arabian Sea by local Indian Ocean pilots along monsoon lanes Ming navigators had charted decades earlier, European powers came with permanent forts and naval monopoly—opening an age of global maritime empires."
     },
     {
-      h: "History turned on a choice: China had the ships to rule every ocean, and chose instead to furl its sails.",
+      h: "History turned on a strategic choice: fifteenth-century China possessed the ships and astronomy to span every ocean, and chose instead to guard its continental frontier.",
       p: ""
     }
   ],

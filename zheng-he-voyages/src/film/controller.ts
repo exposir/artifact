@@ -32,20 +32,20 @@ function initLabels() {
   L = mkLabel("The Ming Treasure Armada", "", (p: any) => { if (!(on(S_DAWN, .95) && ST.beat === 0)) return false; const s = ships[2]; p.set(s.x, 78, s.z); }); L.ax = -50; L.ay = -100;
 
   // Act 2: Above the Fleet Chart
-  L = mkLabel("<b>62</b>Nine-masted & large treasure ships", "ink", (p: any) => { if (!on(S_CHART)) return false; p.set(160, 0, -520); }); L.ax = -50; L.ay = -100;
-  L = mkLabel("<b>27,800</b>Sailors, envoys, physicians & troops", "ink", (p: any) => { if (!on(S_CHART)) return false; p.set(-540, 0, 620); }); L.ax = -50; L.ay = 0;
-  L = mkLabel("Monsoon &rarr;", "ink", (p: any) => { if (!on(S_CHART)) return false; p.set(-980, 0, -680); }); L.ax = -50;
+  L = mkLabel("<b>62</b>Large treasure ships (over 200 vessels in all)", "ink", (p: any) => { if (!on(S_CHART)) return false; p.set(160, 0, -520); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("<b>27,800</b>Officials, navigators, troops & artisans", "ink", (p: any) => { if (!on(S_CHART)) return false; p.set(-540, 0, 620); }); L.ax = -50; L.ay = 0;
+  L = mkLabel("NE Monsoon &rarr;", "ink", (p: any) => { if (!on(S_CHART)) return false; p.set(-980, 0, -680); }); L.ax = -50;
 
   // Act 3: Scale & Formation Slider (Columbus 1492 vs Ming Armada)
   L = mkLabel("<b>3</b>Columbus’s squadron, 1492 (87 men)", "ink blue", (p: any) => { if (!(on(S3) && planState.s < .32)) return false; p.set(-105, 0, 245); }); L.ax = -50; L.ay = 0;
-  L = mkLabel("Santa María · ~26m (ghost: Zheng He flagship)", "ink", (p: any) => { if (!(on(S3) && planState.s < .32)) return false; p.set(-90, 0, -25); }); L.ax = -50; L.ay = -100;
-  L = mkLabel("Central Flagship · Nine masts", "ink red", (p: any) => { if (!(on(S3) && planState.s > .72)) return false; p.set(180, 0, -160); }); L.ax = -50; L.ay = -100;
-  L = mkLabel("Five-division ‘Flying Geese’ cruising array", "ink", (p: any) => { if (!(on(S3) && planState.s > .72)) return false; p.set(360, 0, -760); }); L.ax = -50; L.ay = -100;
-  L = mkLabel("<b>24</b>Grain & freshwater ships", "ink", (p: any) => { if (!(on(S3) && planState.s > .72)) return false; p.set(-780, 0, 540); }); L.ax = -50; L.ay = 0;
+  L = mkLabel("Santa María · ~26m (ghost: ~70m Ming treasure ship)", "ink", (p: any) => { if (!(on(S3) && planState.s < .32)) return false; p.set(-90, 0, -25); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("Central Flagship · Multi-masted Baochuan", "ink red", (p: any) => { if (!(on(S3) && planState.s > .72)) return false; p.set(180, 0, -160); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("Escort warships & horse transports on flanks", "ink", (p: any) => { if (!(on(S3) && planState.s > .72)) return false; p.set(360, 0, -760); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("<b>24</b>Grain & freshwater supply ships", "ink", (p: any) => { if (!(on(S3) && planState.s > .72)) return false; p.set(-780, 0, 540); }); L.ax = -50; L.ay = 0;
 
   // Act 6: Palembang Strait Fire Counterstrike
-  L = mkLabel("Chen Zuyi’s pirate ambush (15 ships)", "", (p: any) => { if (!(on(S6) && fans.k.value > .45 && !S6.burning)) return false; const s = ships[CHEN]; p.set(s.x, 58, s.z); }); L.ax = -50; L.ay = -100;
-  L = mkLabel("Windward bronze cannon & fire-arrows", "", (p: any) => { if (!(on(S6) && fans.k.value > .65 && !S6.burning)) return false; p.set(vic.x + 210, 18, vic.z + 40); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("Chen Zuyi’s pirate fleet (17+ vessels)", "", (p: any) => { if (!(on(S6) && fans.k.value > .45 && !S6.burning)) return false; const s = ships[CHEN]; p.set(s.x, 58, s.z); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("Windward fire attack & bronze Wankouchong", "", (p: any) => { if (!(on(S6) && fans.k.value > .65 && !S6.burning)) return false; p.set(vic.x + 210, 18, vic.z + 40); }); L.ax = -50; L.ay = -100;
 
   // Act 7: 12-Finger Qianxingban Star-Board Code Readout
   L = mkLabel("", "code", (p: any, l: any) => {
@@ -56,11 +56,11 @@ function initLabels() {
 
   // Act 8: Malacca Depot Orbit
   L = mkLabel("Zheng He’s Flagship", "", (p: any) => { if (!on(S8, .8)) return false; p.set(vic.x, 90, vic.z); }); L.ax = -50; L.ay = -100;
-  L = mkLabel("Malacca fortified supply depot", "", (p: any) => { if (!on(S8, .8)) return false; const s = ships[FU]; p.set(s.x, 75, s.z); }); L.ax = -50; L.ay = -100;
-  L = mkLabel("Supply & horse ships at anchor", "", (p: any) => { if (!on(S8, .8)) return false; const s = ships[A0 + 3]; p.set(s.x, 65, s.z); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("Malacca fortified Guanchang depot", "", (p: any) => { if (!on(S8, .8)) return false; const s = ships[FU]; p.set(s.x, 75, s.z); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("Supply & horse ships awaiting the monsoon", "", (p: any) => { if (!on(S8, .8)) return false; const s = ships[A0 + 3]; p.set(s.x, 65, s.z); }); L.ax = -50; L.ay = -100;
 
   // Act 9: Calicut Stone Stele
-  L = mkLabel("Stele of Calicut · ‘100,000 li from China’", "", (p: any) => { if (!on(S9, .85)) return false; shipPt(vic, -13.2, QD + 3.4, -3.2, p); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("Calicut Stele (1407) · ‘100,000 li from China’", "", (p: any) => { if (!on(S9, .85)) return false; shipPt(vic, -13.2, QD + 3.4, -3.2, p); }); L.ax = -50; L.ay = -100;
 }
 
 function beginScene(sc: any, snap: boolean) {

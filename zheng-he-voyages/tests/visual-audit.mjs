@@ -248,7 +248,7 @@ try {
     console.log(`${a.name.padEnd(20)} | ${a.clock} (yr=${a.yearMode},live=${a.liveMode}) | ${a.loc} | ${a.line.slice(0, 32)} | labels=${a.visibleLabels.length}`);
   }
   const zhMissing = zh.acts.filter((a) => a.name !== "00-title-curtain" && (!a.line || !/[\u4e00-\u9fff]/.test(a.line)));
-  const enCjkLeak = en.acts.filter((a) => /[\u4e00-\u9fff]/.test(a.line + a.small + a.loc + a.visibleLabels.join("")));
+  const enCjkLeak = en.acts.filter((a) => /[\u4e00-\u9fff\u0900-\u097f]/.test(a.line + a.small + a.loc + a.visibleLabels.join("")));
   console.log(`\nZH console/shader errors: ${zh.errs.length} | Missing/untranslated ZH lines: ${zhMissing.length}`);
   console.log(`EN console/shader errors: ${en.errs.length} | Stray CJK leaks in EN: ${enCjkLeak.length}`);
   if (zh.errs.length) console.error("ZH Errors:", zh.errs);

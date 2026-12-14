@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 core/runtime 的 T/U/waveH/math 工具与 core/environment 的 sea。
- * [OUTPUT]: 提供程序化网格构建器 MB、明代九桅宝船生成器 buildShip、62 艘舰队数组 ships、initFleet、updateFleet 与 shipPt。
- * [POS]: world/ 舰队几何与运动层，负责大明五军宝船编队、旧港海盗船及对比船只的参数化建模、竹篾硬帆着色与实时波浪姿态。
+ * [OUTPUT]: 提供程序化网格构建器 MB、明代多桅宝船福船生成器 buildShip、64 船数组 ships（62 艘大明宝船编队 + 17 艘旧港海盗船复用槽位 + 哥伦布对比船）、initFleet、updateFleet 与 shipPt。
+ * [POS]: world/ 舰队几何与运动层，负责大明六十二艘宝船编队、旧港海盗船及对比船只的参数化建模、竹篾硬帆着色与实时波浪姿态。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import type * as THREE from "three";
@@ -423,7 +423,7 @@ const shipMat = new T.ShaderMaterial({
     }`
 });
 
-const NB = 47, NA = 15, NS = NB + NA;
+const NB = 47, NA = 17, NS = NB + NA;
 const BAO = 0, FU = 12, A0 = NB, CHEN = A0 + 7, PIR_BURN = A0 + 4;
 const ships: any[] = [], fleet: Record<string, any> = {};
 
