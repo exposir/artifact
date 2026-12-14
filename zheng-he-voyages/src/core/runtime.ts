@@ -1,219 +1,131 @@
 /**
- * [INPUT]: 依赖 three/webgpu 的 WebGPURenderer、PostProcessing 与灯光；依赖 three/tsl 的合成节点；依赖核心海天、粒子与类型契约。
- * [OUTPUT]: 提供 createRenderSystem，组装场景、相机、灯光、OceanSky、3072 粒 compute 粒子与电影后期。
- * [POS]: core/ 的渲染总装入口；main.ts 调用一次并在每帧把环境、时间、淡入淡出与闪光送入此系统。
+ * [INPUT]: 依赖 three 与宿主页面 #gl / #hud DOM 节点。
+ * [OUTPUT]: 提供 Three.js 别名 T、数学工具、WebGL 渲染器、主场景/相机、全局 uniforms U、波浪函数 waveH 与动态灯光控制。
+ * [POS]: core/ 底层运行时与渲染上下文单源，供全部场景、海面、宝船舰队与电影编排模块消费。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
-import * as THREE from "three/webgpu";
-type UniformNode<_T = any> = any;
-import {
-  float,
-  hash,
-  length,
-  luminance,
-  mix,
-  pass,
-  saturate,
-  screenCoordinate,
-  screenUV,
-  smoothstep,
-  uniform,
-  vec3,
-  vec4,
-} from "three/tsl";
-import { bloom } from "three/addons/tsl/display/BloomNode.js";
-import { createOceanSky } from "./oceanSky";
-import { createParticleSystem } from "./particles";
-import type { EnvPreset, RenderSystem, Vec3Tuple } from "./types";
+import * as THREE from "three";
 
-interface PostUniforms {
-  uTime: UniformNode<"float">;
-  uBloomStrength: UniformNode<"float">;
-  uBloomThreshold: UniformNode<"float">;
-  uVignette: UniformNode<"float">;
-  uGrain: UniformNode<"float">;
-  uFade: UniformNode<"float">;
-  uFlash: UniformNode<"float">;
-}
+THREE.ColorManagement.enabled = false;
 
-function setColor(target: THREE.Color, value: Vec3Tuple): void {
-  target.setRGB(value[0], value[1], value[2]);
-}
-
-function normalizeDirection(value: Vec3Tuple, out: THREE.Vector3): THREE.Vector3 {
-  out.set(value[0], value[1], value[2]);
-  if (out.lengthSq() === 0) out.set(0.25, 0.4, -0.88);
-  return out.normalize();
-}
-
-function createPostProcessing(
-  renderer: THREE.WebGPURenderer,
-  scene: THREE.Scene,
-  camera: THREE.PerspectiveCamera,
-): { post: THREE.PostProcessing; uniforms: PostUniforms } {
-  const uniforms: PostUniforms = {
-    uTime: uniform(0).setName("uPostTime"),
-    uBloomStrength: uniform(0.72).setName("uBloomStrength"),
-    uBloomThreshold: uniform(0.72).setName("uBloomThreshold"),
-    uVignette: uniform(0.62).setName("uVignette"),
-    uGrain: uniform(0.16).setName("uGrain"),
-    uFade: uniform(0).setName("uFade"),
-    uFlash: uniform(0).setName("uFlash"),
-  };
-
-  const post = new THREE.PostProcessing(renderer);
-  const scenePass = pass(scene, camera);
-  const sceneColor = scenePass.getTextureNode("output");
-  const bloomPass = bloom(
-    sceneColor,
-    uniforms.uBloomStrength,
-    0.68,
-    uniforms.uBloomThreshold,
-  );
-  bloomPass.smoothWidth.value = 0.018;
-  bloomPass.bloomTintColors[0].set(1.0, 0.86, 0.68);
-  bloomPass.bloomTintColors[1].set(1.0, 0.78, 0.55);
-  bloomPass.bloomTintColors[2].set(0.96, 0.74, 0.56);
-  bloomPass.bloomTintColors[3].set(0.8, 0.73, 0.66);
-  bloomPass.bloomTintColors[4].set(0.66, 0.74, 0.8);
-
-  const composite = sceneColor.add(bloomPass);
-  const luma = saturate(luminance(composite.rgb));
-  const warmGrade = composite.rgb.mul(vec3(1.035, 1.0, 0.925));
-  const graded = mix(composite.rgb, warmGrade, luma.mul(0.32));
-  const flashColor = mix(graded, vec3(0.92, 0.96, 1), saturate(uniforms.uFlash).mul(0.72));
-  const vignetteDistance = length(screenUV.sub(0.5));
-  const vignette = float(1).sub(
-    smoothstep(0.24, 0.76, vignetteDistance).mul(uniforms.uVignette),
-  );
-  const grain = hash(
-    screenCoordinate.x
-      .add(screenCoordinate.y.mul(17.13))
-      .add(uniforms.uTime.mul(7.73)),
-  ).sub(0.5).mul(uniforms.uGrain.mul(0.085));
-  const faded = flashColor.mul(float(1).sub(saturate(uniforms.uFade)));
-  const finalColor = faded.add(grain).mul(vignette);
-
-  post.outputNode = vec4(finalColor, 1);
-  return { post, uniforms };
-}
-
-export async function createRenderSystem(canvas: HTMLCanvasElement): Promise<RenderSystem> {
-  const renderer = new THREE.WebGPURenderer({
-    canvas,
-    antialias: true,
-    powerPreference: "high-performance",
-  });
-  await renderer.init();
-  renderer.toneMapping = THREE.AgXToneMapping;
-  renderer.toneMappingExposure = 1;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor(0x061016, 1);
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x061016);
-  const fog = new THREE.FogExp2(0x24383d, 0.00042);
-  scene.fog = fog;
-
-  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 7000);
-  camera.position.set(0, 24, 72);
-  camera.lookAt(0, 2, 0);
-
-  const seaGroup = new THREE.Group();
-  seaGroup.name = "Sea";
-  scene.add(seaGroup);
-
-  const sunLight = new THREE.DirectionalLight(0xffd6a0, 3.4);
-  sunLight.name = "Sun";
-  const sunTarget = new THREE.Object3D();
-  sunTarget.name = "SunTarget";
-  sunLight.target = sunTarget;
-  scene.add(sunLight, sunTarget);
-
-  const hemisphere = new THREE.HemisphereLight(0x8fb8ce, 0x0a2932, 1.35);
-  hemisphere.name = "SeaAndSkyFill";
-  scene.add(hemisphere);
-
-  const shipLantern = new THREE.PointLight(0xff9a42, 18, 150, 2);
-  shipLantern.name = "AmberShipLantern";
-  shipLantern.position.set(0, 7, -30);
-  seaGroup.add(shipLantern);
-
-  const oceanSky = createOceanSky(scene, seaGroup);
-  const particles = createParticleSystem(scene);
-  const { post, uniforms: postUniforms } = createPostProcessing(renderer, scene, camera);
-
-  const sunDirection = new THREE.Vector3();
-  const sunColor = new THREE.Color();
-  const skyColor = new THREE.Color();
-  const groundColor = new THREE.Color();
-  const fogColor = new THREE.Color();
-  const lanternColor = new THREE.Color();
-  const backend = renderer.backend as unknown as { isWebGPUBackend?: boolean };
-
-  const applyEnv = (env: EnvPreset, time: number): void => {
-    normalizeDirection(env.sunDir, sunDirection);
-    setColor(sunColor, env.sunCol);
-    setColor(skyColor, env.skyHorizon);
-    setColor(groundColor, env.waterDeep);
-    setColor(fogColor, env.fogCol);
-    lanternColor.setRGB(1, 0.42, 0.1);
-
-    const chartAttenuation = 1 - Math.min(Math.max(env.chartMode, 0), 1) * 0.52;
-    sunLight.color.copy(sunColor);
-    sunLight.intensity = (2.4 + env.sunGlow * 1.8) * chartAttenuation;
-    sunLight.position.copy(sunDirection).multiplyScalar(620);
-    sunTarget.position.set(0, 0, 0);
-
-    hemisphere.color.copy(skyColor);
-    hemisphere.groundColor.copy(groundColor);
-    hemisphere.intensity = (0.9 + env.ambCol[0] * 0.4 + env.ambCol[1] * 0.35) * chartAttenuation;
-
-    shipLantern.color.copy(lanternColor);
-    shipLantern.intensity = env.lanternGlow * 42 * (1 - Math.min(env.chartMode, 1) * 0.28);
-
-    fog.color.copy(fogColor);
-    fog.density = env.fogDensity;
-
-    renderer.toneMappingExposure = env.exposure;
-    postUniforms.uTime.value = time;
-    postUniforms.uBloomStrength.value = env.bloomStrength * (1 + env.lightning * 0.35);
-    postUniforms.uBloomThreshold.value = env.bloomThreshold;
-    postUniforms.uVignette.value = env.vignette;
-    postUniforms.uGrain.value = env.grain;
-    oceanSky.update(time, camera, env);
-  };
-
-  const resize = (w: number, h: number): void => {
-    const width = Math.max(1, Math.floor(w));
-    const height = Math.max(1, Math.floor(h));
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-  };
-
-  const initialWidth = canvas.clientWidth || canvas.width || 1280;
-  const initialHeight = canvas.clientHeight || canvas.height || 720;
-  resize(initialWidth, initialHeight);
-
-  return {
-    renderer,
-    scene,
-    camera,
-    seaGroup,
-    particles,
-    isWebGPU: backend.isWebGPUBackend === true,
-    applyEnv,
-    resize,
-    render(time: number, dt: number, env: EnvPreset, fade: number, flash: number): void {
-      applyEnv(env, time);
-      particles.mesh.position.x = camera.position.x;
-      particles.mesh.position.z = camera.position.z;
-      particles.update(renderer, time, Math.min(Math.max(dt, 0), 0.08), env);
-      postUniforms.uFade.value = Math.min(Math.max(fade, 0), 1);
-      postUniforms.uFlash.value = Math.min(Math.max(flash, 0), 1.5);
-      post.render();
-    },
+const T = THREE, $ = (s: string): any => document.querySelector(s);
+const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const sat = (x: number) => clamp(x, 0, 1);
+const smooth = (a: number, b: number, x: number) => { const t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const ease = (t: number) => { t = sat(t); return t * t * t * (t * (t * 6 - 15) + 10); };
+const V3 = (x?: number, y?: number, z?: number) => new T.Vector3(x, y, z);
+function rng(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MOBILE = matchMedia("(pointer: coarse)").matches || Math.min(innerWidth, innerHeight) < 620;
+const Q = MOBILE
+  ? { dpr: 2, scale: .78, rings: 72, segs: 96, pcap: 900, bloom: 4, fxaa: false, hiSail: 6, hiHull: 30 }
+  : { dpr: 2, scale: 1, rings: 110, segs: 160, pcap: 2200, bloom: 5, fxaa: true, hiSail: 8, hiHull: 42 };
+const canvas = $("#gl");
+let renderer: THREE.WebGLRenderer, GLOK = true;
+try {
+  renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance", stencil: false });
+} catch {
+  GLOK = false;
+}
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(45, 1, .3, 60000);
+let HDR = false;
+if (GLOK) {
+  renderer.outputColorSpace = T.LinearSRGBColorSpace;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.dpr));
+  renderer.autoClear = false;
+  const gl = renderer.getContext();
+  HDR = renderer.capabilities.isWebGL2 && !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
+}
+const U = {
+  uTime: { value: 0 }, uSunDir: { value: V3(1, .2, 0).normalize() }, uSunCol: { value: V3(1, 1, 1) },
+  uSkyZen: { value: V3(.1, .1, .1) }, uSkyHor: { value: V3(.3, .3, .3) }, uAmb: { value: V3(.2, .2, .2) },
+  uFogDen: { value: .0005 }, uSunGlow: { value: 1 }, uChart: { value: 0 }, uSwell: { value: 1 }, uChop: { value: 1 },
+  uFill: { value: 1 }, uLamp: { value: 0 }, uCloud: { value: .5 }, uStars: { value: 0 }, uLightning: { value: 0 },
+  uWater: { value: V3(.02, .05, .055) }, uScat: { value: 0 }, uSunK: { value: 1 }, uFoam: { value: 0 },
+  uLPos: { value: [new T.Vector4(0, -9999, 0, 1), new T.Vector4(0, -9999, 0, 1), new T.Vector4(0, -9999, 0, 1), new T.Vector4(0, -9999, 0, 1)] },
+  uLCol: { value: [V3(0, 0, 0), V3(0, 0, 0), V3(0, 0, 0), V3(0, 0, 0)] },
+  uChartC: { value: V3(0, 2600, 0) }
+};
+const mkU = (extra?: Record<string, any>): Record<string, any> => Object.assign({}, U, extra || {});
+const G_COMMON = `
+uniform float uTime, uFogDen, uSunGlow, uChart, uScat, uSunK, uLamp;
+uniform vec3 uSunDir, uSunCol, uSkyZen, uSkyHor, uAmb;
+uniform vec4 uLPos[4]; uniform vec3 uLCol[4];
+float hash12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash12(i),hash12(i+vec2(1.,0.)),f.x), mix(hash12(i+vec2(0.,1.)),hash12(i+vec2(1.,1.)),f.x), f.y); }
+float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p*2.03+vec2(17.1,9.2); a*=.5; } return s; }
+float fbm2(vec2 p){ return .6*vnoise(p)+.4*vnoise(p*2.1+vec2(5.2,1.3)); }
+vec3 skyBase(vec3 d){
+  float h=clamp(d.y,0.,1.);
+  vec3 c=mix(uSkyHor,uSkyZen,pow(h,.55));
+  float sd=max(dot(d,uSunDir),0.);
+  c+=uSunCol*uSunGlow*(pow(sd,5.)*.07+pow(sd,40.)*.28);
+  return c;
+}
+vec3 ptScatter(vec3 wp){
+  vec3 s=vec3(0.);
+  for(int i=0;i<4;i++){ vec3 L=uLPos[i].xyz-wp; float r=uLPos[i].w; float a=1./(1.+dot(L,L)/(r*r)); s+=uLCol[i]*a*a; }
+  return s;
+}
+vec3 ptLights(vec3 wp, vec3 n){
+  vec3 s=vec3(0.);
+  for(int i=0;i<4;i++){ vec3 L=uLPos[i].xyz-wp; float r=uLPos[i].w; float d2=dot(L,L); float a=1./(1.+d2/(r*r));
+    s+=uLCol[i]*a*a*max(dot(n,L*inversesqrt(d2+1e-4))*.75+.25,0.); }
+  return s;
+}
+vec3 applyFog(vec3 c, vec3 wp){
+  vec3 v=wp-cameraPosition; float d=length(v);
+  float f=1.-exp(-d*uFogDen);
+  vec3 fc=skyBase(normalize(vec3(v.x,max(v.y,0.)*.25+d*.03,v.z)));
+  fc+=ptScatter(mix(cameraPosition,wp,.65))*uScat;
+  return mix(c,fc,f);
+}
+float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
+`;
+const WAVES = [[.97, .24, 190, 1.55], [.80, -.60, 118, .78], [.55, .83, 67, .34], [-.3, .95, 37, .16], [.9, -.42, 21, .075]];
+const G_WAVE = `
+uniform float uSwell, uChop;
+vec3 waveD(vec2 p, float t){
+  vec3 r=vec3(0.);
+  ${WAVES.map((w, i) => `{ vec2 d=vec2(${w[0].toFixed(3)},${w[1].toFixed(3)}); float k=${(Math.PI * 2 / w[2]).toFixed(5)}; float a=${w[3].toFixed(3)}*${i < 2 ? "uSwell" : "mix(uSwell,uChop,.6)"};
+    float ph=k*dot(d,p)-${Math.sqrt(9.8 * Math.PI * 2 / w[2]).toFixed(4)}*t+${(i * 1.7).toFixed(2)}; float s=sin(ph), c=cos(ph);
+    r+=vec3(a*s, a*k*c*d.x, a*k*c*d.y); }`).join("\n  ")}
+  return r;
+}`;
+function waveH(x: number, z: number, t: number) {
+  let h = 0; const sw = U.uSwell.value, ch = U.uChop.value;
+  for (let i = 0; i < 5; i++) {
+    const w = WAVES[i], k = Math.PI * 2 / w[2], a = w[3] * (i < 2 ? sw : lerp(sw, ch, .6));
+    h += a * Math.sin(k * (w[0] * x + w[1] * z) - Math.sqrt(9.8 * k) * t + i * 1.7);
+  }
+  return h;
+}
+const LIGHTS = [0, 1, 2, 3].map(() => ({ life: 0, dur: 1, col: V3(0, 0, 0), k: 0 }));
+function setLamp(x: number, y: number, z: number, r: number, g: number, b: number, rad: number) {
+  U.uLPos.value[0].set(x, y, z, rad); U.uLCol.value[0].set(r, g, b);
+}
+let flashSlot = 1;
+function flash(x: number, y: number, z: number, r: number, g: number, b: number, rad: number, dur: number) {
+  const i = flashSlot; flashSlot = (flashSlot % 3) + 1;
+  U.uLPos.value[i].set(x, y, z, rad); LIGHTS[i].col.set(r, g, b); LIGHTS[i].life = LIGHTS[i].dur = dur;
+}
+function tickLights(dt: number) {
+  for (let i = 1; i < 4; i++) {
+    const L = LIGHTS[i];
+    if (L.life > 0) { L.life -= dt; const k = Math.max(L.life / L.dur, 0); U.uLCol.value[i].copy(L.col).multiplyScalar(k * k * k); }
+    else U.uLCol.value[i].set(0, 0, 0);
+  }
+}
+
+export { $, GLOK, G_COMMON, G_WAVE, HDR, MOBILE, Q, REDUCED, T, U, V3, camera, clamp, ease, flash, lerp, mkU, renderer, rng, sat, scene, setLamp, smooth, tickLights, waveH };

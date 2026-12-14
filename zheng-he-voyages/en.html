@@ -3,35 +3,36 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Zheng He’s Seven Voyages · Interactive WebGPU Film</title>
-    <meta name="description" content="An interactive WebGPU film retelling Zheng He's Ming Dynasty treasure voyages across the South China Sea and Indian Ocean to East Africa (1405-1433)." />
+    <title>Zheng He’s Seven Voyages</title>
+    <meta name="description" content="A short interactive film of Zheng He's Seven Voyages (1405-1433). Follow the nine-masted Ming treasure fleet from the Yangtze to East Africa." />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;1,400&family=Instrument+Sans:wght@400;500&family=IBM+Plex+Mono:wght@300;400&display=swap">
   </head>
   <body>
-    <canvas id="stage" aria-label="Zheng He's Seven Voyages interactive WebGPU film"></canvas>
+<canvas id="gl" aria-label="Zheng He's Seven Voyages, an interactive film"></canvas>
 
-    <div id="curtain">
-      <div class="curtain-top">
-        <span>MING DYNASTY &middot; 1405 — 1433</span>
-        <a class="lang-switch" href="./index.html">中文</a>
-      </div>
-      <div class="curtain-main">
-        <div class="title-row">
-          <div class="ming-seal" aria-hidden="true"><span>大</span><span>明</span><span>宝</span><span>船</span></div>
-          <h1>Zheng He’s Voyages</h1>
-        </div>
-        <p class="curtain-sub">
-          Sixty-two treasure ships, twenty-seven thousand souls, and twenty-eight years across two oceans. A twelve-act interactive WebGPU film with procedural pentatonic sound.
-        </p>
-        <div class="prog-track"><div id="prog-bar"></div></div>
-        <div class="prog-meta">
-          <span id="step-name">Initializing WebGPU engine</span>
-          <span id="step-pct">0%</span>
-        </div>
-        <button id="begin-btn" type="button" disabled>SET SAIL &mdash;</button>
-        <div class="curtain-note" id="curtain-note">Click or press Space to continue &middot; Drag to orbit or sight the stars</div>
-      </div>
-    </div>
+<div id="hud">
+  <div id="clock"><div id="time"><span id="hh">14</span><span id="colon">:</span><span id="mm">05</span></div><div id="loc">Liujiagang Anchorage</div></div>
+  <button id="mute" type="button" aria-label="Sound on or off"><i><b></b><b></b><b></b><b></b></i></button>
+  <div id="labels"></div>
+  <div id="cap">
+    <p id="line" aria-live="polite"></p>
+    <p id="small"></p>
+    <div id="more"><div id="pips" aria-hidden="true"></div><span id="cue"></span></div>
+    <div id="ctl" class="ctl"><span id="ctlA" class="hot">Columbus 1492</span><input id="plan" class="rng" type="range" min="0" max="1000" value="0" aria-label="Compare Columbus's squadron with Zheng He's treasure armada"><span id="ctlB">Ming Armada</span></div>
+    <div id="sigctl" class="ctl"><span>Star altitude</span><input id="hoist" class="rng" type="range" min="0" max="12" step="1" value="0" aria-label="Step through the twelve finger-heights of the star board"><span id="hoistN">0 / 12</span></div>
+    <div id="nav"><button id="back" type="button" aria-label="Previous scene" disabled>&#8249;</button><div id="ticks"></div><span id="hint"></span></div>
+  </div>
+</div>
 
+<div id="loader">
+  <div class="date">Liujiagang Estuary &middot; 11 July 1405<a class="lang-link" href="./index.html">中文</a></div>
+  <h1>Zheng He’s Voyages</h1>
+  <p class="sub">Sixty-two giant treasure ships, twenty-seven thousand souls, and seven voyages across the Indian Ocean nearly a century before Columbus. A short interactive film, about six minutes, with sound.</p>
+  <div id="prog"><div id="bar"></div></div>
+  <div id="step"><span id="stepName">Checking your device</span><span id="stepPct">0%</span></div>
+  <button id="begin" type="button" disabled>Begin</button>
+  <div id="note">Tap or press space to continue. Swipe or left arrow to go back.</div>
+</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

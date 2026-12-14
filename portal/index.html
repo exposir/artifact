@@ -786,11 +786,11 @@
           <img id="peek-left-img" src="./thumbs/thumb-boat.jpg" alt="" />
         </div>
 
-        <a class="hero-card" id="hero-link" href="./battle-of-trafalgar-zh/">
-          <img id="hero-img" src="./thumbs/thumb-trafalgar.jpg" alt="特拉法尔加海战" />
+        <a class="hero-card" id="hero-link" href="./zheng-he-voyages/">
+          <img id="hero-img" src="./thumbs/thumb-zhenghe.jpg" alt="郑和下西洋" />
           <div class="hero-pill-overlay">
             <span class="hero-pill-btn primary" id="hero-cta-label">打开中文版</span>
-            <span class="hero-pill-btn" id="hero-tag-label">14 幕 · 60 艘战舰 · Three.js r128</span>
+            <span class="hero-pill-btn" id="hero-tag-label">14 幕 · 62 艘宝船 · 五声音景</span>
           </div>
         </a>
 
@@ -912,6 +912,53 @@
       </div>
     </section>
 
+    <!-- Collection: Zheng He's Seven Voyages -->
+    <section class="collection-section rail" style="padding-top: 0;">
+      <div class="section-head">
+        <div class="section-kicker">Collection</div>
+        <h2 class="section-title">Zheng He’s Seven Voyages</h2>
+        <p class="section-sub">Sixty-two giant treasure ships, twenty-seven thousand souls, and seven voyages across the Indian Ocean — 14 interactive acts with ocean-to-parchment GLSL shaders.</p>
+      </div>
+
+      <div class="collection-grid">
+        <a class="col-card dark" href="./zheng-he-voyages/">
+          <img class="col-bg" src="./thumbs/thumb-zhenghe.jpg" alt="郑和下西洋 中文版" />
+          <div class="col-content">
+            <h3>郑和下西洋（中文版）</h3>
+            <p>14 幕史实纪录片叙事：九桅福船竹篾硬帆、二十四山宣纸海图、十三道水密隔舱、旧港顺风火攻与十二指过洋牵星交互。</p>
+            <div class="col-author">
+              <span class="col-avatar">E</span>
+              <span>@exposir · zh-CN</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="col-card split" href="./zheng-he-voyages-en/">
+          <div class="col-content">
+            <h3>Zheng He’s Seven Voyages (EN)</h3>
+            <p>Full English 14-act edition built from the same 13 modular TypeScript + Three.js 0.187 GLSL files with zero external audio assets.</p>
+          </div>
+          <div class="col-inset">
+            <img src="./thumbs/thumb-zhenghe.jpg" alt="Zheng He's Seven Voyages English" />
+          </div>
+        </a>
+
+        <a class="col-card rose" href="https://github.com/exposir/artifact/tree/main/zheng-he-voyages" target="_blank" rel="noopener">
+          <div class="rose-thumb">
+            <img src="./thumbs/thumb-zhenghe.jpg" alt="Zheng He Voyages Source Code" />
+          </div>
+          <div class="col-content">
+            <h3>Source · zheng-he-voyages</h3>
+            <p>Inspect the parametric Fuchuan MeshBuilder, bamboo lug-sail &amp; IGN rigging shaders, watertight hold &amp; pentatonic WebAudio synth.</p>
+            <div class="col-author">
+              <span class="col-avatar">E</span>
+              <span>@exposir · GitHub ↗</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
     <!-- Collection 2: The Battle of Trafalgar -->
     <section class="collection-section rail" style="padding-top: 0;">
       <div class="section-head">
@@ -1000,13 +1047,23 @@
     const ARTIFACTS = [
       {
         id: "zheng-he-voyages",
-        title: "郑和下西洋（WebGPU 原创）",
+        title: "郑和下西洋（中文版）",
         author: "@exposir",
         initial: "E",
         href: "./zheng-he-voyages/",
         img: "./thumbs/thumb-zhenghe.jpg",
-        cta: "启航体验",
-        tag: "Native WebGPU · 62 艘明代宝船 · 五声音景"
+        cta: "打开中文版",
+        tag: "14 幕 · 62 艘宝船 · 五声音景"
+      },
+      {
+        id: "zheng-he-voyages-en",
+        title: "Zheng He’s Seven Voyages (EN)",
+        author: "@exposir",
+        initial: "E",
+        href: "./zheng-he-voyages-en/",
+        img: "./thumbs/thumb-zhenghe.jpg",
+        cta: "Open Film (EN)",
+        tag: "14 Acts · Ocean-to-Chart GLSL"
       },
       {
         id: "battle-of-trafalgar-zh",

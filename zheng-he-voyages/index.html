@@ -3,35 +3,36 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>郑和下西洋 · 七下西洋互动电影</title>
-    <meta name="description" content="以 WebGPU、Three.js 与程序化五声音景呈现的《郑和下西洋》互动电影：随大明九桅宝船自太仓刘家港启航，横跨南海与印度洋直至东非海岸。" />
+    <title>郑和下西洋</title>
+    <meta name="description" content="一部关于 1405 至 1433 年郑和七下西洋的互动历史电影：跟随大明九桅宝船自太仓刘家港启航，横跨南海与印度洋直至东非海岸。" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;1,400&family=Instrument+Sans:wght@400;500&family=IBM+Plex+Mono:wght@300;400&display=swap">
   </head>
   <body>
-    <canvas id="stage" aria-label="郑和下西洋 WebGPU 互动电影"></canvas>
+<canvas id="gl" aria-label="郑和下西洋互动电影"></canvas>
 
-    <div id="curtain">
-      <div class="curtain-top">
-        <span>大明永乐三年 &middot; 1405 — 宣德八年 &middot; 1433</span>
-        <a class="lang-switch" href="./en.html">EN</a>
-      </div>
-      <div class="curtain-main">
-        <div class="title-row">
-          <div class="ming-seal" aria-hidden="true"><span>大</span><span>明</span><span>宝</span><span>船</span></div>
-          <h1>郑和下西洋</h1>
-        </div>
-        <p class="curtain-sub">
-          六十二艘宝船、两万七千人、二十八载沧海孤帆。一部基于原生 WebGPU 与五声音景打造的十二幕互动电影。
-        </p>
-        <div class="prog-track"><div id="prog-bar"></div></div>
-        <div class="prog-meta">
-          <span id="step-name">正在唤醒 WebGPU 引擎</span>
-          <span id="step-pct">0%</span>
-        </div>
-        <button id="begin-btn" type="button" disabled>启航 &mdash;</button>
-        <div class="curtain-note" id="curtain-note">点击或按空格键推进章节 &middot; 拖动可环视宝船或操作牵星板</div>
-      </div>
-    </div>
+<div id="hud">
+  <div id="clock"><div id="time"><span id="hh">14</span><span id="colon">:</span><span id="mm">05</span></div><div id="loc">太仓刘家港</div></div>
+  <button id="mute" type="button" aria-label="声音开关"><i><b></b><b></b><b></b><b></b></i></button>
+  <div id="labels"></div>
+  <div id="cap">
+    <p id="line" aria-live="polite"></p>
+    <p id="small"></p>
+    <div id="more"><div id="pips" aria-hidden="true"></div><span id="cue"></span></div>
+    <div id="ctl" class="ctl"><span id="ctlA" class="hot">欧洲探险船队</span><input id="plan" class="rng" type="range" min="0" max="1000" value="0" aria-label="对比同期欧洲船队与郑和五军宝船巨阵"><span id="ctlB">大明宝船巨阵</span></div>
+    <div id="sigctl" class="ctl"><span>过洋牵星</span><input id="hoist" class="rng" type="range" min="0" max="12" step="1" value="0" aria-label="逐步浏览牵星板十二指北辰高度"><span id="hoistN">0 / 12</span></div>
+    <div id="nav"><button id="back" type="button" aria-label="上一幕" disabled>&#8249;</button><div id="ticks"></div><span id="hint"></span></div>
+  </div>
+</div>
 
+<div id="loader">
+  <div class="date">太仓刘家港 &middot; 永乐三年七月 &middot; 1405<a class="lang-link" href="./en.html">EN</a></div>
+  <h1>郑和下西洋</h1>
+  <p class="sub">六十二艘巨型宝船、两万七千八百人，在欧洲大航海时代开启近一个世纪前七度横跨印度洋。一部约六分钟的互动电影，配有声音。</p>
+  <div id="prog"><div id="bar"></div></div>
+  <div id="step"><span id="stepName">正在检测设备</span><span id="stepPct">0%</span></div>
+  <button id="begin" type="button" disabled>开始观看</button>
+  <div id="note">轻点或按空格键继续，滑动或按左方向键返回。</div>
+</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

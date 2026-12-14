@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 vite/client 全局静态资源类型声明。
- * [OUTPUT]: 提供 .css、.wgsl?raw 等静态资源导入的 TypeScript 环境类型支持。
- * [POS]: src/ 根级环境类型声明文件，由 tsconfig.json 自动收录。
+ * [INPUT]: 依赖 Vite 客户端模块类型声明。
+ * [OUTPUT]: 注入 Vite 静态资源与 import.meta 环境类型支持。
+ * [POS]: src/ 类型环境声明桩文件，供 TypeScript 编译器全局识别。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 /// <reference types="vite/client" />

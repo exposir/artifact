@@ -1,577 +1,191 @@
 /**
- * [INPUT]: 依赖 core 的类型与缓动、three/webgpu 的向量、env/layouts/scenes 的剧本数据和 hud DOM 层。
- * [OUTPUT]: 提供 createFilmController、FilmController、VoyageInfo 与 window.__voyage 调试句柄。
- * [POS]: film/ 的总状态机，串联场景、环境、舰队、镜头、音频、字幕、滑块、环视和双语 UI。
+ * [INPUT]: 依赖 core/runtime、world/*、audio/navalAudio、film/choreography、film/hud 与 film/scenes。
+ * [OUTPUT]: 提供世界标注初始化 initLabels、场景切换 beginScene/go/next/prevScene 并绑定指针、键盘、滑块与静音交互。
+ * [POS]: film/ 交互控制层，连接用户输入、14 幕剧本推进与音频/相机控制。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
-import { Vector3 } from "three/webgpu";
-import type {
-  AudioSystem,
-  CameraPose,
-  EnvPreset,
-  FilmContext,
-  FilmState,
-  Lang,
-  RenderSystem,
-  SceneDef,
-  ShipTargetPose,
-  SliderConfig,
-  WorldSystem,
-} from "../core/types";
-import { clamp, damp, lerp, smoothstep } from "../core/math";
-import { pick } from "../i18n";
-import { ENV_PRESETS, cloneEnv, lerpEnv } from "./env";
-import { FLEET_LAYOUTS } from "./layouts";
-import { SCENES, WORLD_LABELS } from "./scenes";
-import { createHud, type Hud } from "./hud";
+import { $, U, clamp } from "../core/runtime";
+import { A0, CHEN, FU, shipPt, ships, updateFleet } from "../world/fleet";
+import { PRE, QD, fans, mapPt, sig, vicG } from "../world/sets";
+import { AU } from "../audio/navalAudio";
+import { ENV, LAY, SCENES, ST, applyLayout, cloneEnv, cur, env, lay, mkLabel, planState, pose, poseFrom, setSet, snapFrom, vic, view } from "./choreography";
+import { capState, drawPips, elClock, elSmall, readTime, setBeat, setCaption, setClock, setHint, setLoc, ticks } from "./hud";
+import { IX, S10, S13, S3, S5, S6, S8, S9, S_CHART, S_DAWN, S_MAP } from "./scenes";
 
-const BEAT_SECONDS = 6.8;
+function initLabels() {
+  const on = (sc: any, k?: number) => cur() === sc && ST.swapped && ST.k > (k || .6);
+  const mapOn = (b: number) => ST.live && on(S_MAP, .3) && ST.t > 1.8 && ST.beat >= b;
+  let L: Record<string, any>;
 
-export interface VoyageInfo {
-  sceneIndex: number;
-  sceneId: string;
-  sceneCount: number;
-  era: string;
-  year: string;
-  beatIndex: number;
-  beatCount: number;
-  time: number;
-  lang: Lang;
-  paused: boolean;
-  running: boolean;
+  // Act 0: Seamless Asia-Africa Sea Chart Labels
+  L = mkLabel("Ming China", "ink big red", (p: any) => { if (!mapOn(0)) return false; mapPt(113.5, 29.5, p); }); L.ax = -50; L.ay = -50;
+  L = mkLabel("Nanjing · Liujiagang", "ink pt l", (p: any) => { if (!mapOn(0)) return false; mapPt(121.3, 31.5, p); }); L.ax = -100; L.ay = -50; L.dx = -6;
+  L = mkLabel("Champa", "ink pt", (p: any) => { if (!mapOn(0)) return false; mapPt(109.2, 13.8, p); }); L.ay = -50; L.dx = 6;
+  L = mkLabel("Malacca", "ink pt", (p: any) => { if (!mapOn(0)) return false; mapPt(102.25, 2.19, p); }); L.ay = -50; L.dx = 6;
+  L = mkLabel("Ceylon", "ink pt", (p: any) => { if (!mapOn(1)) return false; mapPt(80.5, 6.8, p); }); L.ay = 35; L.ax = -50;
+  L = mkLabel("Calicut", "ink pt", (p: any) => { if (!mapOn(1)) return false; mapPt(75.78, 11.25, p); }); L.ay = -50; L.dx = 6;
+  L = mkLabel("Hormuz", "ink pt", (p: any) => { if (!mapOn(1)) return false; mapPt(56.27, 27.06, p); }); L.ay = -50; L.dx = 6;
+  L = mkLabel("Aden", "ink pt l", (p: any) => { if (!mapOn(1)) return false; mapPt(45.0, 12.8, p); }); L.ax = -100; L.ay = -50; L.dx = -4;
+  L = mkLabel("Malindi · East Africa", "ink pt", (p: any) => { if (!mapOn(1)) return false; mapPt(40.12, -3.22, p); }); L.ay = -50; L.dx = 6;
+
+  // Act 1: Dawn Fleet
+  L = mkLabel("The Ming Treasure Armada", "", (p: any) => { if (!(on(S_DAWN, .95) && ST.beat === 0)) return false; const s = ships[2]; p.set(s.x, 78, s.z); }); L.ax = -50; L.ay = -100;
+
+  // Act 2: Above the Fleet Chart
+  L = mkLabel("<b>62</b>Nine-masted & large treasure ships", "ink", (p: any) => { if (!on(S_CHART)) return false; p.set(160, 0, -520); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("<b>27,800</b>Sailors, envoys, physicians & troops", "ink", (p: any) => { if (!on(S_CHART)) return false; p.set(-540, 0, 620); }); L.ax = -50; L.ay = 0;
+  L = mkLabel("Monsoon &rarr;", "ink", (p: any) => { if (!on(S_CHART)) return false; p.set(-980, 0, -680); }); L.ax = -50;
+
+  // Act 3: Scale & Formation Slider (Columbus 1492 vs Ming Armada)
+  L = mkLabel("<b>3</b>Columbus’s squadron, 1492 (87 men)", "ink blue", (p: any) => { if (!(on(S3) && planState.s < .32)) return false; p.set(-105, 0, 245); }); L.ax = -50; L.ay = 0;
+  L = mkLabel("Santa María · ~26m (ghost: Zheng He flagship)", "ink", (p: any) => { if (!(on(S3) && planState.s < .32)) return false; p.set(-90, 0, -25); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("Central Flagship · Nine masts", "ink red", (p: any) => { if (!(on(S3) && planState.s > .72)) return false; p.set(180, 0, -160); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("Five-division ‘Flying Geese’ cruising array", "ink", (p: any) => { if (!(on(S3) && planState.s > .72)) return false; p.set(360, 0, -760); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("<b>24</b>Grain & freshwater ships", "ink", (p: any) => { if (!(on(S3) && planState.s > .72)) return false; p.set(-780, 0, 540); }); L.ax = -50; L.ay = 0;
+
+  // Act 6: Palembang Strait Fire Counterstrike
+  L = mkLabel("Chen Zuyi’s pirate ambush (15 ships)", "", (p: any) => { if (!(on(S6) && fans.k.value > .45 && !S6.burning)) return false; const s = ships[CHEN]; p.set(s.x, 58, s.z); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("Windward bronze cannon & fire-arrows", "", (p: any) => { if (!(on(S6) && fans.k.value > .65 && !S6.burning)) return false; p.set(vic.x + 210, 18, vic.z + 40); }); L.ax = -50; L.ay = -100;
+
+  // Act 7: 12-Finger Qianxingban Star-Board Code Readout
+  L = mkLabel("", "code", (p: any, l: any) => {
+    if (!(cur() === S5 && ST.k >= .95 && ((sig.hot > .02 && sig.cur < 12) || S5.ph === "fly" || S5.ph === "done") && S5.n > 0)) return false;
+    if (l.html !== S5.code) { l.html = S5.code; l.el.innerHTML = S5.code; }
+    p.copy(sig.pos).applyMatrix4(vicG.matrix); p.y += .35;
+  }); L.ax = -50; L.ay = -100;
+
+  // Act 8: Malacca Depot Orbit
+  L = mkLabel("Zheng He’s Flagship", "", (p: any) => { if (!on(S8, .8)) return false; p.set(vic.x, 90, vic.z); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("Malacca fortified supply depot", "", (p: any) => { if (!on(S8, .8)) return false; const s = ships[FU]; p.set(s.x, 75, s.z); }); L.ax = -50; L.ay = -100;
+  L = mkLabel("Supply & horse ships at anchor", "", (p: any) => { if (!on(S8, .8)) return false; const s = ships[A0 + 3]; p.set(s.x, 65, s.z); }); L.ax = -50; L.ay = -100;
+
+  // Act 9: Calicut Stone Stele
+  L = mkLabel("Stele of Calicut · ‘100,000 li from China’", "", (p: any) => { if (!on(S9, .85)) return false; shipPt(vic, -13.2, QD + 3.4, -3.2, p); }); L.ax = -50; L.ay = -100;
 }
 
-export interface VoyageDebugHandle {
-  go(index: number): VoyageInfo;
-  info(): VoyageInfo;
-  next(): VoyageInfo;
-  previous(): VoyageInfo;
-}
-
-export interface FilmController {
-  readonly state: FilmState;
-  readonly ctx: FilmContext;
-  readonly context: FilmContext;
-  readonly hud: Hud;
-  start(): void;
-  stop(): void;
-  update(dt: number): void;
-  go(index: number): void;
-  next(): void;
-  previous(): void;
-  info(): VoyageInfo;
-  destroy(): void;
-}
-
-declare global {
-  interface Window {
-    __voyage?: VoyageDebugHandle;
+function beginScene(sc: any, snap: boolean) {
+  snapFrom(); lay.fn = LAY[sc.lay]; lay.arg = sc.arg; setSet(sc.set);
+  if (snap) {
+    const e = ENV[sc.env];
+    U.uSwell.value = e.swell; U.uChop.value = e.chop; U.uChart.value = e.chart;
+    applyLayout(0, 1); updateFleet(U.uTime.value);
   }
+  ST.q.length = 0;
+  if (sc.enter) sc.enter();
 }
 
-const initialState = (): FilmState => ({
-  sceneIndex: 0,
-  beatIndex: 0,
-  t: 0,
-  beatT: 0,
-  transK: 1,
-  transDur: 1,
-  live: true,
-  idle: 0,
-  autoAt: Number.POSITIVE_INFINITY,
-  sliderVal: 0,
-  starFingers: 7,
-  orbitYaw: 0.6,
-  orbitPitch: 0.24,
-  orbitDown: false,
-  shake: 0,
-  flash: 0,
-  fade: 0,
-  routeProgress: 0,
-  harborVis: 0,
-  astrolabeVis: 0,
+function go(i: number) {
+  if (i < 0 || i >= SCENES.length || i === ST.i) return;
+  const prev = SCENES[ST.i], sc = SCENES[i];
+  if (prev && prev.leave) prev.leave();
+  ST.prevScene = prev && ST.k >= 1 ? prev : null; ST.prevT = ST.t;
+  ST.veil = !!sc.veil || !!(prev && prev.set !== sc.set) || !prev;
+  poseFrom.p.copy(pose.p); poseFrom.q.copy(pose.q); poseFrom.fov = pose.fov; ST.envFrom = cloneEnv(env);
+  ST.i = i; ST.t = 0; ST.k = 0; ST.trans = sc.trans || 3.4; ST.swapped = !ST.veil; ST.idle = 0; ST.q.length = 0; ST.beat = 0; ST.beatT = 0;
+  if (sc.beats) {
+    const d = sc.textAt != null ? sc.textAt : 1.4;
+    setCaption(sc.beats[0].h, sc.beats[0].p, d * 1000);
+    ST.autoAt = d + readTime(sc.beats[0]);
+  } else {
+    ++capState.tok; elSmall.classList.remove("on"); ST.autoAt = sc.auto || 12;
+  }
+  drawPips();
+  if (!prev) { ST.k = PRE.on ? Math.min(1, .5 + PRE.t / 7) : .5; ST.swapped = true; ST.trans = 7; beginScene(sc, true); }
+  else if (!ST.veil) beginScene(sc, false);
+  if (AU.cut) AU.restore(2.5);
+  AU.mix(sc.mix, ST.veil ? 1.6 : 1.2);
+  setClock(sc.time, sc.year); setLoc(sc.loc); setHint(sc.hint || "");
+  elClock.classList.toggle("year", !!sc.year);
+  elClock.classList.toggle("stopped", i >= IX(S10) && !(sc === S13 && S13.stage === 2));
+  elClock.style.opacity = sc === S13 && S13.stage < 2 ? .55 : 1;
+  $("#ctl").classList.toggle("on", !!sc.slider);
+  $("#sigctl").classList.toggle("on", sc === S5);
+  $("#back").disabled = i === 0;
+  [...ticks.children].forEach((b: Element, j: number) => {
+    b.classList.toggle("cur", j === i);
+    b.classList.toggle("done", j < i);
+  });
+}
+
+function next() {
+  const sc = cur(); if (!sc || !ST.swapped) return;
+  if (sc.advance && sc.advance()) { ST.idle = 0; return; }
+  if (sc.beats && ST.beat < sc.beats.length - 1) { setBeat(ST.beat + 1); return; }
+  if (ST.i < SCENES.length - 1) go(ST.i + 1);
+}
+
+function prevScene() {
+  const sc = cur(); if (!sc) return;
+  if (sc.beats && ST.beat > 0 && !sc.noBeatBack && !(sc === S13 && S13.stage === 2)) setBeat(ST.beat - 1);
+  else if (ST.i > 0) go(ST.i - 1);
+}
+
+const ptr: Record<string, any> = { id: null, sx: 0, sy: 0, lx: 0, ly: 0, st: 0, moved: false };
+const isUI = (t: any) => !!(t.closest && t.closest("#nav,#ctl,#sigctl,#mute,#loader"));
+
+addEventListener("pointerdown", (e) => {
+  if (!ST.live || isUI(e.target)) return;
+  ptr.id = e.pointerId; ptr.sx = ptr.lx = e.clientX; ptr.sy = ptr.ly = e.clientY;
+  ptr.st = performance.now(); ptr.moved = false; view.down = true; ST.idle = 0;
 });
 
-export function createFilmController(
-  render: RenderSystem,
-  world: WorldSystem,
-  audio: AudioSystem,
-  lang: Lang,
-): FilmController {
-  const state = initialState();
-  let scene = SCENES[0];
-  const env = cloneEnv(ENV_PRESETS[scene.env]);
-  let envTarget = cloneEnv(ENV_PRESETS[scene.env]);
-  let filmTime = 0;
-  let nextBolt = 5.5;
-  let hintZh = scene.hint ?? "";
-  let hintEn = scene.hintEn ?? "";
-  let running = false;
-  let raf = 0;
-  let lastNow = 0;
-  let audioReady = false;
-  let dragX = 0;
-  let dragY = 0;
-  let dragged = false;
-  const events = new AbortController();
-  const project = new Vector3();
-  const viewDir = new Vector3();
-  const targetPose: ShipTargetPose = {
-    x: 0,
-    z: 0,
-    heading: 0,
-    sailFill: 0,
-    lantern: 0,
-    vis: 1,
-  };
-  const camFrom: CameraPose = {
-    pos: new Vector3(0, 50, 90),
-    target: new Vector3(0, 4, 10),
-    fov: 42,
-    roll: 0,
-  };
-  const camTo: CameraPose = {
-    pos: new Vector3(0, 50, 90),
-    target: new Vector3(0, 4, 10),
-    fov: 42,
-    roll: 0,
-  };
-  const canvas = render.renderer.domElement;
+addEventListener("pointermove", (e) => {
+  if (ptr.id !== e.pointerId) return;
+  const dx = e.clientX - ptr.lx, dy = e.clientY - ptr.ly;
+  ptr.lx = e.clientX; ptr.ly = e.clientY; ST.idle = 0;
+  if (Math.hypot(e.clientX - ptr.sx, e.clientY - ptr.sy) > 9) ptr.moved = true;
+  const sc = cur();
+  if (sc && sc.orbit) view.orbit -= dx * .0045;
+  else {
+    view.yawT = clamp((view.yawT || 0) - dx * .0012, -.22, .22);
+    view.pitchT = clamp((view.pitchT || 0) - dy * .0009, -.12, .12);
+  }
+});
 
-  const showHint = (): void => hud.setHint(pick(hintZh, hintEn, lang));
+const endPtr = (e: PointerEvent) => {
+  if (ptr.id !== e.pointerId) return;
+  ptr.id = null; view.down = false; view.yawT = 0; view.pitchT = 0; ST.idle = 0;
+  if (e.type === "pointercancel") return;
+  const dx = e.clientX - ptr.sx, dy = e.clientY - ptr.sy, dur = performance.now() - ptr.st, sc = cur();
+  if (!ptr.moved && dur < 700) {
+    ST.cueDone = true;
+    if (!(sc.tap && sc.tap(e.clientX, e.clientY))) next();
+  } else if (!sc.orbit && Math.abs(dx) > 54 && Math.abs(dx) > 1.5 * Math.abs(dy) && dur < 900) {
+    dx < 0 ? next() : prevScene();
+  }
+};
+addEventListener("pointerup", endPtr);
+addEventListener("pointercancel", endPtr);
 
-  const hud = createHud(lang, {
-    onNext: () => next(),
-    onPrevious: () => previous(),
-    onToggleAuto: () => toggleAuto(),
-    onToggleMute: () => toggleMute(),
-    onFullscreen: () => toggleFullscreen(),
-    onGo: (index) => go(index),
-    onSlider: (id, value) => setSlider(id, value),
-  });
-
-  const context: FilmContext = {
-    render,
-    world,
-    audio,
-    state,
-    env,
-    lang,
-    setHint(zh, en) {
-      hintZh = zh;
-      hintEn = en;
-      showHint();
-    },
-    addShake(amount) {
-      state.shake = Math.max(state.shake, amount);
-    },
-    triggerFlash(amount) {
-      state.flash = Math.max(state.flash, amount);
-    },
-  };
-
-  const ensureAudio = (): void => {
-    if (audioReady) return;
-    audioReady = true;
-    audio.init();
-  };
-
-  const estimateScene = (def: SceneDef): number => {
-    return (def.textAt ?? 0.8) + def.beats.length * BEAT_SECONDS + 3.8;
-  };
-
-  const snapshotCamera = (): void => {
-    camFrom.pos.copy(render.camera.position);
-    render.camera.getWorldDirection(viewDir);
-    camFrom.target.copy(render.camera.position).addScaledVector(viewDir, 24);
-    camFrom.fov = render.camera.fov;
-    camFrom.roll = scene.id === "orbit-flagship" ? 0 : camFrom.roll;
-  };
-
-  const enterScene = (index: number, immediate: boolean): void => {
-    const count = SCENES.length;
-    const nextIndex = ((Math.floor(index) % count) + count) % count;
-    const nextScene = SCENES[nextIndex];
-    if (!immediate) {
-      scene.leave?.(context);
-      snapshotCamera();
+addEventListener("keydown", (e) => {
+  if (!ST.live) {
+    if ((e.key === "Enter" || e.key === " ") && !$("#begin").disabled && document.activeElement !== $("#begin")) {
+      e.preventDefault(); $("#begin").click();
     }
+    return;
+  }
+  if ((e.target === $("#plan") || e.target === $("#hoist")) && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") {
+    if ((e.target as HTMLElement).tagName === "BUTTON" && e.key !== "ArrowRight") return;
+    e.preventDefault(); ST.cueDone = true; next();
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault(); prevScene();
+  } else if (e.key === "m" || e.key === "M") {
+    $("#mute").click();
+  }
+  ST.idle = 0;
+});
 
-    scene = nextScene;
-    state.sceneIndex = nextIndex;
-    state.t = 0;
-    state.beatT = 0;
-    state.beatIndex = 0;
-    state.transDur = Math.max(0.05, scene.trans);
-    state.transK = immediate ? 1 : 0;
-    state.fade = immediate ? 0 : scene.veil ? 0.42 : 0.24;
-    state.sliderVal = scene.slider?.initial ?? scene.layoutArg ?? 0;
-    if (scene.slider?.id === "starboard") state.starFingers = Math.round(scene.slider.initial);
-    hintZh = scene.hint ?? "";
-    hintEn = scene.hintEn ?? "";
-    envTarget = cloneEnv(ENV_PRESETS[scene.env]);
-    nextBolt = 5.5;
-
-    if (immediate) {
-      lerpEnv(env, envTarget, 1, env);
-      scene.cam(0, camFrom, context);
-    }
-
-    hud.setScene(scene, lang);
-    hud.setProgress(nextIndex);
-    hud.setSlider(scene.slider ?? null, state.sliderVal, lang);
-    hud.setAuto(state.live, lang);
-    hud.setMuted(audio.muted, lang);
-    showHint();
-    audio.mix(scene.mix, immediate ? 0.08 : Math.min(1.1, scene.trans));
-
-    if (scene.id === "departure" && !immediate) audio.gong(1);
-    if (scene.id === "monsoon" && !immediate) {
-      audio.thunder(0.8);
-      context.triggerFlash(0.5);
-    }
-
-    state.autoAt = state.live ? filmTime + estimateScene(scene) : Number.POSITIVE_INFINITY;
-    scene.enter?.(context);
-    updateSubtitle();
-  };
-
-  const setSlider = (id: SliderConfig["id"], value: number): void => {
-    if (!scene.slider || scene.slider.id !== id) return;
-    state.sliderVal = clamp(value, scene.slider.min, scene.slider.max);
-    if (id === "starboard") state.starFingers = Math.round(state.sliderVal);
-    state.idle = 0;
-    if (state.live) state.autoAt = Math.max(state.autoAt, filmTime + 7);
-    hud.setSlider(scene.slider, state.sliderVal, lang);
-  };
-
-  const toggleAuto = (): void => {
-    state.live = !state.live;
-    state.autoAt = state.live ? filmTime + 7 : Number.POSITIVE_INFINITY;
-    hud.setAuto(state.live, lang);
-  };
-
-  const toggleMute = (): void => {
-    ensureAudio();
-    audio.setMuted(!audio.muted);
-    hud.setMuted(audio.muted, lang);
-  };
-
-  const toggleFullscreen = (): void => {
-    ensureAudio();
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => undefined);
-    } else {
-      document.exitFullscreen?.().catch(() => undefined);
-    }
-  };
-
-  const go = (index: number): void => {
-    ensureAudio();
-    enterScene(index, !running);
-  };
-
-  const next = (): void => go(state.sceneIndex + 1);
-  const previous = (): void => go(state.sceneIndex - 1);
-
-  const applyFleet = (dt: number): void => {
-    const layout = FLEET_LAYOUTS[scene.layout] ?? FLEET_LAYOUTS.grandColumn;
-    const arg = scene.slider?.id === "formation" ? state.sliderVal : scene.layoutArg ?? 0;
-    const k = dt > 0 ? damp(2.3, dt) : 1;
-    for (const ship of world.ships) {
-      layout(ship, state.t, arg, targetPose);
-      ship.x = lerp(ship.x, targetPose.x, k);
-      ship.z = lerp(ship.z, targetPose.z, k);
-      const delta = Math.atan2(
-        Math.sin(targetPose.heading - ship.heading),
-        Math.cos(targetPose.heading - ship.heading),
-      );
-      ship.heading += delta * k;
-      ship.sailFill = lerp(ship.sailFill, targetPose.sailFill, k);
-      ship.lantern = lerp(ship.lantern, targetPose.lantern, k);
-      ship.vis = lerp(ship.vis, targetPose.vis, k);
-    }
-  };
-
-  const updateSubtitle = (): void => {
-    const start = scene.textAt ?? 0.8;
-    const elapsed = Math.max(0, state.beatT - start);
-    const rawIndex = Math.floor(elapsed / BEAT_SECONDS);
-    state.beatIndex = clamp(rawIndex, 0, scene.beats.length - 1);
-    const beat = scene.beats[state.beatIndex];
-    const beatElapsed = rawIndex >= scene.beats.length ? BEAT_SECONDS : elapsed - state.beatIndex * BEAT_SECONDS;
-    hud.setBeat(beat.h, beat.p, beat.hEn, beat.pEn, lang, Math.max(0, beatElapsed));
-  };
-
-  const updateCamera = (): void => {
-    scene.cam(state.t, camTo, context);
-    if (!scene.orbit) {
-      const yaw = (state.orbitYaw - 0.6) * 0.42;
-      const lift = (state.orbitPitch - 0.24) * 8;
-      if (Math.abs(yaw) > 0.0001 || Math.abs(lift) > 0.0001) {
-        const dx = camTo.pos.x - camTo.target.x;
-        const dz = camTo.pos.z - camTo.target.z;
-        const cos = Math.cos(yaw);
-        const sin = Math.sin(yaw);
-        camTo.pos.x = camTo.target.x + dx * cos - dz * sin;
-        camTo.pos.z = camTo.target.z + dx * sin + dz * cos;
-        camTo.pos.y += lift;
-      }
-    }
-    const blend = smoothstep(0, 1, state.transK);
-    const px = state.transK < 1 ? lerp(camFrom.pos.x, camTo.pos.x, blend) : camTo.pos.x;
-    const py = state.transK < 1 ? lerp(camFrom.pos.y, camTo.pos.y, blend) : camTo.pos.y;
-    const pz = state.transK < 1 ? lerp(camFrom.pos.z, camTo.pos.z, blend) : camTo.pos.z;
-    const tx = state.transK < 1 ? lerp(camFrom.target.x, camTo.target.x, blend) : camTo.target.x;
-    const ty = state.transK < 1 ? lerp(camFrom.target.y, camTo.target.y, blend) : camTo.target.y;
-    const tz = state.transK < 1 ? lerp(camFrom.target.z, camTo.target.z, blend) : camTo.target.z;
-    const fov = state.transK < 1 ? lerp(camFrom.fov, camTo.fov, blend) : camTo.fov;
-    const roll = state.transK < 1 ? lerp(camFrom.roll, camTo.roll, blend) : camTo.roll;
-    const shake = state.shake;
-
-    render.camera.position.set(
-      px + Math.sin(filmTime * 61.7) * shake * 0.52,
-      py + Math.sin(filmTime * 53.1 + 1.7) * shake * 0.38,
-      pz + Math.cos(filmTime * 47.9) * shake * 0.3,
-    );
-    render.camera.lookAt(tx, ty, tz);
-    render.camera.rotateZ(roll);
-    render.camera.fov = fov;
-    render.camera.updateProjectionMatrix();
-    render.camera.updateMatrixWorld();
-
-    if (state.transK >= 1) {
-      camFrom.pos.copy(camTo.pos);
-      camFrom.target.copy(camTo.target);
-      camFrom.fov = camTo.fov;
-      camFrom.roll = camTo.roll;
-    }
-  };
-
-  const updateLabels = (): void => {
-    const width = canvas.clientWidth || window.innerWidth;
-    const height = canvas.clientHeight || window.innerHeight;
-    for (const label of WORLD_LABELS) {
-      const anchored = label.anchor(project, context);
-      let visible = false;
-      let x = 0;
-      let y = 0;
-      if (anchored) {
-        project.project(render.camera);
-        visible =
-          project.z > -1 &&
-          project.z < 1 &&
-          Math.abs(project.x) < 1.12 &&
-          Math.abs(project.y) < 1.12;
-        x = (project.x * 0.5 + 0.5) * width + (label.ax ?? 0);
-        y = (-project.y * 0.5 + 0.5) * height + (label.ay ?? 0);
-      }
-      hud.setLabel(
-        label.id,
-        label.cls,
-        pick(label.html, label.htmlEn, lang),
-        x,
-        y,
-        visible,
-      );
-    }
-  };
-
-  const update = (rawDt: number): void => {
-    const dt = clamp(rawDt, 0, 0.05);
-    filmTime += dt;
-    state.t += dt;
-    state.beatT += dt;
-    state.idle += dt;
-    if (state.live && filmTime >= state.autoAt) {
-      enterScene(state.sceneIndex + 1, false);
-    }
-
-    if (state.transK < 1) {
-      state.transK = Math.min(1, state.transK + dt / state.transDur);
-    }
-    const colorK = dt > 0 ? damp(1.55, dt) : 1;
-    lerpEnv(env, envTarget, colorK, env);
-
-    const harborTarget = scene.id === "malacca" || scene.id === "calicut" ? 1 : 0;
-    const astroTarget = scene.id === "qianxing" ? 1 : 0;
-    state.harborVis = lerp(state.harborVis, harborTarget, dt > 0 ? damp(2.4, dt) : 1);
-    state.astrolabeVis = lerp(state.astrolabeVis, astroTarget, dt > 0 ? damp(2.6, dt) : 1);
-    if (scene.id === "voyage-map") {
-      state.routeProgress = clamp(0.42 + smoothstep(0, 8, state.t) * 0.58, 0, 1);
-    } else if (scene.id === "chart-intro") {
-      state.routeProgress = clamp(0.18 + smoothstep(0, 12, state.t) * 0.38, 0, 0.56);
-    } else {
-      state.routeProgress = clamp((state.sceneIndex + state.transK) / (SCENES.length - 1), 0, 1);
-    }
-
-    scene.update?.(state.t, dt, context);
-    applyFleet(dt);
-    world.updateLighting?.(filmTime, env);
-    world.updateFleet(filmTime, env.swell, env.chop, env.chartMode);
-    world.updateMap(filmTime, env.chartMode, state.routeProgress);
-    world.updateHarbor(filmTime, state.harborVis);
-    world.updateAstrolabe(filmTime, state.astrolabeVis, state.starFingers);
-
-    if (scene.id === "monsoon" && state.t >= nextBolt) {
-      nextBolt += 5.6 + (state.sceneIndex % 3) * 0.4;
-      audio.thunder(0.72);
-      context.triggerFlash(0.86);
-      context.addShake(0.52);
-    }
-
-    updateCamera();
-    updateSubtitle();
-    updateLabels();
-    audio.tick(dt);
-    render.applyEnv(env, filmTime);
-    state.fade = scene.id === "epilogue" ? smoothstep(8, 22, state.t) * 0.16 : state.fade * Math.exp(-5 * dt);
-    hud.setFade(state.fade);
-    hud.setFlash(state.flash * 0.92);
-    render.render(filmTime, dt, env, state.fade, state.flash);
-    state.flash *= Math.exp(-6.2 * dt);
-    state.shake *= Math.exp(-4.1 * dt);
-  };
-
-  const frame = (now: number): void => {
-    if (!running) return;
-    const dt = lastNow === 0 ? 0.016 : (now - lastNow) / 1000;
-    lastNow = now;
-    update(dt);
-    raf = requestAnimationFrame(frame);
-  };
-
-  const start = (): void => {
-    if (running) return;
-    running = true;
-    lastNow = 0;
-    raf = requestAnimationFrame(frame);
-  };
-
-  const stop = (): void => {
-    running = false;
-    cancelAnimationFrame(raf);
-    raf = 0;
-  };
-
-  const info = (): VoyageInfo => ({
-    sceneIndex: state.sceneIndex,
-    sceneId: scene.id,
-    sceneCount: SCENES.length,
-    era: scene.era,
-    year: scene.year,
-    beatIndex: state.beatIndex,
-    beatCount: scene.beats.length,
-    time: state.t,
-    lang,
-    paused: !state.live,
-    running,
-  });
-
-  const onKey = (event: KeyboardEvent): void => {
-    const tag = (event.target as HTMLElement | null)?.tagName;
-    if (tag === "INPUT" && event.code !== "Space") return;
-    if (event.code === "ArrowRight" || event.code === "PageDown") {
-      event.preventDefault();
-      ensureAudio();
-      next();
-    } else if (event.code === "ArrowLeft" || event.code === "PageUp") {
-      event.preventDefault();
-      ensureAudio();
-      previous();
-    } else if (event.code === "Space") {
-      event.preventDefault();
-      ensureAudio();
-      toggleAuto();
-    } else if (event.code === "KeyM") {
-      toggleMute();
-    } else if (event.code === "KeyF") {
-      toggleFullscreen();
-    } else if (event.code === "Home") {
-      go(0);
-    }
-  };
-
-  const onPointerDown = (event: PointerEvent): void => {
-    ensureAudio();
-    dragX = event.clientX;
-    dragY = event.clientY;
-    dragged = false;
-    state.orbitDown = true;
-    state.idle = 0;
-    canvas.setPointerCapture?.(event.pointerId);
-  };
-
-  const onPointerMove = (event: PointerEvent): void => {
-    if (!state.orbitDown) return;
-    const dx = event.clientX - dragX;
-    const dy = event.clientY - dragY;
-    if (Math.abs(dx) + Math.abs(dy) > 3) dragged = true;
-    dragX = event.clientX;
-    dragY = event.clientY;
-    state.orbitYaw -= dx * 0.006;
-    state.orbitPitch = clamp(state.orbitPitch + dy * 0.004, -0.22, 0.78);
-    state.idle = 0;
-  };
-
-  const onPointerUp = (event: PointerEvent): void => {
-    if (!state.orbitDown) return;
-    state.orbitDown = false;
-    canvas.releasePointerCapture?.(event.pointerId);
-    if (!dragged) toggleAuto();
-  };
-
-  const onVisibility = (): void => audio.suspend(document.hidden);
-
-  canvas.style.touchAction = "none";
-  window.addEventListener("keydown", onKey, { signal: events.signal });
-  canvas.addEventListener("pointerdown", onPointerDown, { signal: events.signal });
-  canvas.addEventListener("pointermove", onPointerMove, { signal: events.signal });
-  canvas.addEventListener("pointerup", onPointerUp, { signal: events.signal });
-  canvas.addEventListener("pointercancel", onPointerUp, { signal: events.signal });
-  document.addEventListener("visibilitychange", onVisibility, { signal: events.signal });
-
-  enterScene(0, true);
-  update(0);
-
-  const debug: VoyageDebugHandle = Object.freeze({
-    go(index: number) {
-      enterScene(index, true);
-      update(0);
-      return info();
-    },
-    info,
-    next() {
-      enterScene(state.sceneIndex + 1, true);
-      update(0);
-      return info();
-    },
-    previous() {
-      enterScene(state.sceneIndex - 1, true);
-      update(0);
-      return info();
-    },
-  });
-  window.__voyage = debug;
-  start();
-
-  return {
-    state,
-    ctx: context,
-    context,
-    hud,
-    start,
-    stop,
-    update,
-    go,
-    next,
-    previous,
-    info,
-    destroy() {
-      stop();
-      events.abort();
-      hud.destroy();
-      if (window.__voyage === debug) delete window.__voyage;
-    },
-  };
+$("#back").addEventListener("click", prevScene);
+$("#mute").addEventListener("click", () => { AU.mute(!AU.muted); $("#mute").classList.toggle("off", AU.muted); });
+$("#plan").addEventListener("input", (e: any) => { planState.s = e.target.value / 1000; S3.drag = true; ST.idle = 0; setHint(""); });
+{
+  const hs = $("#hoist");
+  hs.addEventListener("input", (e: any) => { S5.setCount(+e.target.value, true); ST.idle = 0; });
+  hs.addEventListener("pointerdown", () => { S5.drag = true; });
+  for (const ev of ["pointerup", "pointercancel", "change", "blur"]) hs.addEventListener(ev, () => { S5.drag = false; });
 }
+addEventListener("contextmenu", (e) => { if (ST.live) e.preventDefault(); });
+document.addEventListener("visibilitychange", () => AU.suspend(document.hidden));
+
+export { beginScene, go, initLabels, next, prevScene };
