@@ -25,15 +25,26 @@ function showLine(text: string) {
 
 function setCaption(h?: any, p?: any, delay?: number) {
   const tok = ++capState.tok;
-  elLine.classList.add("out"); elSmall.classList.remove("on");
+  elLine.classList.add("out");
+  elSmall.classList.remove("on");
+  elSmall.classList.add("out");
   const th = h ? tx(h) : "";
   const tp = p ? tx(p) : "";
   setTimeout(() => {
     if (tok !== capState.tok) return;
-    elSmall.textContent = "";
+    elSmall.textContent = tp;
     if (th) showLine(th); else elLine.innerHTML = "";
     const subDelay = th ? (isZh() ? Array.from(th).length * 32 + 460 : th.split(" ").length * 85 + 520) : 0;
-    if (tp) setTimeout(() => { if (tok !== capState.tok) return; elSmall.textContent = tp; elSmall.classList.add("on"); }, subDelay);
+    if (tp) {
+      setTimeout(() => {
+        if (tok !== capState.tok) return;
+        elSmall.classList.remove("out");
+        requestAnimationFrame(() => {
+          if (tok !== capState.tok) return;
+          elSmall.classList.add("on");
+        });
+      }, subDelay);
+    }
   }, delay == null ? 520 : Math.max(delay, 0));
 }
 

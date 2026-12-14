@@ -243,21 +243,25 @@ const S5: Record<string, any> = {
     sig.cur = 0; sig.p = 0; sig.hot = 0;
     this.ph = "wait"; this.w = 3.8; this.n = 0; this.code = ""; this.fin = false; this.fast = false; this.drag = false;
     const L = $("#line"), Sm = $("#small");
-    L.classList.remove("out"); Sm.classList.remove("on"); $("#hoist").value = 0;
+    L.classList.remove("out"); Sm.classList.remove("on"); Sm.classList.add("out"); $("#hoist").value = 0;
+    Sm.style.minHeight = "";
+    Sm.textContent = tx(this.outro); const hOut = Sm.offsetHeight;
+    Sm.textContent = tx(this.intro); const hIn = Sm.offsetHeight;
+    Sm.style.minHeight = Math.max(hIn, hOut) + "px";
     if (isZh()) {
       L.innerHTML = ZH_HOIST_WORDS.map((w, i) => `<span class="w ghost" data-h="${i}">${w}</span>`).join("");
     } else {
       L.innerHTML = this.words.map((w: string, i: number) => `<span class="w ghost" data-h="${i}">${w}${i < 11 ? " " : ""}</span>`).join("");
     }
     L.style.opacity = 0;
-    after(1.4, () => { L.style.transition = "opacity 1.5s"; L.style.opacity = 1; Sm.textContent = tx(this.intro); Sm.classList.add("on"); });
+    after(1.4, () => { L.style.transition = "opacity 1.5s"; L.style.opacity = 1; Sm.classList.remove("out"); requestAnimationFrame(() => Sm.classList.add("on")); });
   },
-  leave() { $("#line").style.opacity = ""; $("#line").style.transition = ""; },
+  leave() { $("#line").style.opacity = ""; $("#line").style.transition = ""; $("#small").style.minHeight = ""; },
   setCount(n: number, user: boolean) {
     n = clamp(n | 0, 0, 12); if (n === this.n) return;
     const was = this.n; this.n = n; this.fast = !!user;
     document.querySelectorAll("#line [data-h]").forEach((e) => e.classList.toggle("on", +(e as HTMLElement).dataset.h < n));
-    if (this.fin && n < 12) { this.fin = false; const Sm = $("#small"); Sm.textContent = tx(this.intro); Sm.classList.add("on"); }
+    if (this.fin && n < 12) { this.fin = false; const Sm = $("#small"); Sm.textContent = tx(this.intro); Sm.classList.remove("out"); Sm.classList.add("on"); }
     if (n === 0) { sig.cur = 0; sig.p = .25; sig.hot = 0; this.code = ""; this.ph = "up"; return; }
     const h = n - 1;
     if (sig.cur !== h) { sig.cur = h; sig.p = .45; }
@@ -281,7 +285,7 @@ const S5: Record<string, any> = {
         if (sig.cur >= 11) {
           sig.p = 1; this.ph = "done"; this.fin = true;
           const Sm = $("#small"); Sm.classList.remove("on");
-          after(.7, () => { if (this.fin) { Sm.textContent = tx(this.outro); Sm.classList.add("on"); } });
+          after(.7, () => { if (this.fin) { Sm.textContent = tx(this.outro); Sm.classList.remove("out"); requestAnimationFrame(() => Sm.classList.add("on")); } });
           ST.autoAt = ST.t + 13;
           this.code = tx("<b>24°30′</b>12 fingers · Homeward to China");
         } else {
@@ -477,16 +481,34 @@ const S13: Record<string, any> = {
       p: ""
     }
   ],
+  epilogueYears() {
+    const d = new Date();
+    return d.getFullYear() - 1405 - ((d.getMonth() < 6 || (d.getMonth() === 6 && d.getDate() < 11)) ? 1 : 0);
+  },
   enter() { this.stage = 0; this.envOwn = false; this.orbit = false; },
+  onBeat(b: number) {
+    if (b === 1) {
+      const txt = txEpilogue(this.epilogueYears());
+      setTimeout(() => {
+        if (ST.i === SCENES.indexOf(S13) && ST.beat === 1 && !elSmall.classList.contains("on")) {
+          elSmall.textContent = txt;
+        }
+      }, 530);
+    }
+  },
   leave() { this.envOwn = false; this.orbit = false; setClockLive(false); },
   update(t: number) {
     if (this.stage === 0 && ST.beat === 1 && t - ST.beatT > 5.2) {
       this.stage = 2; this.t2 = t; this.envOwn = true; this.orbit = true; view.orbit = 0; this.e0 = cloneEnv(env);
       snapFrom(); lay.fn = LAY.end; P.clear(); setLamp(0, -9999, 0, 0, 0, 0, 1);
       AU.mix({ sea: .13, wind: .05, hold: .03, high: .018, creak: .3, pluck: .4 }, 3);
-      const d = new Date(), n = d.getFullYear() - 1405 - ((d.getMonth() < 6 || (d.getMonth() === 6 && d.getDate() < 11)) ? 1 : 0);
+      const n = this.epilogueYears();
       after(3.2, () => { setClockLive(true); setLoc("Now"); AU.bell(4); });
-      after(6.8, () => { elSmall.textContent = txEpilogue(n); elSmall.classList.add("on"); });
+      after(6.8, () => {
+        if (!elSmall.textContent) elSmall.textContent = txEpilogue(n);
+        elSmall.classList.remove("out");
+        requestAnimationFrame(() => elSmall.classList.add("on"));
+      });
     }
     if (this.stage === 2) lerpEnv(this.e0, ENV.night, ease((t - this.t2) / 7.5), env);
   },

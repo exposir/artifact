@@ -176,11 +176,24 @@ async function runEdition(url, prefix, capturePng) {
         if (el) { el.value = spec.slider.value; el.dispatchEvent(new Event("input", { bubbles: true })); }
       }
       await window.__stepFrames(spec.frames - half);
+
+      // Shackles gate: assert #line vertical position shifts by 0px between #line reveal and #small fade-in
+      let shiftPx = 0;
+      if (spec.act === 5) {
+        window.__voyage.setBeat(1);
+        await window.__stepFrames(35); // t ~ 583ms: #line revealing, #small still opacity:0
+        const topBefore = document.getElementById("line").getBoundingClientRect().top;
+        await window.__stepFrames(120); // t ~ 2583ms: #small fully shown (.on)
+        const topAfter = document.getElementById("line").getBoundingClientRect().top;
+        shiftPx = Math.abs(topAfter - topBefore);
+      }
+
       return {
         name: spec.name,
         clock: (document.getElementById("hh")?.textContent || "") + ":" + (document.getElementById("mm")?.textContent || ""),
         yearMode: document.getElementById("clock")?.classList.contains("year") || false,
         liveMode: document.getElementById("clock")?.classList.contains("live") || false,
+        shiftPx,
         loc: document.getElementById("loc")?.textContent?.trim() || "",
         line: document.getElementById("line")?.textContent?.trim() || "",
         small: document.getElementById("small")?.textContent?.trim() || "",
@@ -242,6 +255,9 @@ try {
   if (en.errs.length) console.error("EN Errors:", en.errs);
   if (zhMissing.length) console.error("ZH Missing:", zhMissing);
   if (enCjkLeak.length) console.error("EN CJK Leaks:", enCjkLeak);
+  const shifted = [...zh.acts, ...en.acts].filter((a) => (a.shiftPx || 0) > 0.01);
+  console.log(`Caption layout shift max: ${Math.max(0, ...[...zh.acts, ...en.acts].map((a) => a.shiftPx || 0)).toFixed(3)}px`);
+  if (shifted.length) { console.error('Layout shift detected:', shifted); process.exit(1); }
   if (zh.errs.length || en.errs.length || zhMissing.length || enCjkLeak.length) process.exit(1);
   console.log("\nALL 16 VISUAL CHECKPOINTS + BILINGUAL ZH/EN AUDITS PASSED WITH 0 ERRORS.");
 } finally {
